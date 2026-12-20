@@ -11,9 +11,12 @@ def schedule_query(course_ids):
     syllabus = select(Resource.course_id, Resource.material_id).where(
         Resource.course_id.in_(course_ids), Resource.resource_type == "syllabus",
         Resource.status == "ready").distinct().subquery()
-    is_syllabus = or_(syllabus.c.material_id.is_not(None), Material.title.ilike("%syllabus%"))
+    is_syllabus = or_(syllabus.c.material_id.is_not(None), Material.title.bool_op("~*")(r"syllab(us|i)|教学大纲|课程大纲"))
+    outline = Material.title.bool_op("~*")(r"\m(course (outline|info(rmation)?|guide)|timetable|schedule|orientation)\M|课表|课程安排|课程信息")
     ranked = select(
-        is_syllabus.label("is_syllabus"), Course.id.label("course_id"), Course.code, Course.term, Material.id.label("document"),
+        is_syllabus.label("is_syllabus"), outline.label("is_outline"), Course.id.label("course_id"),
+        Course.code, Course.term, Material.id.label("document"), Passage.id.label("passage_id"),
+        Passage.locator_kind, Passage.locator_index,
         func.left(Passage.text, 8000).label("body"),
         func.row_number().over(partition_by=Course.id, order_by=(
             is_syllabus.desc(), Material.id.desc(), Passage.locator_index, Passage.id)).label("position"),
@@ -22,11 +25,11 @@ def schedule_query(course_ids):
         Passage, Passage.material_id == Material.id).where(
         Course.id.in_(course_ids), Material.status == "ready", Material.is_current,
         Material.source_kind.in_(["pdf", "canvas_html", "uploaded_text", "manual_text"]),
-        or_(is_syllabus, Material.title.bool_op("~*")(
-            r"\m(schedule|timetable|calendar|course outline|class times|course information|meeting times|orientation)\M|课表|课程安排|教学大纲")),
-        Passage.text.bool_op("~*")(r"[0-9]:[0-9]{2}|[0-9]/[0-9]|20[0-9]{2}-[0-9]|[0-9]\s*[ap]\.?m|"
+        or_(is_syllabus, outline, Material.title.bool_op("~*")(r"\m(calendar|class times|meeting times)\M")),
+        or_(Passage.locator_index == 1, Passage.text.bool_op("~*")(r"[0-9]:[0-9]{2}|[0-9]/[0-9]|20[0-9]{2}-[0-9]|[0-9]\s*[ap]\.?m|"
                                    r"\m(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\M|"
-                                   r"^\s*(session|week|module|lecture|class|lesson|unit|wk\.?)\s*#?\s*[0-9]"),
+                                   r"^\s*(session|week|module|lecture|class|lesson|unit|wk\.?)\s*#?\s*[0-9]|"
+                                   r"(instructor|lecturer|professor)\s*[:：]|任课教师|授课教师|主讲教师")),
     ).subquery()
     return select(ranked).where(ranked.c.position <= 40).order_by(
         ranked.c.course_id, ranked.c.position)

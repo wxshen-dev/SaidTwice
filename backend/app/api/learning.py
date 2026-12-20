@@ -7,6 +7,8 @@ from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.persistence.database import get_db
+from app.contracts.agenda import AgendaPage
+from app.services.agenda import agenda
 from app.contracts.schemas import (
     AttemptCreate, AttemptPage, AttemptRead, KnowledgeCreate, KnowledgePage,
     KnowledgeRead, KnowledgeUpdate, MaterialDetail, MaterialPage, MaterialRead,
@@ -115,6 +117,11 @@ def list_attempts(
     db: Session = Depends(get_db),
 ) -> AttemptPage:
     return learning_practice.list_attempts(course_id, concept_id, limit, offset, db)
+
+
+@router.get("/agenda")
+def read_agenda(after: int = Query(0, ge=0), db: Session = Depends(get_db)) -> AgendaPage:
+    return agenda(after, db)
 
 
 @router.get("/today", response_model=TodayRead)

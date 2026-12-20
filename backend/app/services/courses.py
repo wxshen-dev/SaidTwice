@@ -1,13 +1,12 @@
 """Course lookup, creation, and local settings use cases."""
 
-from app.core.errors import UseCaseError
-
 import shutil
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.errors import UseCaseError
 from app.persistence.models import Course, LocalSetting
 
 
@@ -16,9 +15,30 @@ def require_course(db: Session, course_id: int) -> None:
         raise UseCaseError("not_found", "Course not found")
 
 
-def list_courses(db: Session, limit: int, offset: int) -> tuple[list[Course], int]:
+def visible_courses():
     # The original local smoke course carries both markers. Never hide a real course by code alone.
-    visible = Course.term.is_distinct_from("Verification only") | ~Course.name.startswith("TEST FIXTURE")
+    return Course.term.is_distinct_from("Verification only") | ~Course.name.startswith("TEST FIXTURE")
+
+
+COURSE_BATCH = 100
+
+
+def courses_query(after):
+    return select(Course.id, Course.code, Course.name, Course.term).where(
+        visible_courses(), Course.id > after).order_by(Course.id).limit(COURSE_BATCH + 1)
+
+
+def course_batch(db: Session, after: int, *columns):
+    """Today and Courses use the same stable order for labels, colors and pagination."""
+    query = courses_query(after).add_columns(*columns)
+    rows = db.execute(query).mappings().all()
+    courses = rows[:COURSE_BATCH]
+    ids = [course.id for course in courses]
+    return courses, ids, ids[-1] if len(rows) > COURSE_BATCH else None
+
+
+def list_courses(db: Session, limit: int, offset: int) -> tuple[list[Course], int]:
+    visible = visible_courses()
     total = db.scalar(select(func.count(Course.id)).where(visible)) or 0
     rows = db.scalars(
         select(Course).where(visible).order_by(Course.created_at.desc(), Course.id.desc()).limit(limit).offset(offset)
@@ -43,6 +63,16 @@ def create_course(db: Session, values: dict[str, str | None]) -> Course:
 
 def get_course(db: Session, course_id: int) -> Course | None:
     return db.get(Course, course_id)
+
+
+def correct_course(db: Session, course_id: int, fields: dict[str, str | None]) -> Course:
+    course = db.scalar(select(Course).where(Course.id == course_id, visible_courses()))
+    if course is None:
+        raise UseCaseError("not_found", "Course not found")
+    for field, value in fields.items():
+        setattr(course, field, (value or "").strip() or None)
+    db.commit()
+    return course
 
 
 def load_local_settings(db: Session) -> LocalSetting:
