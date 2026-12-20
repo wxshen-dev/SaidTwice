@@ -4,15 +4,13 @@ from urllib.parse import urlsplit
 
 from bs4 import BeautifulSoup
 
-from app.integrations.canvas_client import CanvasClient, CanvasError
+from app.integrations.canvas_client import CanvasClient
 
 
-def body_of(kind: str, source: dict) -> str | None:
-    if kind in ("pages", "syllabus"):
-        return source.get("body")
-    if kind in ("announcements", "Discussion"):
-        return source.get("message")
-    return source.get("description")
+BODY_FIELDS = {
+    "pages": "body", "syllabus": "body", "assignments": "description",
+    "announcements": "message", "quizzes": "description", "Discussion": "message",
+}
 
 
 def course_path(value: str, origin: str, course: int) -> str:
@@ -28,7 +26,7 @@ def course_path(value: str, origin: str, course: int) -> str:
 
 
 def collect_linked_content(canvas: CanvasClient, course: int, modules: list[dict],
-                           sources: dict[str, list[dict]], errors: list[str]) -> None:
+                           sources: dict[str, list[dict]], errors: list[str], work) -> None:
     """One hop only. Resolve old slugs to canonical Canvas pages. Never read replies."""
     known = {("pages", page.get("url")) for page in sources.get("pages", []) if page.get("body")}
     known.update(("discussion_topics", str(a["id"])) for a in sources.get("announcements", []) if a.get("id"))
@@ -40,9 +38,9 @@ def collect_linked_content(canvas: CanvasClient, course: int, modules: list[dict
             elif item.get("type") == "Page" and (item.get("content_details") or {}).get("locked_for_user"):
                 known.add(("pages", item.get("page_url")))
     links = set()
-    for kind, items in sources.items():
-        for source in items:
-            body = body_of(kind, source)
+    for kind, field in BODY_FIELDS.items():
+        for source in sources.get(kind, []):
+            body = source.get(field)
             if not body or source.get("locked_for_user") or source.get("published") is False:
                 continue
             doc = BeautifulSoup(body, "html.parser")
@@ -52,17 +50,18 @@ def collect_linked_content(canvas: CanvasClient, course: int, modules: list[dict
                     group, key = path.split("/")
                     if key not in (".", ".."):
                         links.add((group, key))
-    for group, key in sorted(links - known):
+
+    def fetch(target):
+        group, key = target
+        return canvas.get(f"/api/v1/courses/{course}/{group}/{key}")
+
+    for (group, key), data, error in work.read("links", sorted(links - known), fetch):
         if (group, key) in known:
             continue
         page = group == "pages"
         label = "linked page" if page else "linked discussion"
-        try:
-            data = canvas.get(f"/api/v1/courses/{course}/{group}/{key}")
-        except CanvasError as exc:
-            errors.append(f"{label} {key}: {exc}")
-            if exc.status_code in (401, 429):
-                break
+        if error:
+            errors.append(f"{label} {key}: {error}")
             continue
         if (not isinstance(data, dict) or data.get("locked_for_user") is not False
                 or data.get("published") is False):
@@ -73,7 +72,7 @@ def collect_linked_content(canvas: CanvasClient, course: int, modules: list[dict
             if not canonical or (group, canonical) in known:
                 continue
             known.add((group, canonical))
-            sources["pages"].append(data)
+            sources.setdefault("pages", []).append(data)
         elif str(data.get("id")) == key and not data.get("assignment_id"):
             kind = "announcements" if data.get("is_announcement") else "Discussion"
             sources.setdefault(kind, []).append({k: data.get(k) for k in

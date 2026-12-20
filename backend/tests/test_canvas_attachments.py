@@ -97,7 +97,7 @@ def test_sync_embedded_pdfs_without_file_listing(client, database, tmp_path, mon
         assert len(queries) <= 13
     finally:
         event.remove(database[0], "before_cursor_execute", capture)
-    assert calls == [*range(1, count + 1), 401, 402]
+    assert sorted(calls) == [*range(1, count + 1), 401, 402]
     assert len(list(tmp_path.rglob("*.pdf"))) == count
     mid = client.get(f"/courses/{cid}/library?group=Syllabus").json()["items"][0]["material_id"]
     detail = f"/courses/{cid}/materials/{mid}/passages"
@@ -135,7 +135,9 @@ def test_sync_embedded_pdfs_without_file_listing(client, database, tmp_path, mon
     repeat = client.post(f"/canvas/courses/{cid}/sync")
     assert repeat.status_code == 200
     assert repeat.json()["resource_count"] == result.json()["resource_count"] == count + 2
-    assert calls == [402]
+    # A missing Files directory cannot make the previously linked files immutable.
+    assert sorted(calls) == [*range(1, count + 1), 401, 402]
+    assert repeat.json()["changed"] == 0
     assert len(list(tmp_path.rglob("*.pdf"))) == count
     assert client.get(detail).json() == page
 
@@ -314,7 +316,7 @@ def test_linked_pages_discussions_and_inline_images(client, database, tmp_path, 
         assert report["unavailable_lists"] == ["pages"]
         assert report["failed_reads"] == {"page": 1, "image": 1}
     assert calls.count("/api/v1/courses/7/discussion_topics/25") == 2
-    assert calls.count("/9") == 1
+    assert calls.count("/9") == 2  # Neither version nor checksum, same byte count is inconclusive.
     calls.clear()
     rows = client.get(f"/courses/{cid}/library?view=all").json()["items"]
     assert len(rows) == 3

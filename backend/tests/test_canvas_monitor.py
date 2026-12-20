@@ -87,7 +87,7 @@ def test_monitor_and_module_files(client, database, tmp_path, monkeypatch, count
             return httpx.Response(200, json=[{"id": 21, "message": "<p>Notice</p>", "attachments": [{"id": 11}]}])
         if path.startswith(base + "/files/"):
             fid = int(path.rsplit("/", 1)[1])
-            return httpx.Response(200, json={"id": fid, "display_name": files[fid][0],
+            return httpx.Response(200, json={"id": fid, "display_name": files[fid][0], "updated_at": "v1",
                                              "url": f"https://download.test/{fid}"})
         return httpx.Response(200, json=[])
 

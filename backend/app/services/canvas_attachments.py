@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.contracts.schemas import CanvasFile, CanvasImage, PassagePage
 from app.core.config import settings
 from app.core.errors import UseCaseError
-from app.integrations.canvas_client import CanvasClient, CanvasError
+from app.integrations.canvas_client import CanvasClient
 from app.services.canvas_images import image_refs, image_path, media_type
 from app.services.canvas_links import course_path
 from app.services.canvas_sync_issues import sync_issues
@@ -95,6 +95,7 @@ class LocalFile:
     material_id: int | None
     name: str
     extension: str
+    size: int | None
 
 
 def local_files(db: Session, course_id: int, ids: set[int]) -> dict[int, LocalFile]:
@@ -108,8 +109,12 @@ def local_files(db: Session, course_id: int, ids: set[int]) -> dict[int, LocalFi
                Material.course_id == course_id, Material.is_current)
     ).all()
     db.rollback()
-    return {int(fid): LocalFile(mid if _path(path).is_file() else None, name or "File", Path(path).suffix[1:])
-            for fid, mid, path, name in rows}
+    result = {}
+    for fid, mid, path, name in rows:
+        original = _path(path)
+        size = original.stat().st_size if original.is_file() else None
+        result[int(fid)] = LocalFile(mid if size is not None else None, name or "File", original.suffix[1:], size)
+    return result
 
 
 def mark_unavailable_links(document, blocks, page: PassagePage, course: int, origin: str,
@@ -262,26 +267,18 @@ def save_pdf(db: Session, canvas: CanvasClient, course_id: int, material_id: int
     return pdf
 
 
-def sync_images(canvas: CanvasClient, course_id: int, external_id: int, ids: set[int],
-                files: dict[int, dict], errors: list[str]) -> None:
-    for fid in sorted(ids):
-        path = image_path(course_id, fid)
-        try:
-            meta = files.get(fid) or file_metadata(canvas, external_id, FileLink(fid, "", False, 0))
-            if meta.get("locked_for_user") is not False:
-                raise UseCaseError("forbidden", "Image is restricted.")
-            if path.is_file() and path.stat().st_size == meta.get("size"):
-                continue
-            raw = download_original(canvas, meta, linked=True, pdf=False)
-            media_type(raw[:16])
-            path.parent.mkdir(parents=True, exist_ok=True)
-            temp = path.with_suffix("." + uuid4().hex)
-            try:
-                temp.write_bytes(raw)
-                temp.replace(path)
-            finally:
-                temp.unlink(missing_ok=True)
-        except (CanvasError, UseCaseError) as exc:
-            errors.append(f"inline image {fid}: {exc}")
-            if isinstance(exc, CanvasError) and exc.status_code in (401, 429):
-                break
+def save_image(course_id: int, fid: int, raw: bytes) -> bool:
+    """A replacement may have the same dimensions and byte count."""
+    media_type(raw[:16])
+    path = image_path(course_id, fid)
+    existed = path.is_file()
+    if existed and path.read_bytes() == raw:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix("." + uuid4().hex)
+    try:
+        temp.write_bytes(raw)
+        temp.replace(path)
+        return existed
+    finally:
+        temp.unlink(missing_ok=True)

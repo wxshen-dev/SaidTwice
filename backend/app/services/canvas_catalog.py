@@ -4,6 +4,7 @@ from sqlalchemy import func, select
 
 from app.core.errors import UseCaseError
 from app.services.canvas_sync_issues import sync_issues
+from app.services.canvas_work import progress
 from app.persistence.models import CanvasLink, CanvasResource, Course, CourseModule, ModuleItem, SyncRun
 
 
@@ -44,7 +45,8 @@ def course_canvas_summary(course_id, db):
     external_id = db.scalar(select(CanvasLink.external_course_id).where(CanvasLink.course_id == course_id))
     recent = db.scalar(select(SyncRun).where(SyncRun.course_id == course_id).order_by(SyncRun.created_at.desc(), SyncRun.id.desc()).limit(1))
     issues = sync_issues(recent.error if recent else None)
-    return {"linked": external_id is not None, "external_course_id": external_id, "last_sync": {
+    return {"linked": external_id is not None, "external_course_id": external_id, "progress": progress(course_id), "last_sync": {
+        "run_id": recent.id,
         "status": recent.status, "created_at": recent.created_at, "resource_count": recent.resource_count,
         "attention_count": recent.attention_count, "error": recent.error,
         "unavailable_lists": issues.unavailable_lists, "failed_reads": dict(issues.failed_reads),

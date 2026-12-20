@@ -1,16 +1,25 @@
 """Read-only Canvas metadata import, with set-based PostgreSQL upserts."""
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import case, func, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.integrations.canvas_client import CanvasClient, CanvasError
+from app.integrations.canvas_client import CanvasClient
+from app.persistence.models import (
+    AssessmentEvent,
+    CanvasResource,
+    CourseModule,
+    Material,
+    ModuleItem,
+    SyncRun,
+)
+from app.services.canvas_changes import record_changes
+from app.services.canvas_schedule import canvas_dates, checkpoint
 from app.services.canvas_submissions import submission_snapshot
-from app.services.materials import PreparedMaterial, add_prepared_batch
-from app.persistence.models import AssessmentEvent, CanvasResource, CourseModule, Material, ModuleItem, SyncRun
-
+from app.services.canvas_sync_issues import sync_issues
+from app.services.materials import add_prepared_batch
 
 SOURCE_ENDPOINTS = {
     "files": "files",
@@ -44,55 +53,87 @@ def _assignment_rubric(item: dict) -> list[dict] | None:
     return criteria or None
 
 
-def collect_metadata(canvas: CanvasClient, external_course_id: int) -> tuple[list[dict], dict[str, list[dict]], list[str]]:
-    errors: list[str] = []
-    try:
-        modules = canvas.preview_modules(external_course_id)
-    except CanvasError as exc:
-        modules = []
-        errors.append(f"modules: {exc}")
-    sources: dict[str, list[dict]] = {}
+def collect_metadata(canvas: CanvasClient, external_course_id: int, work, existing, *, only=None):
+    errors = []
+    sources = {}
     prefix = f"/api/v1/courses/{external_course_id}"
-    for name, path in SOURCE_ENDPOINTS.items():
-        try:
-            params = {"per_page": 100}
-            if name == "assignments":
-                sources[name] = canvas.assignments(external_course_id)
-                continue
-            if name == "pages":
-                params["include[]"] = ["body"]
-            if name == "announcements":
-                params["only_announcements"] = "true"
-            sources[name] = list(canvas.pages(f"{prefix}/{path}", **params))
-        except CanvasError as exc:
-            sources[name] = []
-            errors.append(f"{name}: {exc}")
-    # Some courses publish pages only through Modules. Use explicit, unlocked
-    # Canvas module API links, once per page. Never follow arbitrary HTML URLs.
-    seen = {p["url"] for p in sources["pages"] if p.get("body") and p.get("url")}
+    saved = {kind for kind, _ in existing}
+
+    def directory(name):
+        if name == "modules":
+            return canvas.preview_modules(external_course_id)
+        if name == "assignments":
+            return canvas.assignments(external_course_id)
+        if name == "syllabus":
+            detail = canvas.course_detail(external_course_id)
+            work.dates = canvas_dates(detail)
+            if "syllabus_body" not in detail or (not detail["syllabus_body"] and "syllabus" not in saved):
+                return []
+            return [{"id": "syllabus", "title": "Syllabus", "body": detail["syllabus_body"], "html_url": detail.get("html_url")}]
+        params = {"per_page": 100}
+        if name == "pages":
+            params["include[]"] = ["body"]
+        if name == "announcements":
+            params["only_announcements"] = "true"
+        path = f"{prefix}/{SOURCE_ENDPOINTS[name]}"
+
+        def read_list():
+            return list(canvas.pages(path, **params))
+
+        if name in ("pages", "files", "quizzes"):
+            return work.optional_list((canvas.origin, path), read_list, saved=only is not None or not existing or name in saved)
+        return read_list()
+
+    names = ["modules", *SOURCE_ENDPOINTS, "syllabus"]
+    if only is not None:
+        names = [name for name in names if name in only]
+    for name, rows, error in work.read("catalog", names, directory):
+        if error:
+            errors.append(f"{name}: {error}")
+        else:
+            sources[name] = rows
+    modules = sources.pop("modules", [])
+    # Canvas can omit a removed rubric from a list. Confirm on the individual assignment
+    # before clearing a previously saved rubric, leaving the old one intact on a failed read.
+    missing = {}
+    for item in sources.get("assignments", []):
+        previous = existing.get(resource_key("assignments", item))
+        if previous and previous.canvas_rubric and "rubric" not in item:
+            missing[item["id"]] = item
+    for aid, detail, error in work.read("catalog", missing, lambda aid: canvas.get(f"{prefix}/assignments/{aid}")):
+        if error:
+            errors.append(f"assignment {aid}: {error}")
+        elif isinstance(detail, dict) and detail.get("id") == aid and not detail.get("locked_for_user"):
+            missing[aid]["rubric"] = detail.get("rubric")
+        else:
+            errors.append(f"assignment {aid}: Could not verify rubric")
+    # Some courses publish pages only through Modules. Only follow explicit, unlocked links.
+    pages = {p["url"]: p for p in sources.get("pages", []) if p.get("url")}
+
+    def page_url(slug):
+        if not isinstance(slug, str) or not slug or slug in (".", "..") or any(c in slug for c in "/?#"):
+            return None
+        return f"{canvas.origin}{prefix}/pages/{slug}"
+
+    pending = {}
+    for slug, page in pages.items():
+        if "body" not in page and page.get("locked_for_user") is False and (url := page_url(slug)):
+            pending[slug] = url
     for module in modules:
         for item in module.get("items", []):
             slug = item.get("page_url")
-            if (item.get("type") != "Page" or not slug or slug in seen
-                    or (item.get("content_details") or {}).get("locked_for_user") is not False
-                    or "/" in slug or slug in (".", "..") or "?" in slug or "#" in slug
-                    or item.get("url") != f"{canvas.origin}{prefix}/pages/{slug}"):
-                continue
-            seen.add(slug)
-            try:
-                page = canvas.get(item["url"])
-                if isinstance(page, dict) and page.get("url") == slug and not page.get("locked_for_user"):
-                    sources["pages"].append(page)
-            except CanvasError as exc:
-                errors.append(f"module page: {exc}")
-                if exc.status_code in (401, 429):
-                    return modules, sources, errors
-    try:
-        detail = canvas.course_detail(external_course_id)
-        if detail.get("syllabus_body"):
-            sources["syllabus"] = [{"id": "syllabus", "title": "Syllabus", "body": detail["syllabus_body"], "html_url": detail.get("html_url")}]
-    except CanvasError as exc:
-        errors.append(f"syllabus: {exc}")
+            url = page_url(slug)
+            if (item.get("type") == "Page" and url and item.get("url") == url
+                    and (item.get("content_details") or {}).get("locked_for_user") is False
+                    and "body" not in pages.get(slug, {}) and not pages.get(slug, {}).get("locked_for_user")):
+                pending[slug] = url
+    for slug, page, error in work.read("pages", pending, lambda slug: canvas.get(pending[slug])):
+        if error:
+            errors.append(f"module page: {error}")
+        elif isinstance(page, dict) and page.get("url") == slug and not page.get("locked_for_user"):
+            pages[slug] = page
+    if pages:
+        sources["pages"] = list(pages.values())
     return modules, sources, errors
 
 
@@ -103,8 +144,47 @@ def resource_key(kind: str, source: dict) -> tuple[str, str] | None:
     return kind, str(external)
 
 
-def sync_metadata(db: Session, course_id: int, modules: list[dict], sources: dict[str, list[dict]], errors: list[str], prepared: dict[tuple[str, str], PreparedMaterial] | None = None, status_overrides: dict[tuple[str, str], tuple[str, str]] | None = None, superseded_ids: list[int] | None = None) -> SyncRun:
-    prepared = prepared or {}
+def _save_resources(db, resources, superseded_ids):
+    if not resources:
+        return {}
+    statement = insert(CanvasResource).values(list(resources.values()))
+    incoming = statement.excluded
+    current = CanvasResource
+    # Keep the previous evidence when a read failed or only the directory was visible.
+    keep = incoming.material_id.is_(None) & current.material_id.is_not(None)
+    if superseded_ids:
+        keep &= current.material_id.not_in(superseded_ids)
+    updates = {
+        "file_version": func.coalesce(incoming.file_version, current.file_version),
+        "file_ids": func.coalesce(incoming.file_ids, current.file_ids),
+        "title": incoming.title,
+        "html_url": func.coalesce(incoming.html_url, current.html_url),
+        "error": incoming.error,
+    }
+    for field in ("material_id", "content_hash", "status"):
+        updates[field] = case((keep, getattr(current, field)), else_=incoming[field])
+    rows = db.execute(statement.on_conflict_do_update(
+        constraint="uq_canvas_resource_identity", set_=updates,
+    ).returning(current.id, current.resource_type, current.external_id))
+    return {(kind, external): local for local, kind, external in rows}
+
+
+def _item_key(item):
+    kind = str(item.get("type") or "unknown")
+    external = item.get("content_id") or item.get("page_url") or item.get("id")
+    return (ITEM_RESOURCE_TYPES.get(kind, kind), str(external)) if external is not None else None
+
+
+def sync_metadata(
+    db: Session, course_id: int, modules: list[dict], sources: dict[str, list[dict]], errors: list[str],
+    *, batch=None, status_overrides=None,
+) -> SyncRun | None:
+    prepared = batch.prepared if batch else {}
+    superseded_ids = []
+    if batch:
+        changed = prepared.keys() | batch.cleared
+        superseded_ids = [batch.existing[k].material_id for k in changed
+                          if k in batch.existing and batch.existing[k].material_id]
     status_overrides = status_overrides or {}
     if superseded_ids:
         db.execute(update(Material).where(Material.id.in_(superseded_ids), Material.course_id == course_id).values(is_current=False))
@@ -126,17 +206,24 @@ def sync_metadata(db: Session, course_id: int, modules: list[dict], sources: dic
             if not key:
                 continue
             title = source.get("display_name") or source.get("title") or source.get("name") or "Untitled source"
-            resource_values[key] = {"course_id": course_id, "resource_type": key[0], "external_id": key[1], "title": str(title)[:240], "file_version": source.get("_version"), "file_ids": source.get("_file_ids"), "html_url": source.get("html_url"), "status": "discovered", "material_id": None, "content_hash": None, "error": None}
+            resource_values[key] = {
+                "course_id": course_id, "resource_type": key[0], "external_id": key[1], "title": str(title)[:240],
+                "file_version": source.get("_version"), "file_ids": source.get("_file_ids"),
+                "html_url": source.get("html_url"), "status": "discovered", "material_id": None, "content_hash": None, "error": None,
+            }
     for module in modules:
         for item in module.get("items", []):
-            kind = str(item.get("type") or "unknown")
-            external = item.get("content_id") or item.get("page_url") or item.get("id")
-            if external is None:
+            key = _item_key(item)
+            if not key:
                 continue
-            key = (ITEM_RESOURCE_TYPES.get(kind, kind), str(external))
-            locked = bool(item.get("content_details", {}).get("locked_for_user")) or kind in ("ExternalTool", "ExternalUrl")
-            resource_values.setdefault(key, {"course_id": course_id, "resource_type": key[0], "external_id": key[1], "file_version": None, "file_ids": None, "title": str(item.get("title") or "Untitled item")[:240], "html_url": item.get("html_url"), "status": "needs_access" if locked else "discovered", "material_id": None, "content_hash": None, "error": None})
-            if locked:
+            locked = (item.get("content_details") or {}).get("locked_for_user")
+            if key not in resource_values:
+                resource_values[key] = {
+                    "course_id": course_id, "resource_type": key[0], "external_id": key[1],
+                    "title": str(item.get("title") or "Untitled item")[:240], "html_url": item.get("html_url"),
+                    "file_version": None, "file_ids": None, "status": "discovered", "material_id": None, "content_hash": None, "error": None,
+                }
+            if locked or item.get("type") in ("ExternalTool", "ExternalUrl"):
                 resource_values[key]["status"] = "needs_access"
 
     for key, material in materials.items():
@@ -146,12 +233,7 @@ def sync_metadata(db: Session, course_id: int, modules: list[dict], sources: dic
         if key in resource_values and key not in materials:
             resource_values[key].update({"status": status, "error": error})
 
-    resource_ids: dict[tuple[str, str], int] = {}
-    if resource_values:
-        statement = insert(CanvasResource).values(list(resource_values.values()))
-        rows = db.execute(statement.on_conflict_do_update(constraint="uq_canvas_resource_identity", set_={"file_version": func.coalesce(statement.excluded.file_version, CanvasResource.file_version), "file_ids": statement.excluded.file_ids, "title": statement.excluded.title, "html_url": statement.excluded.html_url, "material_id": case((statement.excluded.material_id.is_not(None), statement.excluded.material_id), else_=CanvasResource.material_id), "content_hash": case((statement.excluded.content_hash.is_not(None), statement.excluded.content_hash), else_=CanvasResource.content_hash), "status": case((statement.excluded.material_id.is_not(None), statement.excluded.status), (CanvasResource.material_id.is_not(None), CanvasResource.status), else_=statement.excluded.status), "error": statement.excluded.error}).returning(CanvasResource.id, CanvasResource.resource_type, CanvasResource.external_id)).all()
-        resource_ids = {(kind, external): local for local, kind, external in rows}
-
+    resource_ids = _save_resources(db, resource_values, superseded_ids)
     item_values = []
     for module in modules:
         local_module = module_ids.get(module.get("id"))
@@ -160,58 +242,113 @@ def sync_metadata(db: Session, course_id: int, modules: list[dict], sources: dic
         for item in module.get("items", []):
             if not isinstance(item.get("id"), int):
                 continue
-            kind = str(item.get("type") or "unknown")
-            external = item.get("content_id") or item.get("page_url") or item.get("id")
-            key = (ITEM_RESOURCE_TYPES.get(kind, kind), str(external))
-            item_values.append({"module_id": local_module, "external_id": item["id"], "canvas_resource_id": resource_ids.get(key), "position": int(item.get("position") or 0), "title": str(item.get("title") or "Untitled item")[:240], "item_type": kind[:32], "html_url": item.get("html_url"), "locked": bool(item.get("content_details", {}).get("locked_for_user"))})
+            item_values.append({
+                "module_id": local_module, "external_id": item["id"], "canvas_resource_id": resource_ids.get(_item_key(item)),
+                "position": int(item.get("position") or 0), "title": str(item.get("title") or "Untitled item")[:240],
+                "item_type": str(item.get("type") or "unknown")[:32], "html_url": item.get("html_url"),
+                "locked": bool((item.get("content_details") or {}).get("locked_for_user")),
+            })
     if item_values:
         statement = insert(ModuleItem).values(item_values)
-        db.execute(statement.on_conflict_do_update(constraint="uq_module_item_identity", set_={"canvas_resource_id": statement.excluded.canvas_resource_id, "position": statement.excluded.position, "title": statement.excluded.title, "html_url": statement.excluded.html_url, "locked": statement.excluded.locked}))
+        fields = ("canvas_resource_id", "position", "title", "item_type", "html_url", "locked")
+        db.execute(statement.on_conflict_do_update(
+            constraint="uq_module_item_identity", set_={field: statement.excluded[field] for field in fields},
+        ))
 
-    sync_assessments(db, course_id, sources, errors)
+    assessments = sync_assessments(db, course_id, sources, batch.existing if batch else {})
+    if batch:
+        changed = record_changes(db, batch, resource_values, resource_ids, assessments)
+        if batch.mode != "submissions" or changed:
+            checkpoint(db, batch, not sync_issues("; ".join(errors)).sync_failed)
+        if batch.records:
+            batch.records.save(db)
+        if batch.mode in ("light", "submissions"):
+            db.commit()
+            return None
     counts = dict(db.execute(select(CanvasResource.status, func.count(CanvasResource.id)).where(CanvasResource.course_id == course_id).group_by(CanvasResource.status)).all())
     attention = sum(counts.get(status, 0) for status in ("needs_access", "needs_ocr", "failed"))
     # Reused linked files are in the same course inventory as ready_count.
-    run = SyncRun(course_id=course_id, status="partial" if errors or attention else "metadata_only" if counts.get("discovered", 0) else "completed", resource_count=sum(counts.values()), ready_count=counts.get("ready", 0), attention_count=attention, error="; ".join(errors) or None, finished_at=datetime.now(timezone.utc))
+    status = "metadata_only" if counts.get("discovered") else "completed"
+    run = SyncRun(
+        course_id=course_id,
+        status="partial" if errors or attention else status,
+        resource_count=sum(counts.values()),
+        ready_count=counts.get("ready", 0),
+        attention_count=attention,
+        error="; ".join(errors) or None,
+        finished_at=datetime.now(UTC),
+    )
     db.add(run)
     db.commit()
-    db.refresh(run)
     return run
 
 
-def sync_assessments(db: Session, course_id: int, sources: dict[str, list[dict]], errors: list[str]) -> None:
-    checked = datetime.now(timezone.utc)
-    assessments = [
-        {"course_id": course_id, "external_id": item["id"], "origin": "canvas_assignment", "kind": "assignment", "title": str(item.get("name") or "Untitled assignment")[:240], "due_at": datetime.fromisoformat(item["due_at"].replace("Z", "+00:00")) if item.get("due_at") else None, "html_url": item.get("html_url"), "points_possible": item.get("points_possible"), "canvas_rubric": _assignment_rubric(item), **submission_snapshot(item, checked)}
-        for item in sources.get("assignments", []) if isinstance(item.get("id"), int)
-    ]
-    assessments += [
-        {"course_id": course_id, "external_id": item["id"], "origin": "canvas_quiz", "kind": "exam",
-         "title": str(item.get("title") or "Untitled Canvas quiz")[:240],
-         "due_at": datetime.fromisoformat(item["due_at"].replace("Z", "+00:00")) if item.get("due_at") else None,
-         "html_url": item.get("html_url"), "points_possible": item.get("points_possible"),
-         "rules_source": "Canvas quiz metadata; format, aids and scope still need verification"}
-        for item in sources.get("quizzes", []) if isinstance(item.get("id"), int)
-    ]
-    if assessments:
-        for origin in ("canvas_assignment", "canvas_quiz"):
-            values = [row for row in assessments if row["origin"] == origin]
-            if not values:
-                continue
-            statement = insert(AssessmentEvent).values(values)
-            updates = {"title": statement.excluded.title, "due_at": statement.excluded.due_at,
-                       "html_url": statement.excluded.html_url, "points_possible": statement.excluded.points_possible}
-            if origin == "canvas_assignment":
-                for name in ("canvas_rubric", "submission_types", "submission_state", "submitted_at",
-                             "checked_at", "submission_late", "submission_locked", "activity_kind",
-                             "submission_rule", "grading_type", "grade_recorded", "grading_note",
-                             "instruction_excerpt", "related_canvas_id"):
-                    updates[name] = statement.excluded[name]
-            db.execute(statement.on_conflict_do_update(constraint="uq_assessment_course_origin_external", set_=updates))
+def _assessment(course_id, kind, item, old, checked):
+    assignment = kind == "assignments"
+    title = item.get("name" if assignment else "title")
+    # Missing fields in a partial listing are distinct from explicit nulls.
+    due = old.due_at if old else None
+    if "due_at" in item:
+        due = datetime.fromisoformat(item["due_at"]) if item["due_at"] else None
+    row = {
+        "course_id": course_id,
+        "external_id": item["id"],
+        "due_at": due,
+        "html_url": item.get("html_url"),
+        "title": str(title or ("Untitled assignment" if assignment else "Untitled Canvas quiz"))[:240],
+        "points_possible": item.get("points_possible", old.points_possible if old else None),
+    }
+    if assignment:
+        rubric = old.canvas_rubric if old and "rubric" not in item else _assignment_rubric(item)
+        if old and "submission_types" not in item:
+            item = dict(item, submission_types=old.submission_types)
+        row.update(
+            origin="canvas_assignment",
+            kind="assignment",
+            canvas_rubric=rubric,
+            **submission_snapshot(item, checked),
+        )
+    else:
+        row.update(
+            origin="canvas_quiz",
+            kind="exam",
+            rules_source="Canvas quiz metadata; format, aids and scope still need verification",
+        )
+    return row
+
+
+def sync_assessments(db, course_id, sources, existing):
+    checked = datetime.now(UTC)
+    assessments = {}
+    for kind in ("assignments", "quizzes"):
+        rows = {}
+        for item in sources.get(kind, []):
+            if isinstance(item.get("id"), int):
+                key = resource_key(kind, item)
+                rows[key] = _assessment(course_id, kind, item, existing.get(key), checked)
+        if not rows:
+            continue
+        assessments.update(rows)
+        statement = insert(AssessmentEvent).values(list(rows.values()))
+        # Only update Canvas fields, preserving student-entered rules and writing workspaces.
+        fixed = {"course_id", "external_id", "origin", "kind", "rules_source"}
+        fields = next(iter(rows.values())).keys() - fixed
+        db.execute(
+            statement.on_conflict_do_update(
+                constraint="uq_assessment_course_origin_external",
+                set_={name: statement.excluded[name] for name in fields},
+            )
+        )
 
     # Retain old writing workspaces, but retire absent assignments from the monitor.
-    if not any(error.startswith("assignments:") for error in errors):
-        db.execute(update(AssessmentEvent).where(
-            AssessmentEvent.course_id == course_id, AssessmentEvent.origin == "canvas_assignment",
-            AssessmentEvent.checked_at < checked,
-        ).values(checked_at=None))
+    if "assignments" in sources:
+        db.execute(
+            update(AssessmentEvent)
+            .where(
+                AssessmentEvent.course_id == course_id,
+                AssessmentEvent.origin == "canvas_assignment",
+                AssessmentEvent.checked_at < checked,
+            )
+            .values(checked_at=None)
+        )
+    return assessments

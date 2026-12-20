@@ -4,6 +4,7 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 
 from app.core.errors import UseCaseError
+from app.integrations.canvas_client import CanvasError
 
 
 _HTTP_STATUS = {
@@ -19,3 +20,8 @@ _HTTP_STATUS = {
 
 def use_case_error_response(_request: Request, error: UseCaseError) -> JSONResponse:
     return JSONResponse(status_code=_HTTP_STATUS[error.kind], content={"detail": error.detail})
+
+
+def canvas_error_response(_request: Request, error: CanvasError) -> JSONResponse:
+    status = error.status_code if error.status_code in (401, 403, 404, 429) else 502
+    return JSONResponse(status_code=status, content={"detail": str(error)})

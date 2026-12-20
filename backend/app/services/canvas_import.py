@@ -1,29 +1,36 @@
 """Canvas import use cases."""
 
+import re
+from contextlib import ExitStack
+from dataclasses import dataclass, field
 from hashlib import sha256
-from pathlib import Path
+from time import monotonic
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.dialects.postgresql import insert
 
 from app.core.errors import UseCaseError
-from app.integrations.canvas_client import CanvasError
-from app.persistence.models import CanvasLink, CanvasResource, Course, SyncRun
-from app.services.canvas_attachments import FileLink, download_original, file_links, is_pdf, local_files, file_metadata, sync_images
+from app.persistence.models import CanvasLink, Course, SyncRun
+from app.services.canvas_attachments import FileLink, file_links
+from app.services.canvas_changes import snapshot
+from app.services.canvas_files import FilePlan, collect_files
 from app.services.canvas_images import image_refs
+from app.services.canvas_links import BODY_FIELDS, collect_linked_content
+from app.services.canvas_records import RecordBatch, prepare_records
+from app.services.canvas_schedule import canvas_dates
+from app.services.canvas_sync import (
+    SOURCE_ENDPOINTS,
+    collect_metadata,
+    resource_key,
+    sync_metadata,
+)
 from app.services.canvas_sync_issues import sync_issues
-from app.services.canvas_links import collect_linked_content, body_of
-from app.services.file_formats import ORIGINALS, document_name
-from app.services.canvas_sync import collect_metadata, resource_key, sync_metadata, sync_assessments
+from app.services.canvas_work import course_work
 from app.services.materials import DATA_ROOT, prepare_material
 
 
 def import_course(external_id, canvas, db):
-    try:
-        matches = [item for item in canvas.courses() if item.get("id") == external_id]
-    except CanvasError as exc:
-        raise exc
+    matches = [item for item in canvas.courses() if item.get("id") == external_id]
     if not matches:
         raise UseCaseError("not_found", "Canvas course is not accessible to this student")
     existing = db.scalar(select(CanvasLink).where(CanvasLink.external_course_id == external_id))
@@ -37,7 +44,7 @@ def import_course(external_id, canvas, db):
     try:
         db.add(course)
         db.flush()
-        db.add(CanvasLink(course_id=course.id, external_course_id=external_id))
+        db.add(CanvasLink(course_id=course.id, external_course_id=external_id, **canvas_dates(source)))
         db.commit()
     except IntegrityError as exc:
         db.rollback()
@@ -45,64 +52,39 @@ def import_course(external_id, canvas, db):
     return {"course_id": course.id, "created": True}
 
 
-
-def linked_course(course_id, db):
-    external_id = db.scalar(select(CanvasLink.external_course_id).where(CanvasLink.course_id == course_id))
-    if external_id is None:
-        raise UseCaseError("not_found", "Course has no Canvas link")
-    db.rollback()  # Close the read transaction before waiting on Canvas.
-    return external_id
-
-
-def refresh_submissions(course_id, canvas, db):
-    """Refresh current-user metadata only. Do not replace saved HTML or last file sync."""
-    items = canvas.assignments(linked_course(course_id, db))
-    rows = [{"course_id": course_id, "resource_type": "assignments", "external_id": str(item["id"]),
-             "title": str(item.get("name") or "Untitled assignment")[:240],
-             "html_url": item.get("html_url"), "status": "discovered"}
-            for item in items if isinstance(item.get("id"), int)]
-    if rows:
-        statement = insert(CanvasResource).values(rows)
-        db.execute(statement.on_conflict_do_update(
-            constraint="uq_canvas_resource_identity",
-            set_={"title": statement.excluded.title, "html_url": statement.excluded.html_url},
-        ))
-    sync_assessments(db, course_id, {"assignments": items}, [])
-    db.commit()
-    return {"checked": len(rows)}
+@dataclass
+class SyncBatch:
+    course_id: int
+    external_id: int
+    existing: dict
+    errors: list[str]
+    mode: str
+    baseline: bool
+    dates: dict
+    infer_dates: bool
+    image_changes: set = field(default_factory=set)
+    prepared: dict = field(default_factory=dict)
+    cleared: set = field(default_factory=set)
+    records: RecordBatch | None = None
 
 
-def sync_course(course_id, canvas, db):
-    external_id = linked_course(course_id, db)
-    modules, sources, errors = collect_metadata(canvas, external_id)
-    collect_linked_content(canvas, external_id, modules, sources, errors)
-    inline_ids: set[int] = set()
-    existing = {(r.resource_type, r.external_id): r for r in db.execute(
-        select(CanvasResource.resource_type, CanvasResource.external_id, CanvasResource.content_hash,
-               CanvasResource.material_id, CanvasResource.file_version).where(CanvasResource.course_id == course_id)
-    )}
-    db.rollback()
-    prepared = {}
-    status_overrides = {}
-    linked: dict[int, FileLink] = {}
+def _prepare_pages(batch, origin, modules, sources, plan):
+    external_id = batch.external_id
+    linked = plan.linked
     for module in modules:
         for item in module.get("items", []):
             fid = item.get("content_id")
             if (item.get("type") == "File" and isinstance(fid, int)
                     and not (item.get("content_details") or {}).get("locked_for_user")):
                 linked[fid] = FileLink(fid, item.get("title") or "File", False, 0)
-    for kind in ("pages", "syllabus", "assignments", "announcements", "quizzes", "Discussion"):
+    for kind, body_field in BODY_FIELDS.items():
         for source in sources.get(kind, []):
-            body = body_of(kind, source)
+            body = source.get(body_field)
             key = resource_key(kind, source)
             if not key:
                 continue
-            if source.get("locked_for_user"):
-                # Keep the index of an unchanged, previously saved page. Never
-                # use a locked source to request a new attachment.
-                prior = existing.get(key)
-                if prior and isinstance(body, str) and prior.content_hash == sha256(body.encode()).hexdigest():
-                    source["_file_ids"] = sorted({link.file_id for link in file_links(body.encode(), external_id, canvas.origin)})
+            prior = batch.existing.get(key)
+            if source.get("locked_for_user") or source.get("published") is False:
                 continue
             # Only course content attachments, never a student's submission attachments.
             ids = set()
@@ -111,97 +93,142 @@ def sync_course(course_id, canvas, db):
                 if isinstance(fid, int) and not entry.get("locked_for_user"):
                     ids.add(fid)
                     linked.setdefault(fid, FileLink(fid, entry.get("display_name") or "File", False, 0))
-            source["_file_ids"] = sorted(ids)
-            if not isinstance(body, str) or not body.strip():
+            if body_field not in source or (body is not None and not isinstance(body, str)):
+                # A missing field is not evidence that the previous content was cleared.
+                if ids:
+                    source["_file_ids"] = sorted(ids | set(prior.file_ids or [])) if prior else sorted(ids)
+                continue
+            if not body or not body.strip():
+                source["_file_ids"] = sorted(ids)
+                if prior and prior.material_id:
+                    batch.cleared.add(key)
                 continue
             raw = body.encode("utf-8")
-            inline_ids.update(ref.file_id for ref in image_refs(raw, external_id, canvas.origin))
+            for ref in image_refs(raw, external_id, origin):
+                plan.images.setdefault(ref.file_id, set()).add(key)
             # Unchanged pages may predate attachment support or a previous download may have failed.
-            for link in file_links(raw, external_id, canvas.origin):
+            for link in file_links(raw, external_id, origin):
                 ids.add(link.file_id)
                 if link.file_id not in linked or link.pdf_hint:
                     linked[link.file_id] = link
             source["_file_ids"] = sorted(ids)
-            prior = existing.get(key)
             if prior and prior.material_id and prior.content_hash == sha256(raw).hexdigest():
                 continue
             try:
-                prepared[key] = prepare_material(course_id, str(source.get("title") or source.get("name") or "Canvas content")[:240], raw, "canvas_html", f"canvas_{kind}_{key[1]}.html"[:255])
+                title = str(source.get("title") or source.get("name") or "Canvas content")[:240]
+                batch.prepared[key] = prepare_material(
+                    batch.course_id, title, raw, "canvas_html", f"canvas_{kind}_{key[1]}.html"[:255])
             except UseCaseError as exc:
-                errors.append(f"{kind} {key[1]}: {exc.detail}")
-    # Use the course file list first. A student can have access to individual
-    # instructor links even when Canvas does not expose a course-wide file list.
-    files = {f["id"]: f for f in sources.get("files", []) if isinstance(f.get("id"), int)}
-    sync_images(canvas, course_id, external_id, inline_ids, files, errors)
-    local = local_files(db, course_id, set(linked) | set(files))
-    for fid, link in linked.items():
-        if fid in files or (fid in local and local[fid].material_id):
-            continue
-        try:
-            files[fid] = file_metadata(canvas, external_id, link)
-        except (CanvasError, UseCaseError) as exc:
-            errors.append(f"linked file {fid}: {exc}")
-            if isinstance(exc, CanvasError) and exc.status_code in (401, 429):
-                break
-    sources["files"] = list(files.values())
-    for fid, source in files.items():
-        key = resource_key("files", source)
-        if not key:
-            continue
-        filename = document_name(source)
-        pdf = is_pdf(source, hint=fid in linked and linked[fid].pdf_hint)
-        suffix = ".pdf" if pdf else Path(filename).suffix.lower()
-        if not pdf and suffix == ".pdf":
-            errors.append(f"file {fid}: Canvas did not identify the file as a PDF")
-            status_overrides[key] = ("failed", "Canvas returned a different file type.")
-            continue
-        if suffix not in ORIGINALS and suffix not in (".pdf", ".txt"):
-            continue  # Media and unsupported formats remain discovered for manual access.
-        try:
-            prior = existing.get(key)
-            present = prior and fid in local and local[fid].material_id
-            version = source.get("updated_at")
-            if present and version and prior.file_version == version:
-                continue
-            raw = download_original(canvas, source, linked=fid in linked, pdf=pdf)
-            source["_version"] = version
-            if present and prior.content_hash == sha256(raw).hexdigest():
-                continue
-            kind = "pdf" if pdf else "uploaded_text" if suffix == ".txt" else "attachment"
-            name = Path(filename).name
-            if kind == "attachment":
-                name = Path(name).stem[:255-len(suffix)] + suffix
-            title = Path(name).stem[:240-len(suffix)] + suffix if kind == "attachment" else Path(name).stem
-            prepared[key] = prepare_material(course_id, title[:240], raw, kind, name[:255])
-        except CanvasError as exc:
-            status_overrides[key] = ("needs_access" if exc.status_code in (401, 403, 404) else "failed", str(exc))
-            errors.append(f"file {key[1]}: {exc}")
-        except UseCaseError as exc:
-            status_overrides[key] = ("needs_access" if exc.kind == "forbidden" else "failed", str(exc.detail))
-            errors.append(f"file {key[1]}: {exc.detail}")
-    superseded_ids = [existing[key].material_id for key in prepared if key in existing and existing[key].material_id]
-    try:
-        run = sync_metadata(db, course_id, modules, sources, errors, prepared, status_overrides, superseded_ids)
-    except Exception:
-        db.rollback()
-        for item in prepared.values():
-            (DATA_ROOT / item.relative).unlink(missing_ok=True)
-        raise
-    return {"run_id": run.id, "status": run.status, "resource_count": run.resource_count, "ready_count": run.ready_count, "attention_count": run.attention_count, "errors": errors, "scope": "authorized_sources",
-            "sync_failed": sync_issues(run.error).sync_failed}
+                batch.errors.append(f"{kind} {key[1]}: {exc.detail}")
 
+
+def _retry_scope(db, course_id, run_id, existing):
+    """Only replay independent failed reads. Rediscover dependencies if their origin is uncertain."""
+    run = db.execute(select(SyncRun.id, SyncRun.error).where(SyncRun.course_id == course_id)
+                     .order_by(SyncRun.created_at.desc(), SyncRun.id.desc()).limit(1)).first()
+    if not run or run.id != run_id:
+        raise UseCaseError("not_found", "The current sync run was not found in this course")
+    lists, retained, files = set(), [], set()
+    linked = {fid for row in existing.values() for fid in row.file_ids or ()}
+    for message in run.error.split("; ") if run.error else ():
+        name = message.partition(": ")[0]
+        if not sync_issues(message).sync_failed:
+            retained.append(message)
+        elif name in SOURCE_ENDPOINTS or name == "syllabus":
+            lists.add(name)
+        elif name == "records":
+            lists.update(("assignments", "quizzes"))
+        elif match := re.fullmatch(r"(?:linked )?file ([1-9]\d{0,17})", name):
+            fid = int(match[1])
+            if fid not in linked and ("files", str(fid)) not in existing:
+                return None, [], {}
+            files.add(fid)
+        else:
+            return None, [], {}
+    if not (lists or files):
+        return None, [], {}
+    return lists, retained, {fid: fid in linked for fid in files}
+
+
+LIGHT_SOURCES = {"assignments", "announcements", "quizzes"}
+
+
+def refresh_submissions(course_id, canvas, db):
+    return sync_course(course_id, canvas, db, mode="submissions")
+
+
+def sync_course(course_id, canvas, db, *, mode="daily", retry_id=None, cancelled=None):
+    started = monotonic()
+    if retry_id is not None:
+        mode = "retry"
+    with course_work(course_id, full=mode == "full", cancelled=cancelled) as work, ExitStack() as stack:
+        if cancelled:
+            canvas.before_read(work.check)
+        only = {"submissions": {"assignments"}, "light": LIGHT_SOURCES}.get(mode)
+        link, existing = snapshot(db, course_id, only)
+        external_id = link.external_course_id
+        retained, retry_files = [], {}
+        if retry_id is not None:
+            only, retained, retry_files = _retry_scope(db, course_id, retry_id, existing)
+        db.rollback()  # No database transaction while waiting for Canvas.
+        modules, sources, errors = collect_metadata(canvas, external_id, work, existing, only=only)
+        errors.extend(retained)
+        batch = SyncBatch(
+            course_id, external_id, existing, errors, mode, link.baseline, work.dates, link.infer_dates
+        )
+        if mode == "submissions" and errors:
+            raise UseCaseError("unavailable", "Unable to check Canvas submissions.")
+        try:
+            if link.records_allowed and mode != "submissions" and "assignments" in sources:
+                batch.records = prepare_records(canvas, db, batch, link, sources, work, stack)
+            overrides = {}
+            if mode != "submissions":
+                include_files = mode != "light"
+                if include_files:
+                    collect_linked_content(canvas, external_id, modules, sources, errors, work)
+                files = {f["id"]: f for f in sources.get("files", []) if isinstance(f.get("id"), int)}
+                plan = FilePlan(files, retry_files)
+                _prepare_pages(batch, canvas.origin, modules, sources, plan)
+                if include_files:
+                    overrides = collect_files(plan, canvas, db, batch, work)
+                    sources["files"] = list(files.values())
+            work.check()
+            work.stage("saving")
+            run = sync_metadata(db, course_id, modules, sources, errors, batch=batch, status_overrides=overrides)
+        except Exception:
+            db.rollback()
+            for item in batch.prepared.values():
+                (DATA_ROOT / item.relative).unlink(missing_ok=True)
+            raise
+    if mode == "submissions":
+        return {"checked": len(sources["assignments"])}
+    if mode == "light":
+        return {"sync_failed": sync_issues("; ".join(errors)).sync_failed}
+    return {
+        "run_id": run.id,
+        "status": run.status,
+        "resource_count": run.resource_count,
+        "ready_count": run.ready_count,
+        "attention_count": run.attention_count,
+        "errors": errors,
+        "scope": "authorized_sources",
+        "sync_failed": sync_issues(run.error).sync_failed,
+        "changed": len(batch.prepared) + len(batch.cleared),
+        "elapsed_seconds": round(monotonic() - started, 3),
+    }
 
 
 def read_sync(course_id, run_id, db):
     run = db.scalar(select(SyncRun).where(SyncRun.id == run_id, SyncRun.course_id == course_id))
     if run is None:
         raise UseCaseError("not_found", "Sync run not found in this course")
-    return {"run_id": run.id, "status": run.status, "resource_count": run.resource_count, "ready_count": run.ready_count, "attention_count": run.attention_count, "error": run.error, "created_at": run.created_at, "finished_at": run.finished_at}
-
-
-
-def retry_sync(course_id, run_id, canvas, db):
-    if db.scalar(select(SyncRun.id).where(SyncRun.id == run_id, SyncRun.course_id == course_id)) is None:
-        raise UseCaseError("not_found", "Sync run not found in this course")
-    db.rollback()
-    return sync_course(course_id, canvas, db)
+    return {
+        "run_id": run.id,
+        "status": run.status,
+        "resource_count": run.resource_count,
+        "ready_count": run.ready_count,
+        "attention_count": run.attention_count,
+        "error": run.error,
+        "created_at": run.created_at,
+        "finished_at": run.finished_at,
+    }
