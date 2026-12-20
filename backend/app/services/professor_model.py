@@ -2,13 +2,14 @@
 
 from collections import Counter
 
-from sqlalchemy import select, update
+from sqlalchemy import String, cast, select, update
 from sqlalchemy.dialects.postgresql import insert
 
 from app.core.config import settings
 from app.core.errors import UseCaseError
 from app.integrations import llm, professor
 from app.persistence.insights import CourseReport as Report
+from app.persistence.models import CanvasChange
 from app.services.courses import require_course
 from app.services.professor_sources import excerpt, materials, prepare
 
@@ -24,9 +25,15 @@ def report_query(course):
 
 def latest(db, course):
     require_course(db, course)
-    row = db.scalar(report_query(course))
-    if not row:
+    # Rubric and image revisions can leave the HTML bytes and material ID unchanged.
+    revisions = select(1).where(
+        CanvasChange.course_id == course, CanvasChange.created_at > Report.created_at,
+        Report.report["versions"].has_key(cast(CanvasChange.prior_id, String)),
+    ).correlate(Report).exists()
+    result = db.execute(report_query(course).add_columns(revisions)).first()
+    if not result:
         return None
+    row, revised = result
     report = row.report
     hashes = report["versions"]
     current = materials(db, course, [int(i) for i in hashes])
@@ -38,7 +45,7 @@ def latest(db, course):
         "coverage": report["coverage"],
         "reused": len(reused),
         "unresolved": report.get("unresolved", []),
-        "stale": changed(current, hashes, reused),
+        "stale": revised or changed(current, hashes, reused),
         "review": report.get("review"),
     }
 

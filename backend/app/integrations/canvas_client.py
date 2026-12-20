@@ -1,7 +1,8 @@
 """Small read-only Canvas REST client. No account calls occur without configuration."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from ipaddress import ip_address
+from typing import Self
 from urllib.parse import urljoin, urlparse
 
 import httpx
@@ -31,8 +32,13 @@ class CanvasClient:
         )
         self._download_client = httpx.Client(timeout=httpx.Timeout(15.0, read=60.0), follow_redirects=False, transport=transport)
 
-    def __enter__(self) -> "CanvasClient":
+    def __enter__(self) -> Self:
         return self
+
+    def before_read(self, check: Callable[[], None]) -> None:
+        """Check ongoing permission on every page and download redirect."""
+        for client in (self._client, self._download_client):
+            client.event_hooks["request"].append(lambda _request: check())
 
     def __exit__(self, *_exc: object) -> None:
         self._client.close()
@@ -94,12 +100,19 @@ class CanvasClient:
     def assignments(self, course_id: int) -> list[dict]:
         items = list(self.pages(f"/api/v1/courses/{course_id}/assignments",
                                 **{"per_page": 100, "include[]": ["submission"]}))
-        # Drop student work and grades at the integration boundary.
+        # Retain only the current user's ID for the private join and the public status fields.
         for item in items:
             submission = item.get("submission") or {}
+            item["_student_id"] = submission.get("user_id")
             item["submission"] = {key: submission.get(key) for key in
                                   ("submitted_at", "workflow_state", "missing", "late", "excused")}
         return items
+
+    def own_submissions(self, course_id: int) -> Iterator[dict]:
+        # Omitting student_ids scopes this endpoint to the calling user. Never use "all".
+        return self.pages(f"/api/v1/courses/{course_id}/students/submissions", **{
+            "per_page": 100, "include[]": ["submission_history", "submission_comments", "rubric_assessment"],
+        })
 
     def preview_modules(self, course_id: int) -> list[dict]:
         modules = list(self.pages(f"/api/v1/courses/{course_id}/modules", **{"include[]": ["items", "content_details"], "per_page": 100}))
@@ -115,7 +128,7 @@ class CanvasClient:
         return result
 
     def course_detail(self, course_id: int) -> dict:
-        detail = self.get(f"/api/v1/courses/{course_id}", **{"include[]": ["syllabus_body"]})
+        detail = self.get(f"/api/v1/courses/{course_id}", **{"include[]": ["syllabus_body", "term"]})
         if not isinstance(detail, dict):
             raise CanvasError(None, "Canvas course response was not an object")
         return detail

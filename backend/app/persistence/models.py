@@ -1,8 +1,21 @@
-from datetime import datetime
+from datetime import date, datetime
 
-from sqlalchemy import BigInteger, Boolean, CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, func, text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB
+from sqlalchemy.orm import Mapped, mapped_column
 
 from app.persistence.database import Base
 
@@ -27,6 +40,7 @@ class Course(Base):
 
 class LocalSetting(Base):
     __tablename__ = "local_setting"
+    canvas_consent: Mapped[str | None] = mapped_column(String(64))
     __table_args__ = (CheckConstraint("id = 1", name="local_setting_single_row"),
                       CheckConstraint("display_language IN ('en','bilingual','zh')", name="display_language_valid"))
 
@@ -326,10 +340,35 @@ class StudyTask(Base):
 
 class CanvasLink(Base):
     __tablename__ = "canvas_link"
+    __table_args__ = (CheckConstraint("sync_policy IN ('term','always','off')", name="ck_sync_policy"),)
+    sync_policy: Mapped[str] = mapped_column(String(8), server_default="term")
+    record_consent: Mapped[str | None] = mapped_column(String(64))
+    record_status: Mapped[dict | None] = mapped_column(JSONB)
+    starts: Mapped[date | None]
+    ends: Mapped[date | None]
+    light_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    daily_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    full_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    refreshed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    failures: Mapped[int] = mapped_column(server_default="0")
+    retry_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     course_id: Mapped[int] = mapped_column(ForeignKey("course.id"), primary_key=True)
     external_course_id: Mapped[int] = mapped_column(BigInteger, unique=True, nullable=False)
     linked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class CanvasRecord(Base):
+    """One immutable observation of an assignment, including all visible attempts."""
+    __tablename__ = "canvas_record"
+
+    course_id: Mapped[int] = mapped_column(ForeignKey("canvas_link.course_id", ondelete="CASCADE"), primary_key=True)
+    student_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    assignment_id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    revision: Mapped[int] = mapped_column(primary_key=True)
+    digest: Mapped[str] = mapped_column(String(64))
+    payload: Mapped[dict] = mapped_column(JSONB, deferred=True)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class CourseModule(Base):
@@ -366,6 +405,25 @@ class CanvasResource(Base):
     content_hash: Mapped[str | None] = mapped_column(String(64))
     error: Mapped[str | None] = mapped_column(Text)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class CanvasChange(Base):
+    __tablename__ = "canvas_change"
+    __table_args__ = (
+        Index("ix_change_course", "course_id", "id"),
+        Index("ix_change_unseen", "id", postgresql_where=text("NOT seen")),
+    )
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    course_id: Mapped[int] = mapped_column(ForeignKey("canvas_link.course_id", ondelete="CASCADE"))
+    resource_id: Mapped[int] = mapped_column(ForeignKey("canvas_resource.id", ondelete="CASCADE"))
+    prior_id: Mapped[int | None] = mapped_column(ForeignKey("material.id", ondelete="SET NULL"))
+    changes: Mapped[list[str]] = mapped_column(ARRAY(String(18)))
+    title: Mapped[str] = mapped_column(String(240))
+    old_due: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    new_due: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    seen: Mapped[bool] = mapped_column(server_default="false")
+    reviewed: Mapped[bool] = mapped_column(server_default="false")
 
 
 class ModuleItem(Base):
