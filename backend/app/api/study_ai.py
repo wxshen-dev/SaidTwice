@@ -1,11 +1,52 @@
 """Explicit one-shot actions. A read or a lecture ending never starts a provider."""
+from uuid import UUID
 from fastapi import APIRouter, Depends, File, Query, UploadFile
 from sqlalchemy.orm import Session
 from app.persistence.database import get_db
 from app.contracts.study_ai import ProposedSchedule, AcceptMap, AcceptRecap, Ask, ReviewInputs, Prepare, Selection
-from app.services import class_plan, class_assistant, class_recap, map_generation, study_sources
+from app.contracts.study_ai import InsightReview
+from app.contracts.professor import Selection as ReportSelection
+from app.services import professor_model, professor_sources
+from app.services import class_plan, class_assistant, class_recap, insights, map_generation, study_sources
 
 router = APIRouter()
+
+
+@router.get("/courses/{course_id}/professor-model")
+def overview(course_id: int, db: Session = Depends(get_db)):
+    return professor_model.latest(db, course_id)
+
+
+@router.get("/courses/{course_id}/professor-model/materials")
+def report_materials(course_id: int, offset: int = Query(0, ge=0), db: Session = Depends(get_db)):
+    return professor_sources.catalog(db, course_id, offset)
+
+
+@router.get("/courses/{course_id}/professor-model/{ticket}/sources")
+def report_sources(course_id: int, ticket: UUID, db: Session = Depends(get_db)):
+    return professor_model.evidence(db, course_id, ticket)
+
+
+@router.post("/courses/{course_id}/professor-model")
+def analyze_course(course_id: int, payload: ReportSelection, db: Session = Depends(get_db)):
+    return professor_model.generate(db, course_id, payload)
+
+
+@router.get("/courses/{course_id}/insights")
+def teaching(course_id: int, concept: int | None = None, facet: str | None = None,
+             search: str = Query("", max_length=240), offset: int = Query(0, ge=0),
+             db: Session = Depends(get_db)):
+    return insights.index(db, course_id, concept=concept, facet=facet, search=search.strip(), offset=offset)
+
+
+@router.get("/courses/{course_id}/insights/{item_id}")
+def insight(course_id: int, item_id: int, db: Session = Depends(get_db)):
+    return insights.read(db, course_id, item_id)
+
+
+@router.put("/courses/{course_id}/insights/{item_id}/review")
+def review_insight(course_id: int, item_id: int, payload: InsightReview, db: Session = Depends(get_db)):
+    return insights.annotate(db, course_id, item_id, payload)
 
 
 @router.get("/courses/{course_id}/study-sources")

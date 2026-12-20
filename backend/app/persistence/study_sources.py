@@ -37,11 +37,12 @@ def map_query(course_id, ids, lectures):
 def course_context_query(course_id, ids):
     # One row per selected material. Only the instructor's criteria, never submission data.
     rank = func.row_number().over(partition_by=M.id, order_by=(Event.id.nulls_last(), Resource.id))
-    rows = (select(M.id, M.source_kind, Resource.resource_type, Event.canvas_rubric, rank.label("n"))
+    rows = (select(M.id, M.source_kind, Resource.resource_type, Event.canvas_rubric, M.content_sha256, rank.label("n"))
             .outerjoin(Resource, (Resource.course_id == course_id) & (Resource.material_id == M.id))
             .outerjoin(Event, (Event.course_id == course_id) & (Event.origin == "canvas_assignment") &
                        (Resource.resource_type == "assignments") &
                        (cast(Event.external_id, String) == Resource.external_id))
             .where(M.course_id == course_id, M.id.in_(ids), M.is_current, M.status == "ready")
             .subquery())
-    return select(rows.c.id, rows.c.source_kind, rows.c.resource_type, rows.c.canvas_rubric).where(rows.c.n == 1)
+    return select(rows.c.id, rows.c.source_kind, rows.c.resource_type, rows.c.canvas_rubric,
+                  rows.c.content_sha256).where(rows.c.n == 1)

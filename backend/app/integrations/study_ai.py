@@ -1,10 +1,11 @@
 """One explicit request per CLI run. No automatic retries or retained CLI sessions."""
 import json
-from pydantic import Field
-from app.integrations import llm
-from app.core.errors import UseCaseError
-from app.contracts.study_ai import Brief, ProposedSchedule, MapDraft, Recap, SlideRecap
 
+from pydantic import Field
+
+from app.contracts.study_ai import Brief, MapDraft, ProposedSchedule, Recap, SlideRecap
+from app.core.errors import UseCaseError
+from app.integrations import llm
 
 CLASS_ANALYSIS = (
     "Extract the transferable knowledge BEHIND examples before deciding emphasis. Ask what reasoning, "
@@ -29,6 +30,26 @@ CLASS_ANALYSIS = (
     "they are important elsewhere, appear in a reading, or could sustain a good exercise. "
     "Infer no speaker identity from unlabelled speech. Do not restrict important concepts to exam mentions. "
     "Never force a distribution, use fixed ratios, or treat a whole topic as examinable by proximity. "
+)
+
+TEACHING_TRACES = (
+    "For teaching, index ORIGINAL classroom evidence by learning demand, independently of the map nodes. "
+    "Include recognizable class excerpts even when imported as plain text. Each record connects one "
+    "teaching sequence WITHIN ONE source using only the outer integer passage IDs, never the source ID. Separate distinct moves and "
+    "preserve the specific examples and turning points that determine how far the learner must go. "
+    "Use explanation for teaching, demonstrations or worked applications, question for prompts or "
+    "follow-ups, feedback ONLY for a response to identifiable learner work (not a speaker answering "
+    "their own question), emphasis for explicit priorities including brief retrospective mentions, "
+    "assessment for actual assessment remarks including uncertain hints, and qualification for caveats, "
+    "exceptions, corrections and exclusions. Group a limit with the exact move it qualifies. "
+    "Also put a passage in unresolved if its target, task or essential antecedent is missing. "
+    "For example, praise of an unidentified question goes in both assessment (if about an assessment) "
+    "and unresolved. Its text stays local. Never fill a gap from nearby topics or attach it to a "
+    "node as an assessment cue. A clear topic with an unknown format is still usable for that topic. "
+    "Keep unrelated moves separate. Use [] in absent fields. Check for missed emphasis, "
+    "limits, easy cases, and changes of demand before finishing. Do not duplicate overlapping evidence. "
+    "Never use readings, assignment instructions, generated practice, AI reviews or slide summaries "
+    "as classroom speech. Return an empty teaching list where no class evidence is present. "
 )
 
 DEPTH_INSTRUCTIONS = (
@@ -124,6 +145,8 @@ def generate(request, output, instruction, data, timeout=100, image=None):
             schema["properties"] = {"goals": fields["goals"], "goals_zh": fields["goals_zh"], **fields}
             # Legacy saved previews can omit guides. Both CLIs must generate one per new node.
             schema["required"].append("priorities")
+            schema["required"].append("teaching")
+            schema["required"].append("insights")
             topic = schema["$defs"]["Topic"]
             topic["properties"]["guide"] = {"$ref": "#/$defs/StudyGuide"}
             topic["required"].append("guide")
@@ -141,7 +164,7 @@ def generate(request, output, instruction, data, timeout=100, image=None):
 
 
 def build_map(request, passages):
-    return generate(request, MapDraft, CLASS_ANALYSIS + DEPTH_INSTRUCTIONS +
+    return generate(request, MapDraft, CLASS_ANALYSIS + TEACHING_TRACES + DEPTH_INSTRUCTIONS +
         "All map text must be in English except the matching _zh fields, which must be in Simplified "
         "Chinese. Translate every nonempty field including labels, examples and questions. Keep each "
         "translated list aligned in order and length. Never mix languages in one label. "
@@ -151,6 +174,20 @@ def build_map(request, passages):
         "explicit exam inclusions AND exclusions, classroom questions, corrections, discussion tradeoffs, "
         "exercises and marking criteria. Then work backwards to the concepts needed to answer those questions. "
         "Show gaps and conflicts, including missing class evidence. Do not pad with generic textbook topics. "
+        "In insights, synthesize only distinctive supported learning expectations, or [] when unknown. "
+        "Anchor each to one node. Use one entry per node, facet and task. Do not fill quotas. "
+        "When independent sources converge, summarize the transferable learning pattern with course scope, "
+        "anchored on a representative concept. Limit the inference to this class and term. "
+        "Use recognizable course vocabulary in short titles. "
+        "Trace how the instructor questions, corrects, compares or sets limits. Use concrete evidence, not frequency, "
+        "a student's response, a degree stereotype or paper complexity. A reading alone cannot establish teaching intent. "
+        "Separate priorities, expected depth, reasoning, assessment tasks and actual grading requirements. "
+        "Distinguish class, assignment, exam and historical scope. Never transfer an old test to a new exam. "
+        "A short distinct title, an observable expectation with its rationale, a self-check the student can try, "
+        "and a limit (stopping point, conflict or unknown) must each be bilingual en and zh. "
+        "Lead citations with the task if applicable. Copy short contiguous original quotes and exact passage IDs. "
+        "Use rubric only for a supplied criterion. Include competing evidence where it exists. Do not infer speaker, "
+        "point allocations, future questions or student mastery. Never produce answers for assessed work. "
         "In cues, give at most one strongest supported cue per node. Cite one passage from that node's refs, "
         "copy a short continuous verbatim quote from its excerpt or supplied criterion in the original language, "
         "pose a practice question and explain what a good answer must distinguish or demonstrate and why. "

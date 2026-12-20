@@ -60,6 +60,14 @@ export type MapReview = {
   goals?: string[];
   gaps?: string[];
   draft?: {
+    teaching?: Record<string, number[]>[];
+    insights?: {
+      title: StudyPair;
+      expectation: StudyPair;
+      limit: StudyPair;
+      check: StudyPair;
+      citations: { passage: number; quote: string }[];
+    }[];
     priorities?: {
       node: string;
       concept: StudyPair;

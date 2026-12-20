@@ -1,5 +1,6 @@
 """Structured outputs are suggestions. Only local identifiers resolve sources."""
 from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
 
 Provider = Literal["codex_cli", "claude_cli"]
@@ -176,8 +177,43 @@ class LessonPriority(Strict):
     passage: int
 
 
+class InsightCitation(Strict):
+    passage: int
+    kind: Literal["class", "reading", "assignment", "rubric", "syllabus", "assessment", "sample", "other"]
+    quote: str = Field(min_length=1, max_length=360)
+
+
+class TeachingInsight(Strict):
+    node: str
+    facet: Literal["priority", "depth", "reasoning", "assessment", "grading"]
+    scope: Literal["course", "class", "assignment", "exam", "historical"]
+    title: StudyText
+    expectation: StudyText
+    check: StudyText
+    limit: StudyText
+    citations: list[InsightCitation] = Field(min_length=1, max_length=6)
+
+
+class InsightReview(Strict):
+    decision: Literal["open", "useful", "disputed"]
+    note: str = Field(max_length=1500)
+
+
+class TeachingTrace(Strict):
+    """One teaching sequence. Only passage IDs, never generated answers or quotes."""
+    explanation: list[int]
+    question: list[int]
+    feedback: list[int]
+    emphasis: list[int]
+    assessment: list[int]
+    qualification: list[int]
+    unresolved: list[int]
+
+
 class MapDraft(Strict):
     priorities: list[LessonPriority] = Field(default_factory=list, max_length=100)
+    teaching: list[TeachingTrace] = Field(default_factory=list)
+    insights: list[TeachingInsight] = Field(default_factory=list, max_length=25)
     cues: list[CourseCue] = Field(max_length=60)
     groups: list[Theme] = Field(min_length=1, max_length=15)
     nodes: list[Topic] = Field(min_length=1, max_length=100)

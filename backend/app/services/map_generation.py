@@ -1,17 +1,30 @@
 """Review before merge. Existing concepts, manual edits and assessed progress win."""
 from uuid import uuid4
+
 from sqlalchemy import select
 from sqlalchemy.orm import load_only, undefer
 
 from app.contracts.study_ai import MapDraft
-from app.persistence.study_sources import course_context_query, map_query
 from app.core.errors import UseCaseError
 from app.integrations.study_ai import build_map
-from app.persistence.models import (EvidenceRecord, ProfessorSignal, Course, Material, SourcePassage, KnowledgePoint, ConceptReference,
-                                   ConceptGroup, KnowledgeRelation, ReasoningRoute, RouteStep)
+from app.persistence.models import (
+    ConceptGroup,
+    ConceptReference,
+    Course,
+    EvidenceRecord,
+    KnowledgePoint,
+    KnowledgeRelation,
+    Material,
+    ProfessorSignal,
+    ReasoningRoute,
+    RouteStep,
+    SourcePassage,
+)
+from app.persistence.study_sources import course_context_query, map_query
+from app.services import class_evidence, insights
 from app.services.courses import require_course
-from app.services.study_sources import redact
 from app.services.graph import review_scope, save
+from app.services.study_sources import redact
 
 
 def labels(course_id, graph, db):
@@ -67,9 +80,10 @@ def map_inputs(db, course_id, ids):
     require_course(db, course_id)
     passages = {}
     lectures = set()
-    kinds, rubrics = {}, {}
-    for mid, kind, resource, rubric in db.execute(course_context_query(course_id, ids)):
+    kinds, rubrics, versions = {}, {}, {}
+    for mid, kind, resource, rubric, version in db.execute(course_context_query(course_id, ids)):
         kinds[mid] = resource or kind
+        versions[mid] = version
         if kind == "lecture_transcript":
             lectures.add(mid)
         if rubric:
@@ -88,12 +102,12 @@ def map_inputs(db, course_id, ids):
                 raise UseCaseError("invalid", "Select fewer classes to keep full transcripts together in one request.")
         if mid not in kinds:
             raise UseCaseError("conflict", "A selected source changed. Review the selection again.")
-        passages[pid] = {"title": redact(name), "excerpt": redact(text), "kind": kinds[mid]}
+        passages[pid] = {"title": redact(name), "excerpt": redact(text), "kind": kinds[mid], "source": mid}
         if mid in rubrics:
             passages[pid]["criterion"] = rubrics.pop(mid)
     if seen != set(ids):
         raise UseCaseError("invalid", "A selected source is unavailable in this course.")
-    return passages
+    return passages, versions
 
 
 def supported_cues(draft, inputs):
@@ -134,18 +148,27 @@ def prepare_guides(draft):
 def generate(course_id, payload, db):
     if not payload.materials:
         raise UseCaseError("invalid", "Select course sources first.")
-    inputs = map_inputs(db, course_id, payload.materials)
+    inputs, versions = map_inputs(db, course_id, payload.materials)
     db.rollback()
     draft = build_map(payload, inputs)
     validate(draft, inputs.keys())
+    trace_versions = class_evidence.preview(draft, inputs, versions)
+    # Keep the pointer for local review but never promote it to an attributed topic.
+    unresolved = {pid for trace in draft.teaching for pid in trace.unresolved}
+    for pid in unresolved:
+        del inputs[pid]
+    draft.priorities = [item for item in draft.priorities if item.passage not in unresolved]
     draft.cues = supported_cues(draft, inputs)
+    draft.insights = insights.supported(draft, inputs)
     prepare_guides(draft)
     if len(draft.goals) != len(draft.goals_zh) or len(draft.gaps) != len(draft.gaps_zh):
         raise UseCaseError("invalid", "Map translations are incomplete. Existing map unchanged.")
     course = course_row(db, course_id, True)
     current = course.map_review or {}
+    citations = [ref for item in draft.insights for ref in item.citations]
     course.map_review = {**current, "token": uuid4().hex, "draft": draft.model_dump(),
-                         "sources": {str(c.passage): inputs[c.passage]["title"] for c in draft.cues},
+                         "trace_versions": trace_versions,
+                         "sources": {str(c.passage): inputs[c.passage]["title"] for c in [*draft.cues, *citations]},
                          "provider": payload.provider}
     db.commit()
     return course.map_review
@@ -166,7 +189,9 @@ def apply(course_id, payload, db):
                 item.update({name + "_zh": "" for name in fields})
                 for part in item.get("parts", []):
                     part.update(title_zh="", meaning_zh="", example_zh="")
-    return merge(db, course, MapDraft.model_validate({"cues": [], **data}))
+    draft = MapDraft.model_validate({"cues": [], **data})
+    class_evidence.publish(db, course_id, draft, current.get("trace_versions", {}))
+    return merge(db, course, draft)
 
 
 def save_cues(db, cid, cues, ids, names):
@@ -285,6 +310,7 @@ def merge(db, course, draft):
         if route.question in routes:
             names.update(translated(route, "question"))
     save_cues(db, cid, draft.cues, ids, names)
+    insights.publish(db, cid, draft.insights, ids)
     course.map_labels = {"labels": names, "summaries": summaries}
     course.map_review = draft.model_dump(include={"goals", "gaps", "goals_zh", "gaps_zh"})
     save(db)
