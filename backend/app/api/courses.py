@@ -4,7 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.persistence.database import get_db
-from app.services import courses as course_service
+from app.services import course_directory, courses as course_service
+from app.contracts.course_directory import CourseCorrection, DirectoryPage
 from app.contracts.schemas import (
     CourseCreate,
     CoursePage,
@@ -17,6 +18,16 @@ from app.contracts.schemas import (
 
 
 router = APIRouter()
+
+
+@router.get("/course-directory", response_model=DirectoryPage)
+def directory(after: int = Query(0, ge=0), db: Session = Depends(get_db)) -> object:
+    return course_directory.directory(after, db)
+
+
+@router.patch("/courses/{course_id}", response_model=CourseRead)
+def correct_course(course_id: int, payload: CourseCorrection, db: Session = Depends(get_db)) -> object:
+    return course_service.correct_course(db, course_id, payload.model_dump(exclude_unset=True))
 
 
 @router.get("/courses", response_model=CoursePage)
