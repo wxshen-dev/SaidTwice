@@ -4,7 +4,7 @@ from alembic import context
 
 from app.core.config import settings
 from app.persistence.database import Base
-from app.persistence import category_models, checks, exam_paper, insights, models  # noqa: F401 - register metadata
+from app.persistence import category_models, checks, exam_paper, insights, models, student  # noqa: F401 - register metadata
 
 
 config = context.config

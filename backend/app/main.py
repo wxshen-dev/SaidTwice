@@ -11,6 +11,7 @@ from app.api.courses import router as course_router
 from app.api.errors import canvas_error_response, use_case_error_response
 from app.api.exam import router as exam_router
 from app.api.exam_paper import router as exam_paper_router
+from app.api.student import router as student_router
 from app.api.graph import router as graph_router
 from app.api.learning import router as learning_router
 from app.api.lens import router as lens_router
@@ -47,6 +48,7 @@ app.include_router(learning_router)
 app.include_router(reference_router)
 app.include_router(exam_router)
 app.include_router(exam_paper_router)
+app.include_router(student_router)
 app.include_router(practice_router)
 app.include_router(checks_router)
 app.include_router(study_router)

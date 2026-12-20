@@ -1,0 +1,200 @@
+.student-trigger,
+.student-book .study-row button,
+.student-depth,
+.student-grant,
+.student-find {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.student-book .insight-tools > .full-name {
+  flex: 1;
+  min-width: 0;
+}
+.student-book .insight-tools > button {
+  flex-shrink: 0;
+}
+.student-book .student-mark {
+  width: fit-content;
+  background: var(--selected);
+  padding: var(--space-1) var(--space-3);
+  clip-path: var(--swipe);
+  font-weight: 600;
+}
+.student-book [data-state="meets"] {
+  color: var(--success);
+}
+.student-book [data-state="feedback"] {
+  color: var(--lane-blue);
+}
+.student-evidence mark {
+  color: inherit;
+  background: var(--highlight-active);
+}
+.student-book [data-state="developing"],
+.student-book [data-state="mixed"] {
+  color: var(--warning);
+}
+.student-depth {
+  margin: var(--space-4) 0 var(--space-1);
+  color: var(--lane-blue);
+}
+.student-book .insight-page p {
+  margin: 0;
+  line-height: var(--leading);
+}
+.student-book .study-row {
+  margin-top: var(--space-4);
+}
+.student-book .insight-page .study-row {
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--rule);
+}
+.student-picker {
+  margin: auto;
+  max-width: 760px;
+}
+dialog.study-dialog:has(> .student-book .student-picker) {
+  width: min(800px, 96vw);
+}
+.student-picker > p {
+  margin: var(--space-2) 0;
+}
+.student-scroll {
+  max-height: min(40dvh, 430px);
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  border-block: 1px solid var(--border);
+  padding-inline: var(--space-2);
+  overflow-wrap: anywhere;
+}
+.student-find {
+  justify-content: space-between;
+  margin-block: var(--space-3);
+}
+.student-find input {
+  width: min(340px, 70%);
+}
+.student-choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 10ch 10ch;
+  align-items: center;
+  gap: var(--space-3);
+  height: 48px;
+  border-bottom: 1px solid var(--ink-rule);
+  padding-inline: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+.student-choice > span {
+  color: var(--muted);
+  font-size: var(--type-caption);
+}
+.student-choice > strong {
+  text-align: end;
+}
+.student-choice input,
+.student-grant input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--action);
+  cursor: pointer;
+}
+.student-choice:has(input:checked) {
+  background: var(--selected);
+}
+.student-choice .full-name {
+  min-width: 0;
+}
+.student-hit {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.student-choice :is(button, input) {
+  position: relative;
+  z-index: 1;
+}
+.student-picker .student-raw {
+  margin-top: var(--space-2);
+}
+.student-choice .full-name strong {
+  font-weight: 500;
+}
+.student-grant {
+  margin-top: var(--space-3);
+}
+.student-scroll :is(p, pre) {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.student-scroll section {
+  border-bottom: 1px dashed var(--rule);
+  padding-block: var(--space-3);
+}
+.student-scroll :is(h4, h5, p) {
+  margin: var(--space-2) 0;
+}
+.student-scroll h4 {
+  font: var(--type-section);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.student-scroll h4 .full-name {
+  flex: 1;
+  min-width: 0;
+}
+.student-scroll h5 {
+  color: var(--lane-blue);
+  font-size: var(--type-body);
+}
+.student-scroll.student-evidence {
+  max-height: 68dvh;
+}
+.study-dialog:has(> .student-evidence) {
+  width: min(780px, 94vw);
+}
+.student-book [role="alert"] {
+  color: var(--error);
+}
+@media (max-width: 730px) {
+  .student-book .student-layout {
+    height: 68dvh;
+  }
+  .student-book .student-depth {
+    margin-top: var(--space-2);
+  }
+  .student-book .insight-page .study-row {
+    margin-top: var(--space-2);
+    padding-top: var(--space-2);
+  }
+  .student-book .insight-page h3 {
+    margin-block: var(--space-2);
+  }
+  .student-choice {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: var(--space-2);
+  }
+  .student-choice > span {
+    display: none;
+  }
+  .student-book .student-layout nav {
+    display: block;
+  }
+  .student-book .student-layout .insight-mobile {
+    width: 100%;
+  }
+  .student-scroll {
+    max-height: 32dvh;
+  }
+}
+@media (max-width: 560px) {
+  .graph-heading-actions:has(.student-trigger) .insights-trigger {
+    grid-column: auto;
+  }
+}

@@ -16,6 +16,7 @@ import type { MapLane } from "./atlasLayout";
 import { Network, ListTree, Route, Search } from "lucide-react";
 import { MapBuilder } from "./MapBuilder";
 import { ProfessorInsights } from "./ProfessorInsights";
+import { StudentModel } from "./StudentModel";
 import { MapTools } from "./MapTools";
 import { useLanguage } from "../../shared/ui/Language";
 import { ConceptFocus } from "./ConceptFocus";
@@ -455,7 +456,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
     setFocused(false);
     switchWeek(target.review_scope ?? "", id);
   }
-  function toggleReport(key: "insights", open: boolean) {
+  function toggleReport(key: "student" | "insights", open: boolean) {
     const next = new URLSearchParams(searchParams);
     if (open) next.set(key, "1");
     else next.delete(key);
@@ -473,9 +474,17 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
               <ProfessorInsights
                 key={`insights-${course.id}`}
                 course={course}
-                open={searchParams.has("insights")}
+                open={searchParams.has("insights") && !searchParams.has("student")}
                 show={(open) => toggleReport("insights", open)}
                 onConcept={showConcept}
+              />
+              <StudentModel
+                key={`student-${course.id}`}
+                course={course}
+                open={searchParams.has("student")}
+                show={(open) => toggleReport("student", open)}
+                onConcept={showConcept}
+                conceptName={(id) => label(nodeById.get(id)?.title)}
               />
               <MapBuilder
                 course={course.id}
