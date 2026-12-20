@@ -53,7 +53,20 @@ def official_cli_json(prompt: str, schema: dict, provider: Provider, timeout_sec
 def study_cli_json(prompt, schema, provider, timeout, image=None):
     if not settings.study_enabled:
         raise ProviderError("Study requests are disabled")
+    if provider == "codex_cli" and schema.get("title") == "MapDraft":
+        from app.integrations.office_codex import isolated_options
+
+        return _run_cli_json(prompt, schema, provider, timeout, image=image, options=isolated_options())
     return _run_cli_json(prompt, schema, provider, timeout, image=image)
+
+
+def check_batch_json(prompt, schema, *, effort="low", timeout=360, usage=None):
+    from app.integrations.office_codex import isolated_options
+
+    if not settings.study_enabled:
+        raise ProviderError("Study requests are disabled")
+    return _run_cli_json(prompt, schema, "codex_cli", timeout, chatgpt_only=True,
+                         options=isolated_options(effort), usage=usage)
 
 
 def codex_reference_json(prompt: str, schema: dict) -> str:
@@ -63,7 +76,8 @@ def codex_reference_json(prompt: str, schema: dict) -> str:
 
 
 def _run_cli_json(prompt: str, schema: dict, provider: Provider, timeout_seconds: int,
-                  model: str = "", *, chatgpt_only: bool = False, image: bytes | None = None) -> str:
+                  model: str = "", *, chatgpt_only: bool = False, options=(), image: bytes | None = None,
+                  usage: dict | None = None) -> str:
     executable = shutil.which("codex" if provider == "codex_cli" else "claude")
     if not executable:
         raise ProviderError(f"{provider} official CLI is unavailable")
@@ -73,12 +87,14 @@ def _run_cli_json(prompt: str, schema: dict, provider: Provider, timeout_seconds
             schema_path = root / "schema.json"
             output_path = root / "answer.json"
             schema_path.write_text(json.dumps(schema), encoding="utf-8")
-            command = [executable, "exec", "--sandbox", "read-only", "--skip-git-repo-check",
+            command = [executable, "exec", *options, "--sandbox", "read-only", "--skip-git-repo-check",
                        "--ephemeral", "--ignore-user-config", "--ignore-rules",
                        "--output-schema", str(schema_path), "--output-last-message", str(output_path), "-"]
         else:
             command = [executable, "-p", "--tools", "", "--strict-mcp-config", "--no-session-persistence",
                        "--output-format", "json", "--json-schema", json.dumps(schema, separators=(",", ":"))]
+        if usage is not None:
+            command.insert(2, "--json")
         if image:
             mime = "image/png" if image.startswith(b"\x89PNG") else "image/jpeg"
             if provider == "codex_cli":
@@ -106,7 +122,7 @@ def _run_cli_json(prompt: str, schema: dict, provider: Provider, timeout_seconds
                     cwd=root, env=env, timeout=10, check=False,
                 )
                 if login.returncode or "logged in using chatgpt" not in (login.stdout + login.stderr).lower():
-                    raise ProviderError("Sign in to Codex CLI with ChatGPT to search references.")
+                    raise ProviderError("Sign in to Codex CLI with ChatGPT to continue.")
             result = subprocess.run(command, input=prompt, text=True, encoding="utf-8",
                                     capture_output=True, cwd=root, env=env, timeout=timeout_seconds, check=False)
         except subprocess.TimeoutExpired as error:
@@ -117,6 +133,15 @@ def _run_cli_json(prompt: str, schema: dict, provider: Provider, timeout_seconds
             raise ProviderError(f"{provider} failed with exit code {result.returncode}")
         try:
             if provider == "codex_cli":
+                if usage is not None:
+                    for line in result.stdout.splitlines():
+                        try:
+                            event = json.loads(line)
+                        except ValueError:
+                            continue
+                        if event.get("type") == "turn.completed":
+                            usage.update({key: n for key, n in event.get("usage", {}).items()
+                                          if key.endswith("_tokens") and isinstance(n, int)})
                 return output_path.read_text(encoding="utf-8")
             if image:
                 events = (json.loads(line) for line in result.stdout.splitlines() if line.strip())

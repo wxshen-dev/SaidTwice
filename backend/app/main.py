@@ -3,25 +3,25 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.api.candidates import router as candidate_router
+from app.api.canvas import router as canvas_router
 from app.api.categories import router as category_router
 from app.api.courses import router as course_router
 from app.api.errors import use_case_error_response
-from app.core.errors import UseCaseError
-from app.persistence.database import get_db
-from app.api.canvas import router as canvas_router
-from app.api.candidates import router as candidate_router
-from app.api.study_ai import router as study_ai_router
+from app.api.exam import router as exam_router
 from app.api.graph import router as graph_router
+from app.api.learning import router as learning_router
 from app.api.lens import router as lens_router
 from app.api.live import router as live_router
 from app.api.live_audio import router as live_audio_router
-from app.api.learning import router as learning_router
-from app.api.references import router as reference_router
-from app.api.exam import router as exam_router
-from app.api.practice import router as practice_router
-from app.api.study import router as study_router
 from app.api.mock_exam import router as mock_exam_router
-
+from app.api.office_hours import router as office_hours_router
+from app.api.practice import router as practice_router
+from app.api.references import router as reference_router
+from app.api.study import router as study_router
+from app.api.study_ai import router as study_ai_router
+from app.core.errors import UseCaseError
+from app.persistence.database import get_db
 
 app = FastAPI(
     title="SaidTwice",
@@ -47,6 +47,7 @@ app.include_router(canvas_router)
 app.include_router(graph_router)
 app.include_router(study_ai_router)
 app.include_router(lens_router)
+app.include_router(office_hours_router)
 app.include_router(candidate_router)
 app.include_router(live_router)
 app.include_router(live_audio_router)
