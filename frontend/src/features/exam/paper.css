@@ -1,0 +1,1377 @@
+.examdesk {
+  font-size: var(--type-body);
+  line-height: var(--leading);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.content[data-page="exam"]:has(.examdesk) {
+  max-width: 1170px;
+  padding: clamp(24px, 3vw, 44px) clamp(24px, 4vw, 58px) var(--space-6);
+}
+.examdesk :is(h2, h3, p, ol) {
+  margin: 0;
+}
+.examdesk :is(h2, h3) {
+  color: var(--action-hover);
+}
+.examdesk h2 {
+  font: var(--type-section);
+}
+.examdesk h3 {
+  font: var(--type-label);
+}
+.examdesk :is(button, a) {
+  color: var(--action);
+}
+.examdesk .language-modes {
+  width: 211px;
+  background: var(--paper-shade);
+  box-shadow: var(--shadow-paper);
+  border: 1px solid var(--border);
+  border-radius: var(--corner-control);
+}
+.examdesk .language-modes button {
+  color: var(--action);
+  height: var(--control-height);
+  white-space: nowrap;
+}
+.examdesk .language-modes button:hover {
+  color: var(--action-hover);
+  text-decoration: underline;
+}
+.examdesk .language-modes button[aria-pressed="true"] {
+  background: transparent;
+}
+.examdesk .language-modes button:nth-child(2) {
+  font-size: 0;
+}
+.examdesk .language-modes button:nth-child(2)::after {
+  content: "双语";
+  font-size: var(--type-caption);
+}
+.examdesk :is(.plain, .link) {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: var(--corner-control);
+  text-align: start;
+}
+.examdesk
+  :is(
+    .btn,
+    .link,
+    .row,
+    .spread,
+    .actions,
+    .sub.saved,
+    .time,
+    .overline,
+    .facts,
+    .facts span
+  ) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.examdesk :is(.row, .actions, .facts) {
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+.examdesk :is(.btn, .link) {
+  display: inline-flex;
+  justify-content: center;
+  line-height: 1.45;
+  font-size: var(--type-control);
+  font-weight: 600;
+}
+.examdesk .link {
+  gap: var(--space-1);
+  color: var(--lane-blue);
+  min-height: 28px;
+}
+.examdesk .link:hover {
+  color: var(--action-hover);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+.examdesk .btn {
+  border: 1px solid var(--field-border);
+  border-radius: var(--corner-control);
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-4);
+  background: var(--paper);
+  box-shadow: var(--shadow-paper);
+}
+.examdesk .btn.large {
+  min-height: 44px;
+  font-size: var(--type-body);
+  padding-inline: var(--space-5);
+}
+.examdesk .btn:not(:disabled):hover {
+  background: var(--hover);
+  border-color: var(--action);
+}
+.examdesk .btn.primary {
+  background: var(--action);
+  color: var(--ink-light);
+  border-color: var(--action);
+}
+.examdesk .btn.primary:hover {
+  background: var(--action-hover);
+}
+.examdesk svg {
+  flex: none;
+}
+.examdesk .spread {
+  justify-content: space-between;
+}
+.examdesk .cut {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.examdesk :is(.sub, small) {
+  color: var(--muted);
+  font-size: var(--type-control);
+}
+.examdesk .ok {
+  color: var(--success);
+}
+.examdesk .warn {
+  color: var(--warning);
+}
+.examdesk [data-top]:focus {
+  outline: none;
+}
+.examdesk .sheet {
+  position: relative;
+  background: var(--holes), var(--margin), var(--grain), var(--paper);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sheet);
+  border-radius: var(--corner-page);
+}
+.examdesk .sheet:before {
+  content: "";
+  position: absolute;
+  background: var(--clip) center/contain no-repeat;
+  right: var(--space-6);
+  top: -15px;
+  width: 30px;
+  height: 58px;
+  transform: rotate(9deg);
+  pointer-events: none;
+}
+.examdesk .cover {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: clamp(32px, 3.4vw, 49px) clamp(22px, 3vw, 44px)
+    clamp(30px, 3.2vw, 46px) clamp(42px, 4.1vw, 66px);
+  margin-top: 32px;
+}
+.examdesk .cover-text {
+  flex: 1;
+  min-width: 0;
+}
+.examdesk .cover .alarm {
+  width: 33%;
+  max-width: 325px;
+  min-width: 160px;
+}
+.examdesk .overline {
+  font-weight: 600;
+  color: var(--muted);
+  gap: var(--space-3);
+}
+.examdesk .marker {
+  position: relative;
+  isolation: isolate;
+  white-space: nowrap;
+  padding: var(--space-1) var(--space-2);
+  color: var(--action);
+}
+.examdesk .marker:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--highlight-active);
+  clip-path: var(--swipe);
+  transform: rotate(-1deg);
+}
+.examdesk .cover h2 {
+  font: var(--type-page);
+  margin: var(--space-3) 0 var(--space-5);
+  letter-spacing: var(--tracking-page);
+}
+.examdesk .facts {
+  gap: var(--space-2) var(--space-5);
+  margin-bottom: calc(var(--space-6) + var(--space-1));
+}
+.examdesk .facts span {
+  gap: 6px;
+}
+.examdesk .facts svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.8;
+  color: var(--lane-blue);
+}
+.examdesk .cover-text > .row {
+  margin-bottom: var(--space-3);
+}
+.examdesk .cover-text > .sub {
+  margin-top: var(--space-3);
+}
+.examdesk .cover-lower {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: clamp(28px, 4.5vw, 76px);
+  padding: 0 var(--space-4);
+  margin-top: clamp(34px, 3.5vw, 56px);
+  align-items: start;
+}
+.examdesk .outline {
+  min-width: 0;
+}
+.examdesk .outline h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.examdesk .outline ol {
+  padding: 0;
+  list-style: none;
+  margin-top: var(--space-3);
+}
+.examdesk .outline li,
+.examdesk .record,
+.examdesk .score-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  width: 100%;
+  align-items: center;
+  border-bottom: 1px solid var(--ink-rule);
+  min-height: 42px;
+}
+.examdesk .serial {
+  font: 700 21px/1 var(--font-display);
+  color: var(--lane-blue);
+}
+.examdesk .note {
+  position: relative;
+  background: var(--grain), var(--note);
+  border-radius: var(--corner-note);
+  box-shadow: var(--shadow-note);
+  padding: var(--space-6) clamp(20px, 2.2vw, 34px);
+  margin-top: var(--space-2);
+  transform: rotate(0.65deg);
+}
+.examdesk .note::before {
+  position: absolute;
+  content: "";
+  width: 95px;
+  height: 26px;
+  top: -14px;
+  left: calc(50% - 48px);
+  background: var(--tape);
+  clip-path: var(--torn-edge);
+  transform: rotate(-5deg);
+}
+.examdesk .note p {
+  margin: var(--space-2) 0 var(--space-1);
+  line-height: 1.72;
+}
+.examdesk .aside-copy {
+  border-top: 1px dashed var(--field-border);
+  padding-top: var(--space-4);
+  margin-top: var(--space-3);
+  color: var(--muted);
+  font-size: var(--type-control);
+}
+.examdesk .aside-copy p {
+  margin-bottom: 0;
+}
+.examdesk .records {
+  margin: var(--space-6) var(--space-4);
+}
+.examdesk .history-scroll {
+  margin-top: var(--space-2);
+  max-height: 260px;
+  padding: var(--space-1);
+  overflow-y: auto;
+}
+.examdesk .record {
+  grid-template-columns: minmax(0, 1fr) 1fr auto auto;
+  min-height: 48px;
+}
+.examdesk :is(.score-row, .record):hover {
+  background: var(--hover);
+}
+.examdesk :is(.score-row, .record):focus-visible {
+  outline-offset: -2px;
+}
+.examdesk .frame {
+  margin: auto;
+  max-width: 1140px;
+  width: calc(100% - 80px);
+}
+.examdesk .running {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--grain), var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.examdesk .running .frame {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 72px;
+}
+.examdesk .running .link {
+  color: var(--action);
+  flex: none;
+  min-height: var(--control-height);
+}
+.examdesk .exam-title {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: var(--type-control);
+}
+.examdesk .time {
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  font-size: var(--type-label);
+  flex: none;
+}
+.examdesk .reading-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 268px;
+  gap: 36px;
+  margin: 32px auto;
+  align-items: start;
+}
+.examdesk .rail {
+  grid-column: 2;
+  grid-row: 1;
+  position: sticky;
+  top: 104px;
+  max-height: calc(100dvh - 112px);
+  overflow: auto;
+  padding: var(--space-2);
+  scrollbar-width: thin;
+}
+.examdesk .rail-sheet {
+  background: var(--grain), var(--paper);
+  box-shadow: var(--shadow-note);
+  border-radius: var(--corner-page);
+  border: 1px solid var(--border);
+  padding: var(--space-4);
+}
+.examdesk .rail-sheet > header {
+  padding: var(--space-1) var(--space-1) var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+.examdesk .rail-list {
+  margin: var(--space-2) 0;
+  display: grid;
+  gap: var(--space-1);
+  max-height: 42vh;
+  overflow: auto;
+  padding: var(--space-1);
+}
+.examdesk .rail-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-1);
+  min-height: 40px;
+  font-size: var(--type-control);
+  isolation: isolate;
+  min-width: 0;
+}
+.examdesk .rail-item .serial {
+  min-width: 21px;
+  text-align: center;
+}
+.examdesk .rail-name {
+  flex: 1;
+}
+.examdesk .tick,
+.examdesk .mini-grade {
+  flex: none;
+}
+.examdesk .mini-grade {
+  font-size: var(--type-caption);
+}
+.examdesk .rail-item[aria-current] {
+  font-weight: 650;
+}
+.examdesk .rail-item[aria-current]:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--highlight-active);
+  clip-path: var(--swipe);
+}
+.examdesk .rail-item:hover {
+  background: var(--paper-shade);
+}
+.examdesk .rail-foot {
+  padding-top: var(--space-4);
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+.examdesk .rail-foot .btn {
+  width: 100%;
+}
+.examdesk .rail .language-modes {
+  width: 100%;
+  margin: var(--space-4) 0;
+}
+.examdesk .rail-hint {
+  padding-inline: var(--space-1);
+  font-size: var(--type-caption);
+  line-height: 1.75;
+}
+.examdesk .paper-body {
+  min-width: 0;
+}
+.examdesk .writing {
+  padding: var(--space-6) clamp(24px, 3vw, 48px) 34px clamp(44px, 4vw, 64px);
+  line-height: 1.72;
+  overflow-wrap: anywhere;
+}
+.examdesk .writing:before {
+  right: auto;
+  left: 30px;
+  top: -19px;
+  height: 44px;
+  transform: rotate(-15deg);
+}
+.examdesk .writing h1 {
+  font: var(--type-detail);
+  color: var(--action-hover);
+  margin: var(--space-3) 0;
+}
+.examdesk .flag {
+  color: var(--muted);
+}
+.examdesk .flag[aria-pressed="true"],
+.examdesk .flag-icon {
+  color: var(--warning);
+}
+.examdesk .flag[aria-pressed="true"] svg,
+.examdesk .flag-icon {
+  fill: var(--highlight-active);
+}
+.examdesk .writing .case {
+  margin-bottom: var(--space-4);
+}
+.examdesk .writing table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: var(--type-control);
+  margin-bottom: var(--space-5);
+}
+.examdesk .writing :is(th, td) {
+  padding: 6px var(--space-3);
+  text-align: left;
+  border-bottom: 1px solid var(--ink-rule);
+}
+.examdesk .writing th {
+  background: var(--paper-shade);
+}
+.examdesk .part {
+  margin-top: var(--space-5);
+}
+.examdesk .part:first-of-type {
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
+}
+.examdesk .ask {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--space-3);
+  font-weight: 550;
+  align-items: baseline;
+  margin-bottom: var(--space-2);
+}
+.examdesk .ask strong:first-child {
+  color: var(--lane-blue);
+}
+.examdesk .ask strong:last-child {
+  white-space: nowrap;
+}
+.examdesk :is(textarea, select, input) {
+  font: inherit;
+  color: var(--ink);
+  border-radius: var(--corner-control);
+  border: 1px solid var(--field-border);
+  background-color: var(--paper);
+  padding: var(--space-2) var(--space-3);
+  min-height: var(--control-height);
+}
+.examdesk textarea {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  min-height: 95px;
+  background: var(--ruling);
+  background-origin: content-box;
+  line-height: 22px;
+  padding: var(--space-3);
+  margin-bottom: var(--space-1);
+}
+.examdesk textarea:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.examdesk .number,
+.examdesk .criteria,
+.examdesk .criteria label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.examdesk .number input {
+  width: 134px;
+}
+.examdesk .paper-body footer {
+  margin: var(--space-6) 0;
+}
+.examdesk .compact-controls {
+  display: none;
+}
+.examdesk .decision {
+  max-width: min(466px, calc(100vw - 30px));
+  color: var(--ink);
+  background: var(--grain), var(--paper);
+  border: 1px solid var(--border);
+  border-radius: var(--corner-page);
+  box-shadow: var(--shadow-modal);
+  padding: 0;
+}
+.examdesk .decision::backdrop {
+  background: var(--backdrop);
+}
+.examdesk .decision > div {
+  padding: var(--space-6);
+}
+.examdesk .decision .close {
+  display: grid;
+  place-items: center;
+  width: var(--control-height);
+  height: var(--control-height);
+}
+.examdesk .decision p {
+  margin: var(--space-3) 0;
+}
+.examdesk .decision .actions {
+  margin-top: var(--space-5);
+  justify-content: flex-end;
+}
+.examdesk .jump-list {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  max-height: 28vh;
+  overflow: auto;
+  padding: var(--space-1);
+}
+.examdesk .jump-list button {
+  padding: var(--space-2);
+  min-width: 50px;
+}
+
+.examdesk .report-sheet {
+  padding: var(--space-6) clamp(22px, 3vw, 48px) var(--space-5)
+    clamp(40px, 4vw, 58px);
+  margin-top: var(--space-6);
+}
+.examdesk .summary {
+  display: flex;
+  gap: clamp(24px, 4vw, 60px);
+  align-items: center;
+  padding: var(--space-2) 0 var(--space-6);
+  border-bottom: 1px dashed var(--field-border);
+}
+.examdesk .score-side {
+  text-align: center;
+  flex: none;
+}
+.examdesk .score {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  padding: var(--space-4);
+  color: var(--success);
+  margin-bottom: var(--space-2);
+  transform: rotate(-5deg);
+  line-height: 1;
+}
+.examdesk .score::before,
+.examdesk .score::after {
+  content: "";
+  position: absolute;
+  inset: 4px 0;
+  border: 2px solid currentColor;
+  border-radius: 54% 46% 49% 51% / 56% 50% 50% 44%;
+  opacity: 0.9;
+}
+.examdesk .score::after {
+  transform: rotate(-7deg);
+  inset: 1px -3px 8px;
+  border-width: 1px;
+  opacity: 0.7;
+}
+.examdesk .score span {
+  font: 700 65px/1 var(--font-display);
+}
+.examdesk .score small {
+  color: inherit;
+  font: var(--type-lane);
+}
+.examdesk .focus h2 {
+  margin: var(--space-3) 0;
+}
+.examdesk .focus .marker {
+  margin-right: var(--space-2);
+}
+.examdesk .focus p {
+  line-height: 1.7;
+  max-width: 76ch;
+  margin-bottom: var(--space-1);
+}
+.examdesk .scorelist {
+  padding: var(--space-5) 0;
+}
+.examdesk .scorelist .spread {
+  margin-bottom: var(--space-2);
+}
+.examdesk .score-row {
+  grid-template-columns: 36px minmax(0, 1fr) minmax(0, 1.25fr) 72px 18px;
+  min-height: 50px;
+}
+.examdesk .score-row .sub {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+.examdesk .score-row b {
+  text-align: right;
+}
+.examdesk .report-foot {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: space-between;
+}
+.examdesk .report-foot .btn {
+  flex: none;
+}
+.examdesk .answer {
+  white-space: pre-wrap;
+  max-height: 260px;
+  overflow: auto;
+  line-height: 1.75;
+  padding: var(--space-2) 0;
+}
+.examdesk .answer > .sub {
+  display: block;
+  margin-bottom: var(--space-1);
+}
+.examdesk .correction {
+  margin-top: var(--space-2);
+  line-height: 1.7;
+}
+.examdesk .review-text {
+  color: var(--success);
+  font-weight: 550;
+  margin: var(--space-2) 0;
+}
+.examdesk .criteria {
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--type-control);
+  margin-top: var(--space-2);
+  font-weight: 600;
+}
+.examdesk .criteria select {
+  padding: var(--space-1);
+}
+.examdesk .writing:has(.correction) .part {
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-4);
+}
+.examdesk .extra {
+  margin-top: var(--space-5);
+  padding-top: var(--space-5);
+  border-top: 1px dashed var(--field-border);
+}
+.examdesk .extra p {
+  margin: var(--space-2) 0;
+}
+@media (max-width: 1120px) {
+  .content[data-page="exam"]:has(.examdesk) {
+    padding: var(--space-6);
+  }
+  .examdesk .cover {
+    padding: 32px var(--space-6) 32px 42px;
+  }
+  .examdesk .cover-lower {
+    padding: 0 var(--space-2);
+    grid-template-columns: 1.3fr 1fr;
+  }
+  .examdesk .frame {
+    width: calc(100% - 44px);
+  }
+  .examdesk .reading-layout {
+    gap: var(--space-5);
+    grid-template-columns: minmax(0, 1fr) 245px;
+  }
+  .examdesk .facts {
+    gap: var(--space-3);
+    font-size: var(--type-control);
+  }
+  .examdesk .cover .alarm {
+    width: 29%;
+  }
+  .examdesk .rail-sheet {
+    padding: var(--space-3);
+  }
+}
+@media (max-width: 970px) {
+  .examdesk .cover {
+    position: relative;
+  }
+  .examdesk .cover .alarm {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-5);
+    min-width: 0;
+    width: 135px;
+  }
+  .examdesk .cover .overline {
+    max-width: calc(100% - 130px);
+  }
+  .examdesk .cover .facts {
+    margin-top: var(--space-6);
+  }
+  .examdesk .cover-lower {
+    grid-template-columns: 1fr 1fr;
+  }
+  .examdesk .cover-lower .note {
+    padding-inline: var(--space-4);
+  }
+  .examdesk .reading-layout {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    margin-top: 0;
+  }
+  .examdesk .reading-layout > .rail {
+    position: sticky;
+    top: 62px;
+    z-index: 2;
+    max-height: none;
+    overflow: visible;
+    width: 100%;
+    padding: 0;
+  }
+  .examdesk .running .frame {
+    min-height: 62px;
+  }
+  .examdesk .rail-sheet {
+    background: var(--grain), var(--bg);
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    padding: var(--space-1) 0;
+    box-shadow: none;
+  }
+  .examdesk
+    .rail
+    :is(.rail-foot, .rail-name, .language-modes, .rail-hint, .mini-grade) {
+    display: none;
+  }
+  .examdesk .rail header {
+    padding: var(--space-1);
+    border: none;
+  }
+  .examdesk .rail header h2 {
+    font: var(--type-label);
+  }
+  .examdesk .rail-list {
+    display: flex;
+    padding: var(--space-1);
+    margin: 0;
+    overflow: auto;
+  }
+  .examdesk .rail-item {
+    justify-content: center;
+    flex: 1 0 38px;
+    gap: 0;
+    min-height: 36px;
+  }
+  .examdesk .rail-item :is(.tick, .flag-icon) {
+    position: absolute;
+    right: 0;
+    top: 2px;
+    width: 13px;
+  }
+  .examdesk .rail-item .flag-icon + .tick {
+    display: none;
+  }
+  .examdesk .rail-item.done .serial {
+    color: var(--success);
+  }
+  .examdesk .paper-body {
+    width: 100%;
+  }
+  .examdesk .compact-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2) var(--space-4);
+    flex-wrap: wrap;
+  }
+  .examdesk .score-row {
+    grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1fr) 68px 16px;
+  }
+  .examdesk .writing::before {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .content[data-page="exam"]:has(.examdesk) {
+    padding: var(--space-5) var(--space-4) var(--space-6);
+    max-width: 660px;
+  }
+  .examdesk .page-heading {
+    gap: var(--space-1);
+    align-items: center;
+  }
+  .examdesk .page-heading h1 {
+    margin-top: var(--space-1);
+  }
+  .examdesk .page-heading .language-modes {
+    width: 180px;
+  }
+  .examdesk .cover {
+    margin-top: var(--space-6);
+  }
+  .examdesk .cover-lower {
+    gap: var(--space-6);
+    padding: 0 var(--space-1);
+    grid-template-columns: 1fr;
+  }
+  .examdesk .note {
+    transform: none;
+  }
+  .examdesk .frame {
+    width: calc(100% - 32px);
+  }
+  .examdesk .running .frame {
+    min-height: 56px;
+  }
+  .examdesk .reading-layout > .rail {
+    top: 56px;
+  }
+  .examdesk .exam-title,
+  .examdesk .desktop-only {
+    display: none;
+  }
+  .examdesk .score-row {
+    grid-template-columns: 28px minmax(0, 1fr) auto 16px;
+    row-gap: 0;
+    min-height: 60px;
+    padding: var(--space-2) 0;
+  }
+  .examdesk .score-row .sub {
+    grid-column: 2;
+    grid-row: 2;
+    display: block;
+  }
+  .examdesk .score-row .serial,
+  .examdesk .score-row b,
+  .examdesk .score-row > svg {
+    grid-row: 1/3;
+  }
+  .examdesk .score-row b {
+    grid-column: 3;
+  }
+  .examdesk .score-row > svg {
+    grid-column: 4;
+  }
+  .examdesk .report-foot {
+    flex-wrap: wrap;
+    justify-content: end;
+  }
+  .examdesk .decision > div {
+    padding: var(--space-4);
+  }
+}
+@media (max-width: 580px) {
+  .content[data-page="exam"]:has(.examdesk) {
+    padding: var(--space-4) var(--space-4) var(--space-6) var(--space-3);
+  }
+  .examdesk .page-heading .language-modes {
+    width: 152px;
+  }
+  .examdesk .page-heading h1 {
+    font-size: var(--space-6);
+    line-height: 1.3;
+  }
+  .examdesk .course-identity {
+    font-size: var(--type-caption);
+  }
+  .examdesk .sheet {
+    background: var(--grain), var(--paper);
+    padding: var(--space-5) var(--space-4);
+  }
+  .examdesk .sheet:before {
+    right: var(--space-2);
+    height: 38px;
+  }
+  .examdesk .cover {
+    padding-top: var(--space-6);
+  }
+  .examdesk .cover .alarm {
+    width: 31%;
+    top: var(--space-6);
+    right: var(--space-2);
+  }
+  .examdesk .cover .overline {
+    max-width: 70%;
+    font-size: var(--type-control);
+    gap: var(--space-1);
+  }
+  .examdesk .cover .facts {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    margin: var(--space-5) 0;
+    gap: var(--space-3);
+  }
+  .examdesk .cover-text .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+  .examdesk .btn.large {
+    font-size: var(--type-control);
+    padding-inline: var(--space-1);
+    gap: var(--space-1);
+  }
+  .examdesk .records {
+    margin-inline: 0;
+  }
+  .examdesk .record {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: var(--space-1);
+  }
+  .examdesk .record .sub {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .examdesk .reading-layout {
+    margin-bottom: var(--space-5);
+  }
+  .examdesk .running .frame {
+    gap: var(--space-1);
+  }
+  .examdesk .running .btn {
+    padding: var(--space-2) var(--space-3);
+  }
+  .examdesk .running .row {
+    gap: var(--space-2);
+  }
+  .examdesk .frame {
+    width: calc(100% - 28px);
+    margin-left: var(--space-3);
+  }
+  .examdesk .ask {
+    column-gap: var(--space-2);
+  }
+  .examdesk .writing h1 {
+    font: var(--type-section);
+  }
+  .examdesk .summary {
+    display: block;
+    position: relative;
+    padding-top: 0;
+  }
+  .examdesk .score-side {
+    display: flex;
+    gap: var(--space-5);
+    align-items: center;
+    margin-bottom: var(--space-2);
+  }
+  .examdesk .score {
+    padding: var(--space-3) var(--space-4);
+    margin-bottom: 0;
+  }
+  .examdesk .score span {
+    font-size: 46px;
+  }
+  .examdesk .report-sheet .sub {
+    font-size: var(--type-caption);
+  }
+  .examdesk .score-row {
+    gap: var(--space-1);
+    grid-template-columns: 25px minmax(0, 1fr) auto 14px;
+  }
+  .examdesk .focus h2 {
+    line-height: 1.8;
+  }
+  .examdesk :is(.number input, textarea, select) {
+    font-size: 16px;
+  }
+  .examdesk .jump-list {
+    gap: var(--space-1);
+  }
+  .examdesk .jump-list button {
+    min-width: 38px;
+    gap: 0;
+  }
+}
+@media (max-width: 370px) {
+  .examdesk .cover-text .actions {
+    grid-template-columns: 1fr;
+  }
+  .examdesk .page-heading .language-modes {
+    width: 139px;
+  }
+  .examdesk .cover .overline > .cut {
+    display: none;
+  }
+  .examdesk .scorelist .spread .sub {
+    display: none;
+  }
+}
+
+.examdesk .ask {
+  scroll-margin-top: 100px;
+}
+.examdesk .ask:focus {
+  outline: none;
+}
+.examdesk .score small {
+  margin-left: var(--space-1);
+  white-space: nowrap;
+}
+.examdesk .time {
+  font-size: var(--type-body);
+}
+.examdesk .score-row .cut {
+  overflow: hidden;
+  display: block;
+  text-overflow: ellipsis;
+}
+.examdesk .score-row .ok svg {
+  vertical-align: text-bottom;
+  margin-right: var(--space-1);
+}
+.examdesk .reading {
+  min-height: 100dvh;
+}
+.examdesk .rail-item {
+  scroll-margin-block: var(--space-2);
+}
+@media (max-width: 970px) {
+  .examdesk .ask {
+    scroll-margin-top: 168px;
+  }
+  .examdesk .reading-layout > .rail {
+    background: var(--grain), var(--bg);
+  }
+}
+
+.examdesk .outline .full-name strong {
+  font-weight: 400;
+}
+.examdesk .cover .full-name {
+  min-height: 32px;
+}
+.examdesk .cover .full-name strong {
+  font-weight: 600;
+}
+.examdesk .writing h1 {
+  overflow-wrap: anywhere;
+}
+.examdesk .scorelist .score-row b {
+  white-space: nowrap;
+}
+.examdesk .writing :is(input, textarea, select),
+.examdesk .flag {
+  scroll-margin-top: 175px;
+}
+@media (max-width: 370px) {
+  .examdesk .cover .overline {
+    max-width: 66%;
+  }
+}
+
+.examdesk .writing h1 .full-name strong,
+.examdesk .cover h2 .full-name strong {
+  font: inherit;
+  line-height: 1.26;
+  padding-inline-end: 0.15em;
+}
+.examdesk .outline ol {
+  max-height: 350px;
+  overflow-y: auto;
+  padding-inline: var(--space-1);
+}
+.examdesk .outline ol:has(> li:nth-child(9)) {
+  scrollbar-gutter: stable;
+}
+.examdesk .scorelist:has(> [data-row="8"]) {
+  max-height: 54vh;
+  overflow-y: auto;
+}
+.examdesk .focus > .sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.examdesk .focus {
+  min-width: 0;
+}
+.examdesk .running .frame > .row {
+  flex: none;
+}
+.examdesk .rail-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 970px) {
+  .examdesk .cover h2 {
+    width: calc(100% - 130px);
+  }
+}
+@media (max-width: 580px) {
+  .examdesk .cover h2 {
+    width: 65%;
+  }
+}
+
+.app:has(.examdesk .reading) > .sidebar {
+  display: none;
+}
+.content[data-page="exam"]:has(.examdesk .reading) {
+  padding: 0;
+  max-width: none;
+  animation: none;
+}
+.examdesk .paper-options {
+  justify-content: end;
+}
+.examdesk .page-heading .paper-options select {
+  max-width: min(240px, 35vw);
+}
+.examdesk .cover .actions {
+  margin-top: var(--space-5);
+}
+.examdesk .outline > p,
+.examdesk .records > p {
+  margin-top: var(--space-3);
+}
+.examdesk .rule-note {
+  max-height: 10lh;
+  overflow: auto;
+  white-space: pre-line;
+}
+.examdesk .note {
+  transform: none;
+}
+.examdesk .decision.wide {
+  width: min(680px, calc(100vw - 24px));
+  max-width: none;
+}
+.examdesk .decision {
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+.examdesk .params {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.examdesk .params input {
+  width: 100%;
+  margin-top: var(--space-1);
+}
+.examdesk :is(.params, .source-picker, .consent) {
+  font-size: var(--type-control);
+}
+.examdesk .consent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block: var(--space-3);
+}
+.examdesk input[type="checkbox"] {
+  min-height: auto;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--success);
+  flex: none;
+}
+.examdesk .source-picker {
+  height: clamp(150px, 30vh, 300px);
+  overflow: auto;
+  margin: var(--space-2) 0;
+}
+.examdesk .decision input[type="search"] {
+  width: 50%;
+  min-width: 0;
+}
+.examdesk .source-picker > div,
+.examdesk .gap-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 46px;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--ink-rule);
+  padding-inline: var(--space-1);
+}
+.examdesk .gap-row {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.examdesk .source-picker select {
+  max-width: min(145px, 35vw);
+  padding: var(--space-1);
+}
+.examdesk .source-picker strong {
+  font-weight: 500;
+}
+.examdesk .record-tools {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--field-border);
+}
+.examdesk .record-tools button {
+  min-width: 6em;
+  text-align: center;
+  min-height: var(--control-height);
+  font-weight: 600;
+}
+.examdesk .paper-evidence {
+  max-height: 65dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.examdesk .paper-evidence section {
+  border-top: 1px solid var(--border);
+  padding: var(--space-4) var(--space-1);
+}
+.examdesk .writing .case,
+.examdesk .ask span,
+.examdesk .correction p {
+  white-space: pre-line;
+}
+.examdesk .writing select {
+  max-width: 100%;
+  font-size: var(--type-body);
+}
+.examdesk .option-bank {
+  padding-left: var(--space-6);
+  columns: 2;
+  column-gap: var(--space-6);
+}
+.examdesk .option-bank li {
+  break-inside: avoid;
+  margin: var(--space-1) 0;
+}
+.examdesk .mistakes-entry,
+.examdesk .paper-working {
+  margin: var(--space-4) 0;
+}
+.examdesk .reading .workspace {
+  width: 100%;
+}
+.examdesk .rail-foot [role="alert"] {
+  overflow-wrap: anywhere;
+}
+.examdesk .actions button {
+  white-space: normal;
+}
+.examdesk .rule-note .study-translation {
+  line-height: 1.5;
+}
+.examdesk .source-picker .full-name button {
+  width: var(--space-6);
+}
+.examdesk .writing .study-translation {
+  color: var(--muted);
+}
+.examdesk .writing .ask {
+  font-weight: 550;
+}
+@media (max-width: 970px) {
+  .examdesk .paper-options {
+    gap: var(--space-2);
+  }
+  .examdesk .page-heading .paper-options select {
+    max-width: 165px;
+  }
+  .examdesk .record-tools {
+    gap: var(--space-1);
+  }
+}
+@media (max-width: 760px) {
+  .examdesk .page-heading .row.paper-options {
+    display: contents;
+  }
+  .examdesk .page-heading .paper-options select {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    margin-top: var(--space-3);
+    max-width: 100%;
+  }
+  .examdesk .cover-lower {
+    gap: var(--space-5);
+  }
+  .examdesk .option-bank {
+    columns: 1;
+  }
+  .examdesk .record-tools button {
+    min-width: 5em;
+  }
+  .examdesk .params {
+    gap: var(--space-1);
+  }
+  .examdesk .params input {
+    padding-inline: var(--space-1);
+  }
+  .examdesk .decision .actions {
+    gap: var(--space-2);
+  }
+  .examdesk .decision .btn {
+    padding-inline: var(--space-2);
+  }
+  .examdesk .records {
+    margin-inline: var(--space-1);
+  }
+  .examdesk .compact-controls {
+    flex-wrap: wrap;
+  }
+  .examdesk .cover .actions .btn:only-child {
+    grid-column: 1/-1;
+    justify-self: start;
+    padding-inline: var(--space-4);
+  }
+}

@@ -559,3 +559,5 @@
   background-color: var(--paper-shade);
 }
 .exam-settings textarea {background-image:var(--ruling);line-height:22px}
+
+.exam-entry-actions { display:flex; flex-wrap:wrap; gap:var(--space-2); align-items:center; }

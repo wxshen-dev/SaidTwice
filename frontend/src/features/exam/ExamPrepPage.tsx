@@ -1,546 +1,644 @@
-import {useMapText} from "../../shared/ui/MapLanguage";
-import { useLanguage } from "../../shared/ui/Language";
-import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router";
 import {
-  api,
-  type Course,
-  type Exam,
-  type ExamInput,
-  type ExamTopic,
-  type ExamTopicInput,
-  type ExamTopicRevision,
-  type GraphRoute,
-  type PlanItem,
-  type StudyPlan,
-} from "../../shared/api";
-import { Heading, CourseNeeded } from "../learning/components";
-import { ExamSettingsPanel } from "./ExamSettingsPanel";
-import { ExamTopicEditor } from "./ExamTopicEditor";
-import { StudyPlanPanel } from "./StudyPlanPanel";
-import { MockExamPanel } from "./MockExamPanel";
-import "./exam.css";
-
-type Filter = "Exam signals" | "Lecture emphasis" | "Unassessed" | "All";
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  Clock3,
+  FileText,
+  ListChecks,
+  Plus,
+  StickyNote,
+} from "lucide-react";
+import { api, type Course, type Exam } from "../../shared/api";
+import {
+  papers,
+  type Desk,
+  type Form,
+  type Gap,
+  type Paper,
+} from "../../shared/api/papers";
+import { useLanguage, LanguageModes } from "../../shared/ui/Language";
+import { FullName } from "../../shared/ui/FullName";
+import { CourseNeeded } from "../learning/components";
+import { ExamPlan } from "./ExamPlan";
+import { Alarm } from "./Alarm";
+import { Citations, copy, GradeNotice, PaperWork } from "./PaperWork";
+import { clock, max, written, questionName } from "./paper";
+import { courseLabels } from "../../shared/ui/courseLabels";
+import { Dialog, GenerateDialog } from "./PaperDialog";
+import { Records, Results } from "./Results";
+import "./paper.css";
 
 export function ExamPrepPage({ course }: { course: Course | null }) {
+  const [params] = useSearchParams();
+  if (params.has("plan") || params.has("concept"))
+    return <ExamPlan course={course} />;
+  if (!course) return <CourseNeeded />;
+  return <Exams key={course.id} course={course} />;
+}
+
+function Exams({ course }: { course: Course }) {
   const { t } = useLanguage();
-  const {label:mapLabel,prose,texts}=useMapText();
-
-  const location = useLocation();
-  const deepLink = new URLSearchParams(location.search);
-  const requestedExamId = Number(deepLink.get("assessment")) || null;
-  const requestedConceptId = Number(deepLink.get("concept")) || null;
-  const [exams, setExams] = useState<Exam[]>([]);
-  const [examTotal, setExamTotal] = useState(0);
-  const [examId, setExamId] = useState<number | null>(null);
-  const [creating, setCreating] = useState(false);
-  const [topics, setTopics] = useState<ExamTopic[]>([]);
-  const [topicTotal, setTopicTotal] = useState(0);
-  const [topicId, setTopicId] = useState<number | null>(null);
-  const [revisions, setRevisions] = useState<ExamTopicRevision[]>([]);
-  const [plan, setPlan] = useState<StudyPlan | null>(null);
-  const [planStale, setPlanStale] = useState(false);
-  const [budget, setBudget] = useState(180);
-  const [routes, setRoutes] = useState<GraphRoute[]>([]);
-  const [filter, setFilter] = useState<Filter>("Exam signals");
-  const [search, setSearch] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const exam = exams.find((item) => item.id === examId) ?? null;
-  const topic = topics.find((item) => item.concept_id === topicId) ?? null;
-
+  const [params, route] = useSearchParams();
+  const [items, show] = useState<Exam[]>();
+  const [issue, error] = useState("");
+  const [reload, retry] = useState(0);
   useEffect(() => {
-    setExams([]);
-    setExamId(null);
-    setTopics([]);
-    setTopicId(null);
-    setPlan(null);
-    setRoutes([]);
-    if (!course) return;
-    let live = true;
-    setError("");
-    void api
-      .exams(course.id)
-      .then((page) => {
-        if (!live) return;
-        setExams(page.items);
-        setExamTotal(page.total);
-        setExamId(
-          page.items.find((item) => item.id === requestedExamId)?.id ??
-            page.items[0]?.id ??
-            null,
-        );
-      })
-      .catch((issue) => live && setError((issue as Error).message));
-    void api
-      .graph(course.id)
-      .then((graph) => live && setRoutes(graph.routes))
-      .catch((issue) => live && setError((issue as Error).message));
+    let active = true;
+    async function fetch() {
+      const all: Exam[] = [];
+      for (;;) {
+        const batch = await api.exams(course.id, all.length);
+        if (!active) return;
+        all.push(...batch.items);
+        if (!batch.items.length || all.length >= batch.total) break;
+      }
+      show(all);
+    }
+    void fetch().catch((e) => active && error(e.message));
     return () => {
-      live = false;
+      active = false;
     };
-  }, [course?.id, requestedExamId]);
-
-  useEffect(() => {
-    setTopics([]);
-    setTopicId(null);
-    setPlan(null);
-    setPlanStale(false);
-    if (!examId) return;
-    let live = true;
-    void api
-      .examTopics(examId)
-      .then((page) => {
-        if (!live) return;
-        setTopics(page.items);
-        setTopicTotal(page.total);
-        if (
-          requestedConceptId &&
-          page.items.some((item) => item.concept_id === requestedConceptId)
-        ) {
-          setTopicId(requestedConceptId);
-          setFilter("All");
-        }
-      })
-      .catch((issue) => live && setError((issue as Error).message));
-    void api
-      .activePlan(examId)
-      .then((value) => {
-        if (!live) return;
-        setPlan(value);
-        if (value) setBudget(value.budget_minutes);
-      })
-      .catch((issue) => live && setError((issue as Error).message));
-    return () => {
-      live = false;
-    };
-  }, [examId, requestedConceptId]);
-
-  useEffect(() => {
-    setRevisions([]);
-    if (!examId || !topicId) return;
-    let live = true;
-    void api
-      .examTopicRevisions(examId, topicId)
-      .then((items) => live && setRevisions(items))
-      .catch((issue) => live && setError((issue as Error).message));
-    return () => {
-      live = false;
-    };
-  }, [examId, topicId]);
-
-  useEffect(() => {
-    if (topicId) {
-      document.querySelector(".exam-topic-editor")?.scrollIntoView({
-        block: "start",
-      });
-    }
-  }, [topicId]);
-
-  const shown = useMemo(
-    () =>
-      topics.filter((item) => {
-        if (search && !(item.title+" "+mapLabel(item.title)).toLowerCase().includes(search.toLowerCase()))
-          return false;
-        if (filter === "Exam signals") return item.evidence_level === "E3";
-        if (filter === "Lecture emphasis") return item.evidence_level === "E2";
-        return true;
-      }),
-    [topics, filter, search,texts,mapLabel],
-  );
-
-  async function saveExam(input: ExamInput) {
-    if (!course) return;
-    setBusy(true);
-    setError("");
-    try {
-      const saved =
-        exam && !creating
-          ? await api.updateExam(
-              course.id,
-              exam.id,
-              exam.origin === "canvas_quiz"
-                ? {
-                    format_note: input.format_note,
-                    allowed_aids: input.allowed_aids,
-                    scope_note: input.scope_note,
-                    rules_source: input.rules_source,
-                  }
-                : input,
-            )
-          : await api.createExam(course.id, input);
-      setExams((current) =>
-        exam && !creating
-          ? current.map((item) => (item.id === saved.id ? saved : item))
-          : [...current, saved],
-      );
-      if (!exam || creating) setExamTotal((total) => total + 1);
-      setExamId(saved.id);
-      setCreating(false);
-      setNotice(t("Assessment saved.", "考核已保存。"));
-    } catch (issue) {
-      setError((issue as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function saveTopic(value: ExamTopicInput) {
-    if (!exam || !topic) return;
-    setBusy(true);
-    setError("");
-    try {
-      const saved = await api.updateExamTopic(exam.id, topic.concept_id, value);
-      setTopics((current) =>
-        current.map((item) =>
-          item.concept_id === saved.concept_id ? saved : item,
-        ),
-      );
-      setRevisions(await api.examTopicRevisions(exam.id, topic.concept_id));
-      setPlanStale(!!plan);
-      setNotice(
-        t(
-          "Saved. Regenerate the plan to apply changes.",
-          "已保存，重新生成计划后生效。",
-        ),
-      );
-    } catch (issue) {
-      setError((issue as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function generatePlan() {
-    if (!exam) return;
-    setBusy(true);
-    setError("");
-    try {
-      setPlan(await api.generatePlan(exam.id, budget));
-      setPlanStale(false);
-      setNotice(t("Plan ready.", "已生成计划。"));
-    } catch (issue) {
-      setError((issue as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function setPlanItem(item: PlanItem, status: PlanItem["status"]) {
-    if (!exam) return;
-    setBusy(true);
-    setError("");
-    try {
-      await api.updatePlanItem(item.id, status);
-      setPlan(await api.activePlan(exam.id));
-    } catch (issue) {
-      setError((issue as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function moreTopics() {
-    if (!exam) return;
-    setBusy(true);
-    try {
-      const page = await api.examTopics(exam.id, topics.length);
-      setTopics((current) => [...current, ...page.items]);
-    } catch (issue) {
-      setError((issue as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function moreExams() {
-    if (!course) return;
-    try {
-      const page = await api.exams(course.id, exams.length);
-      setExams((current) => [...current, ...page.items]);
-    } catch (issue) {
-      setError((issue as Error).message);
-    }
-  }
-
+  }, [course.id, reload]);
+  if (issue)
+    return (
+      <p role="alert">
+        {issue}{" "}
+        <button
+          onClick={() => {
+            error("");
+            retry(reload + 1);
+          }}
+        >
+          {t("Retry", "重试")}
+        </button>
+      </p>
+    );
+  if (!items)
+    return <p role="status">{t("Loading exams…", "正在读取考试…")}</p>;
+  const exam =
+    items.find((e) => e.id === Number(params.get("assessment"))) ??
+    items.find((e) => e.due_at && Date.parse(e.due_at) >= Date.now()) ??
+    items.at(-1);
+  if (!exam)
+    return (
+      <div className="examdesk">
+        <div className="page-heading">
+          <h1>{t("Exam Prep", "考试准备")}</h1>
+        </div>
+        <section className="sheet cover">
+          <div>
+            <h2>{t("No exam yet", "还没有考试")}</h2>
+            <Link className="btn" to="/exam?plan=1">
+              {t("Add an assessment", "添加考试")}
+            </Link>
+          </div>
+          <Alarm />
+        </section>
+      </div>
+    );
+  const id = Number(params.get("paper")) || 0;
   return (
-    <>
-      <Heading
-        course={course}
-        title={t("Exam Prep", "考试准备")}
-        action={
-          course &&
-          !creating && (
-            <button className="primary" onClick={() => setCreating(true)}>
-              {t("Add assessment", "添加考核")}
+    <Workspace
+      key={exam.id}
+      exam={exam}
+      course={course}
+      id={id}
+      select={
+        items.length > 1 ? (
+          <select
+            aria-label={t("Assessment", "考核")}
+            value={exam.id}
+            onChange={(e) =>
+              route({ course: String(course.id), assessment: e.target.value })
+            }
+          >
+            {items.map((x, i) => (
+              <option key={x.id} value={x.id}>
+                {i + 1}.{" "}
+                {x.title.length > 48
+                  ? x.title.slice(0, 28) + "…" + x.title.slice(-14)
+                  : x.title}
+              </option>
+            ))}
+          </select>
+        ) : null
+      }
+    />
+  );
+}
+
+type Modal =
+  { kind: "grade" } | { kind: "generate"; gap?: Gap; defaults?: Form };
+function Workspace({
+  course,
+  exam,
+  id,
+  select,
+}: {
+  course: Course;
+  exam: Exam;
+  id: number;
+  select: React.ReactNode;
+}) {
+  const { t } = useLanguage();
+  const client = useMemo(
+    () => papers(course.id, exam.id),
+    [course.id, exam.id],
+  );
+  const [params, route] = useSearchParams();
+  const [desk, load] = useState<Desk>();
+  const [current, change] = useState<Paper>();
+  const [modal, show] = useState<Modal>();
+  const [detail, review] = useState<number>();
+  const [busy, wait] = useState("");
+  const [issue, error] = useState("");
+  const [reload, retry] = useState(0);
+  const [gaps, viewGaps] = useState(false);
+  useEffect(() => {
+    if (gaps && !id)
+      document
+        .querySelector(".examdesk .records")
+        ?.scrollIntoView({ block: "start" });
+  }, [gaps, id, desk, current]);
+  const last = useRef<{ top: number; index: number } | undefined>(undefined);
+  const revision = useRef(0);
+  useEffect(() => {
+    const token = ++revision.current;
+    error("");
+    review(undefined);
+    wait("");
+    change(undefined);
+    async function read() {
+      const data = await client.desk();
+      if (token !== revision.current) return;
+      load(data);
+      const best = data.history.items.find((s) =>
+        ["running", "paused", "ready", "submitted"].includes(s.state),
+      );
+      const key = id || best?.id;
+      if (key) {
+        const item = await client.get(key);
+        if (token !== revision.current) return;
+        change(item);
+        const position = Number(params.get("part")?.split(".")[0]) - 1;
+        if (item.state === "graded" && item.questions[position])
+          review(position);
+      }
+    }
+    void read().catch((e) => {
+      if (token === revision.current) error(e.message);
+    });
+    return () => {
+      revision.current++;
+    };
+  }, [client, id, reload]);
+  useEffect(() => {
+    if (detail === undefined && last.current) {
+      const { top, index } = last.current;
+      last.current = undefined;
+      window.scrollTo(0, top);
+      document
+        .querySelector<HTMLElement>('[data-row="' + index + '"]')
+        ?.focus({ preventScroll: true });
+    }
+  }, [detail]);
+  function open(paper = 0, part?: string) {
+    window.scrollTo(0, 0);
+    route(
+      {
+        course: String(course.id),
+        assessment: String(exam.id),
+        ...(paper ? { paper: String(paper) } : {}),
+        ...(part ? { part } : {}),
+      },
+      { replace: true },
+    );
+    if (paper === id) retry((v) => v + 1);
+  }
+  function cover(showMistakes = false) {
+    viewGaps(showMistakes);
+    open();
+  }
+  function present(p: Paper) {
+    const token = revision.current;
+    change(p);
+    window.scrollTo(0, 0);
+    void client
+      .desk()
+      .then((d) => {
+        if (token === revision.current) load(d);
+      })
+      .catch((e) => {
+        if (token === revision.current) error(e.message);
+      });
+  }
+  async function run(label: string, work: () => Promise<Paper>) {
+    const token = revision.current;
+    show(undefined);
+    wait(label);
+    error("");
+    try {
+      const result = await work();
+      if (token !== revision.current) return;
+      if (result.id !== id) open(result.id);
+      else present(result);
+    } catch (e) {
+      if (token === revision.current) error((e as Error).message);
+    } finally {
+      if (token === revision.current) wait("");
+    }
+  }
+  function grade(p: Paper) {
+    change(p);
+    void run(t("Checking your paper…", "正在逐题批改…"), () =>
+      client.grade(p.id, written(p, p.draft)),
+    );
+  }
+  const pending = busy && (
+    <p className="paper-working" role="status">
+      {busy}
+    </p>
+  );
+  const plan = "/exam?plan=1&assessment=" + exam.id;
+  const code = courseLabels([course]).get(course.id)!;
+  const title = code + " · " + exam.title;
+  const p = current;
+  function generate(gap?: Gap) {
+    if (!desk) return;
+    if (gap && gap.run_id !== p?.id) {
+      const token = revision.current;
+      wait(t("Reading sources…", "读取资料…"));
+      void client
+        .get(gap.run_id)
+        .then((source) => {
+          if (token === revision.current)
+            show({ kind: "generate", gap, defaults: form(source) });
+        })
+        .catch((e) => {
+          if (token === revision.current) error(e.message);
+        })
+        .finally(() => {
+          if (token === revision.current) wait("");
+        });
+      return;
+    }
+    show({
+      kind: "generate",
+      gap,
+      defaults: p && !p.gap_id ? form(p) : undefined,
+    });
+  }
+  function form(source: Paper): Form {
+    return {
+      minutes: source.minutes,
+      count: source.count,
+      points: source.total,
+      materials: source.roles,
+      use_profile: source.profile,
+      gap_id: null,
+    };
+  }
+  const report = p?.state === "graded";
+  const running = p?.state === "running";
+  const panel = p && (running || (report && detail !== undefined));
+  if (panel)
+    return (
+      <div className="examdesk">
+        <PaperWork
+          key={p.id}
+          api={client}
+          paper={p}
+          course={course.id}
+          title={title}
+          initial={detail ?? 0}
+          focusPart={params.get("part")}
+          back={() => {
+            review(undefined);
+            if (params.has("part"))
+              route(
+                {
+                  course: String(course.id),
+                  assessment: String(exam.id),
+                  paper: String(id),
+                },
+                { replace: true },
+              );
+          }}
+          change={present}
+          grade={grade}
+        />
+      </div>
+    );
+  return (
+    <div className="examdesk">
+      <header className="page-heading">
+        <div>
+          {report ? (
+            <button className="link" onClick={() => cover()}>
+              <ArrowLeft size={16} />
+              {t("Exam Prep", "考试准备")}
             </button>
-          )
-        }
-      />
-      {!course ? (
-        <CourseNeeded />
-      ) : (
-        <>
-          {error && (
-            <div className="error-banner" role="alert">
-              {error}
-              <button onClick={() => setError("")}>
-                {t("Dismiss", "关闭")}
-              </button>
-            </div>
-          )}
-          {notice && (
-            <div className="learning-notice" role="status">
-              {notice}
-            </div>
-          )}
-          {topics.some((item) => item.provenance === "reference_fixture") && (
-            <div className="exam-fixture-note" role="status">
-              {t(
-                "Imported map · Verify exam scope against course instructions.",
-                "导入地图 · 请按课程要求核对考试范围。",
-              )}
-            </div>
-          )}
-          {creating && (
-            <ExamSettingsPanel
-              exam={null}
-              busy={busy}
-              onSave={saveExam}
-              onCancel={() => setCreating(false)}
-            />
-          )}
-          {!exam && !creating ? (
-            <section className="panel exam-welcome">
-              <h2>{t("No assessments yet", "暂无考核")}</h2>
-              <Link to="/materials?view=week">
-                {t("This week’s materials", "本周资料")}
-              </Link>
-            </section>
           ) : (
-            exam && (
-              <div className="exam-layout">
-                <div className="exam-main">
-                  <section className="panel exam-priorities">
-                    <div className="exam-panel-title">
-                      <h3>{t("Assessment priorities", "考核重点")}</h3>
+            <div className="course-identity">
+              {code}
+              {course.term ? " · " + course.term : ""}
+            </div>
+          )}
+          <h1>
+            {report
+              ? t("Marking report", "批改结果")
+              : t("Exam Prep", "考试准备")}
+          </h1>
+        </div>
+        <div className="row paper-options">
+          {!report && select}
+          <LanguageModes />
+        </div>
+      </header>
+      {issue && (
+        <p role="alert">
+          {issue}{" "}
+          <button className="link" onClick={() => retry((v) => v + 1)}>
+            {t("Reload saved papers", "重新读取记录")}
+          </button>
+          {!!id && (
+            <button className="link" onClick={() => cover()}>
+              {t("Back", "返回")}
+            </button>
+          )}
+        </p>
+      )}
+      {pending}
+      {!desk && !issue && <p role="status">{t("Loading…", "正在读取…")}</p>}
+      {desk && (
+        <>
+          {report ? (
+            <>
+              <Results
+                paper={p}
+                title={title}
+                open={(n) => {
+                  last.current = { top: scrollY, index: n };
+                  review(n);
+                }}
+                generate={() => generate()}
+              />
+              {desk.mistakes.items.length > 0 && (
+                <button
+                  className="link mistakes-entry"
+                  onClick={() => cover(true)}
+                >
+                  {t("Review mistakes", "查看错题集")}
+                  <ArrowRight size={16} />
+                </button>
+              )}
+            </>
+          ) : (
+            <>
+              <section className="sheet cover">
+                <div className="cover-text">
+                  <div className="overline">
+                    <span className="marker">
+                      {p?.gap_id
+                        ? t("Retest", "变式复测")
+                        : t("Practice paper", "模拟卷")}
+                      {p ? " #" + p.id : ""}
+                    </span>
+                    <FullName name={course.name} />
+                  </div>
+                  <h2>
+                    <FullName name={exam.title} />
+                  </h2>
+                  <div className="facts">
+                    {p && (
+                      <>
+                        <span>
+                          <Clock3 />
+                          {p.minutes} {t("min", "分钟")}
+                        </span>
+                        <span>
+                          <FileText />
+                          {p.count} {t("questions", "道大题")}
+                        </span>
+                      </>
+                    )}
+                    {!!(p?.total || desk.points) && (
                       <span>
-                        {topicTotal} {t("concepts", "个概念")}
+                        <Award />
+                        {p?.total || desk.points} {t("points", "分")}
                       </span>
+                    )}
+                    {p && (
+                      <span>
+                        <StickyNote />
+                        {t(p.aids.en, p.aids.zh)}
+                      </span>
+                    )}
+                  </div>
+                  {p?.state === "paused" && (
+                    <div className="row">
+                      <strong>
+                        {t("Paused · Time left", "已暂停 · 剩余时间")}
+                      </strong>
+                      {clock(p.remaining_ms)}
                     </div>
-                    <div className="exam-controls">
-                      <select
-                        aria-label={t("Assessment", "考核")}
-                        value={exam.id}
-                        onChange={(event) =>
-                          setExamId(Number(event.target.value))
-                        }
+                  )}
+                  {p?.state === "submitted" && (
+                    <p>
+                      {t(
+                        "Submitted. Your answers are locked and saved.",
+                        "已交卷，作答已锁定并保存。",
+                      )}
+                    </p>
+                  )}
+                  <div className="actions">
+                    {p && (
+                      <button
+                        disabled={!!busy}
+                        className="btn large primary"
+                        onClick={() => {
+                          if (p.state === "submitted") show({ kind: "grade" });
+                          else
+                            void run(t("Opening paper…", "正在打开…"), () =>
+                              client.edit(
+                                p,
+                                p.state === "paused" ? "resume" : "start",
+                              ),
+                            );
+                        }}
                       >
-                        {exams.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.origin === "canvas_quiz" ? "Canvas · " : ""}
-                            {item.title}
-                          </option>
-                        ))}
-                      </select>
-                      <input
-                        aria-label={t("Search exam topics", "搜索考点")}
-                        placeholder={t("Find a concept…", "搜索概念…")}
-                        value={search}
-                        onChange={(event) => setSearch(event.target.value)}
-                      />
-                    </div>
-                    {examTotal > exams.length && (
-                      <button onClick={() => void moreExams()}>
-                        {t("Load more assessments", "加载更多考核")}
+                        {p.state === "paused"
+                          ? t("Resume exam", "继续作答")
+                          : p.state === "submitted"
+                            ? t("Grade paper", "批改答卷")
+                            : p.gap_id
+                              ? t("Start retest", "开始复测")
+                              : t("Start mock exam", "开始模拟考试")}
+                        <ArrowRight size={17} />
                       </button>
                     )}
-                    <div
-                      className="exam-tabs"
-                      role="group"
-                      aria-label={t("Filter concepts", "筛选概念")}
+                    <button
+                      disabled={!!busy || desk.policy === "prohibited"}
+                      className={"btn large " + (!p ? "primary" : "")}
+                      onClick={() => generate()}
                     >
-                      {(
-                        [
-                          ["Exam signals", t("Exam signals", "考试线索")],
-                          [
-                            "Lecture emphasis",
-                            t("Lecture emphasis", "课堂重点"),
-                          ],
-                          ["Unassessed", t("Unassessed", "未评估")],
-                          ["All", t("All", "全部")],
-                        ] as const
-                      ).map(([value, label]) => (
-                        <button
-                          key={value}
-                          aria-pressed={filter === value}
-                          className={filter === value ? "active" : ""}
-                          onClick={() => setFilter(value)}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                    <div className="exam-table-wrap" key={exam.id + filter}>
-                      {shown.length > 0 && (
-                        <table>
-                          <thead>
-                            <tr>
-                              <th>{t("Concept / source", "概念与来源")}</th>
-                              <th>{t("Evidence", "证据")}</th>
-                              <th>{t("Importance", "重要性")}</th>
-                              <th>{t("Mastery", "掌握度")}</th>
-                              <th>{t("Next", "下一步")}</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {shown.map((item) => (
-                              <tr
-                                key={item.concept_id}
-                                className={
-                                  topicId === item.concept_id ? "selected" : ""
-                                }
-                              >
-                                <td>
-                                  <button
-                                    className="exam-concept"
-                                    onClick={() => setTopicId(item.concept_id)}
-                                  >
-                                    {mapLabel(item.title)}
-                                  </button>
-                                  <small>{item.source_title}</small>
-                                  <small>
-                                    {t("Scope:", "范围")} {t(item.scope, ({unknown:"未知",in:"范围内",out:"范围外"})[item.scope])}
-                                  </small>
-                                </td>
-                                <td className="exam-evidence">
-                                  <span
-                                    className="topic-label"
-                                    aria-hidden="true"
-                                  >
-                                    {t("Evidence", "证据")}
-                                  </span>
-                                  {item.evidence_level}
-                                </td>
-                                <td>
-                                  <span
-                                    className="topic-label"
-                                    aria-hidden="true"
-                                  >
-                                    {t("Importance", "重要性")}
-                                  </span>
-                                  {t(item.importance,({unknown:"未知",low:"低",medium:"中",high:"高"})[item.importance])}
-                                </td>
-                                <td>
-                                  <span
-                                    className="topic-label"
-                                    aria-hidden="true"
-                                  >
-                                    {t("Mastery", "掌握度")}
-                                  </span>
-                                  {t("Not assessed", "未评估")}
-                                </td>
-                                <td>
-                                  <Link
-                                    to={`/study?concept=${item.concept_id}`}
-                                  >
-                                    {t("Study", "复习")}
-                                  </Link>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      )}
-                      {!shown.length && (
-                        <div className="empty-state">
-                          {topicTotal ? (
-                            t("No matching concepts", "没有匹配的概念")
-                          ) : (
-                            <Link to="/knowledge">
-                              {t("Open Knowledge", "打开知识地图")}
-                            </Link>
+                      <Plus size={17} />
+                      {p
+                        ? t("New mock", "再生成一套")
+                        : t("Generate mock exam", "生成模拟卷")}
+                    </button>
+                  </div>
+                  <p className="sub">
+                    {desk.policy === "prohibited"
+                      ? t(
+                          "AI is prohibited for this assessment.",
+                          "此考核禁止使用 AI。",
+                        )
+                      : p?.example
+                        ? t(
+                            "Generated test paper. Starting it creates your own practice record.",
+                            "实测生成的模拟卷。开始后将作为你的个人练习。",
+                          )
+                        : t(
+                            "Each paper is saved separately. You can pause and resume.",
+                            "每套卷单独保存，支持暂停和继续作答。",
                           )}
-                        </div>
+                  </p>
+                </div>
+                <Alarm />
+              </section>
+              <div className="cover-lower">
+                <section className="outline">
+                  <h2>
+                    <ListChecks size={20} />
+                    {p
+                      ? t("On this paper", "本卷练习内容")
+                      : t("Exam sources", "出卷依据")}
+                  </h2>
+                  {p ? (
+                    <ol>
+                      {p.questions.map((q, n) => (
+                        <li key={n}>
+                          <span className="serial">
+                            {String(n + 1).padStart(2, "0")}
+                          </span>
+                          <FullName
+                            name={questionName(t(q.title.en, q.title.zh), n)}
+                          />
+                          <span className="sub">
+                            {max(q)} {t("pts", "分")}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <>
+                      <p>
+                        {desk.sources.length
+                          ? t(
+                              "Review the selected materials and adjust the format before generating.",
+                              "生成前可以核对选中的资料、时限和分值。",
+                            )
+                          : t(
+                              "Select the exam instructions, readings and classroom evidence to begin.",
+                              "生成时请先选择考试说明、阅读和课堂证据。",
+                            )}
+                      </p>
+                      <p>
+                        {t("Selected sources", "已选资料")} ·{" "}
+                        {desk.sources.length}
+                      </p>
+                      {desk.profile !== "missing" && (
+                        <p>
+                          Professor Model ·{" "}
+                          {desk.profile === "current"
+                            ? t("Available", "可复用")
+                            : t(
+                                "Prior analysis, verify current instructions",
+                                "资料有更新，以最新要求为准",
+                              )}
+                        </p>
                       )}
-                    </div>
-                    {topicTotal > topics.length && (
-                      <button onClick={() => void moreTopics()} disabled={busy}>
-                        {t("Load more concepts (", "加载更多概念（")}
-                        {topics.length} of {topicTotal})
-                      </button>
-                    )}
-                    {topics.length < topicTotal && (
-                      <p className="source-note">
-                        {t(
-                          "Filters apply to loaded concepts only.",
-                          "仅筛选已载入的概念。",
-                        )}
+                    </>
+                  )}
+                </section>
+                <section className="note">
+                  <h2>{t("Before you begin", "考试须知")}</h2>
+                  {p ? (
+                    <>
+                      <p className="rule-note">{copy(p.format_note)}</p>
+                      <Citations
+                        course={course.id}
+                        paper={p}
+                        ids={p.rule_refs}
+                      />
+                    </>
+                  ) : (
+                    <p>
+                      {t(
+                        "Use AI only for independent practice when course rules permit. Never use it during a real exam.",
+                        "仅在课程允许时用 AI 做独立复习，请勿在真实考试中使用。",
+                      )}
+                    </p>
+                  )}
+                  <div className="aside-copy">
+                    {p && (
+                      <p>
+                        {p.profile ? "Professor Model · " : ""}
+                        {p.graph_size} {t("concepts", "个知识点")} ·{" "}
+                        {p.edge_count} {t("links", "条关系")}
                       </p>
                     )}
-                    {topic && (
-                      <ExamTopicEditor
-                        topic={topic}
-                        courseId={course.id}
-                        revisions={revisions}
-                        busy={busy}
-                        onSave={saveTopic}
-                      />
-                    )}
-                  </section>
-                  {routes.length > 0 && (
-                    <section className="panel exam-routes">
-                      <h3>{t("Reasoning routes", "推理路线")}</h3>
-                      {routes.map((route) => (
-                        <div className="exam-route" key={route.id}>
-                          <span className="exam-route-number">
-                            {route.position}
-                          </span>
-                          <div>
-                            <strong>{prose(route.title)}</strong>
-                            <small>
-                              {route.steps.length} {t("steps", "步")}
-                              {route.provenance === "reference_fixture" &&
-                                t(
-                                  " · Unverified reference",
-                                  " · 未核实的参考内容",
-                                )}
-                            </small>
-                          </div>
-                          <Link to={`/knowledge?route=${route.id}`}>
-                            {t("Open route", "打开路线")}
-                          </Link>
-                        </div>
-                      ))}
-                    </section>
-                  )}
-                  <MockExamPanel key={exam.id} exam={exam} />
-                </div>
-                <div className="exam-side">
-                  <StudyPlanPanel
-                    plan={plan}
-                    budget={budget}
-                    onBudget={setBudget}
-                    onGenerate={generatePlan}
-                    onStatus={setPlanItem}
-                    busy={busy}
-                  />
-                  {planStale && (
-                    <div className="learning-notice" role="status">
+                    <Link className="link" to={plan}>
                       {t(
-                        "Topic decisions changed. Regenerate your plan.",
-                        "考核重点已更改，请重新生成计划。",
+                        "Scope, plan & assessment settings",
+                        "范围、计划与考试设置",
                       )}
-                    </div>
-                  )}
-                  <ExamSettingsPanel
-                    exam={exam}
-                    busy={busy}
-                    onSave={saveExam}
-                  />
-                </div>
+                    </Link>
+                  </div>
+                </section>
               </div>
-            )
+              <Records
+                key={String(gaps)}
+                desk={desk}
+                api={client}
+                open={open}
+                retest={generate}
+                onlyGaps={gaps}
+              />
+            </>
+          )}
+          {modal?.kind === "generate" && (
+            <GenerateDialog
+              course={course.id}
+              desk={desk}
+              gap={modal.gap}
+              defaults={modal.defaults}
+              close={() => show(undefined)}
+              send={(args) =>
+                void run(t("Creating a new paper…", "正在生成新卷…"), () =>
+                  client.generate(args),
+                )
+              }
+            />
+          )}
+          {modal?.kind === "grade" && p && (
+            <Dialog
+              title={t("Grade this submission?", "批改这份答卷？")}
+              close={() => show(undefined)}
+            >
+              <GradeNotice ai={written(p, p.draft)} />
+              <button className="btn primary" onClick={() => grade(p)}>
+                {written(p, p.draft)
+                  ? t("Authorize grading", "授权批改")
+                  : t("Check locally", "本机核对")}
+              </button>
+            </Dialog>
           )}
         </>
       )}
-    </>
+    </div>
   );
 }
