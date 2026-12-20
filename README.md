@@ -56,10 +56,13 @@ An **exam cue** needs an explicit exam mention. A follow-up question, a discussi
 | When you’re thinking… | Open… |
 | --- | --- |
 | “Where’s the rubric for Friday?” | **Materials** to see this week’s work. **Find references** gathers related readings, instructions, and available grading criteria into a ZIP with a `Start here.html` index. |
+| “What's coming up across my courses?” | **Today** starts with the next seven days including today. Use **All courses** next to the date to filter the schedule without changing your workspace course. Switch to Day, Month or Term, choose a date or week, or open an event for the full title and source. |
 | “Which class is meeting today?” | **Live Classroom → This week** to pick a meeting in the current course, check its materials, or open Canvas. You can follow along with **No microphone**. |
 | “What did we cover on Monday?” | **Knowledge** to open a class by date. Monday and Wednesday keep separate tabs when both have mapped concepts. Switch to the course map for the bigger picture when available. |
-| “Did he say this would be on the exam?” | **Professor Lens** to check the evidence behind a suggested priority. |
-| “I know the definition. Can I use it?” | **Knowledge → Review by question** to work through the reasoning, then **Practice** to try a different example. |
+| “I lost the connection between these two steps.” | **Office Hours** to ask about a sentence, compare it with the original source and try explaining it yourself. |
+| “Did he say this would be on the exam?” | **Office Hours → Course evidence** to check the evidence behind a suggested priority. |
+| “Do I remember this class?” | **Practice** for short definitions and distinctions, immediate feedback and next-day review. |
+| “I know the definition. Can I use it?” | **Exam Prep → Application practice** for course routes and longer, self-reviewed answers. |
 | “I’ve got 45 minutes.” | **Exam Prep** to set a time budget, choose topics, and build a review plan. Add the exam rules to start a self-reviewed mock exam. |
 
 Choose English, 中文, or both in **Settings → Language**. Your original materials stay intact.
@@ -126,7 +129,7 @@ SaidTwice runs on one computer for one student. Canvas access is read-only. Subm
 
 **AI is optional and off by default.** The AI tools run through a local CLI. An approved request can send course content to OpenAI or Anthropic and consume account quota. Check the request and your course rules before sharing anything.
 
-- `STUDY_CLI_ENABLED=true` enables maps, schedule previews, class briefs, discussion support, and recaps.
+- `STUDY_CLI_ENABLED=true` enables Office Hours, optional Practice refills, maps, schedule previews, class briefs, discussion support, and recaps.
 - `CODEX_REFERENCES_ENABLED=true` enables assignment reference search through Codex CLI signed in with ChatGPT.
 - `CLOUD_LLM_ENABLED=true` enables broader features such as category suggestions. The two settings above inherit this value when omitted.
 
@@ -144,6 +147,14 @@ From the repository root, install the transcription dependencies and download th
 ```
 
 Restart the API after installation. The speaker model lives in `data/models/`.
+
+## Office Hours
+
+Open **Office Hours** in the course sidebar. Ask in your own words or select a passage in **Find a source**. Highlight a sentence in an answer or focus a paragraph and press **Alt + Enter** to prepare a follow-up. **Sources & learning notes** shows the evidence used and the tutor’s working understanding of the question. Correct it if needed. **Check my retelling** prepares a draft for you to complete.
+
+Local retrieval needs Node.js on the API process’s PATH. Answer generation uses the Windows Codex CLI signed in with ChatGPT. Sending a question authorizes one OpenAI request with that question, any selection, topic context, up to 10 current excerpts and four concept names. Previously supplied excerpts can be referenced by ID in the same temporary conversation. The model can make attribution errors even when an ID is valid. Use the links by each claim to inspect the source.
+
+Completed conversations and retrieved text stay in browser session storage, separated by course. Reloading restores up to eight chats per course and 32 completed turns per chat. After a reload, the first and up to four latest exchanges of the current topic can supply context. Use **History → Clear course chats** to remove the saved conversations in that tab. Learning notes never update mastery. See [implementation and limits](docs/ARCHITECTURE.md#office-hours).
 
 ## Development
 
