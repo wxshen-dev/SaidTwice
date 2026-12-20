@@ -23,7 +23,7 @@ body .sidebar,
   color: var(--action);
 }
 .sidebar .nav-course strong {
-  font: var(--type-label);
+  font: 600 var(--type-control)/var(--leading) var(--font-ui);
 }
 /* Reserve only spare space below navigation, including when the nav wraps. */
 @media (min-width: 901px) and (min-height: 760px) {
@@ -156,6 +156,7 @@ body .sidebar,
   .graph-tabs,
   .atlas-heading,
   .schedule-line,
+  .agenda-kind,
   .library-group,
   .detail-head,
   .week-sheet header,
@@ -257,8 +258,7 @@ body .sidebar,
   transform: scale(1.2) rotate(-4deg);
 }
 .content .panel,
-.content dialog,
-.dialog-backdrop .dialog {
+.content dialog {
   border-radius: var(--corner-page);
   border-color: var(--border);
 }
@@ -278,7 +278,7 @@ body .sidebar,
     .learning-empty
   )
   h3,
-.content :is(.material-inspector .detail-head h2, dialog h2, .dialog-header h2),
+.content :is(.material-inspector .detail-head h2, dialog h2),
 body .study-dialog > header h2 {
   color: var(--action-hover);
   font: var(--type-section);
@@ -287,7 +287,6 @@ body .study-dialog > header h2 {
 body
   :is(
     dialog[open],
-    .dialog-backdrop .dialog,
     [popover]:popover-open:not(#course-navigation)
   ) {
   background: var(--grain), var(--paper);
@@ -296,11 +295,10 @@ body
   box-shadow: var(--shadow-modal);
   color: var(--ink);
 }
-body dialog::backdrop,
-.dialog-backdrop {
+body dialog::backdrop {
   background: var(--backdrop);
 }
-body :is(dialog, .dialog) :is(.dialog-header, header:first-child) {
+body dialog header:first-child {
   background-color: var(--paper-shade);
 }
 .content
@@ -400,7 +398,6 @@ body
     .session-setup,
     .recall-form,
     .lens-inspector,
-    .today-side .panel,
     .source-details
   ) {
   position: relative;
@@ -409,7 +406,6 @@ body
   .session-setup,
   .recall-form,
   .lens-inspector,
-  .today-side .panel,
   .source-details
 )::after {
   content: "";
@@ -425,15 +421,10 @@ body
 .session-setup::after {
   right: 6%;
 }
-.today-side .panel::after {
-  right: 43%;
-  transform: rotate(-8deg);
-}
 .source-details .detail-head {
   padding-inline-end: 32px;
 }
 @media (max-width: 1080px) {
-  .today-side .panel::after,
   .session-setup::after {
     display: none;
   }
@@ -464,7 +455,7 @@ body
   )
   :is(h2, h3),
 .content
-  .panel:is(.learning-empty, .welcome, .empty-courses, .exam-welcome)
+  .panel:is(.learning-empty, .welcome, .exam-welcome)
   h2 {
   font: var(--type-section);
   color: var(--ink);
@@ -473,7 +464,7 @@ body
 .content .panel :is(.exam-route, .lens-route-list) strong .study-translation {
   font: 400 var(--type-body)/var(--leading) var(--font-cn);
 }
-body :is(.inventory-row, .directory-link, .today-free, .practice-author-tools) {
+body :is(.inventory-row, .directory-link, .practice-author-tools) {
   & > .lucide-clipboard-check {
     background: url("./art/clipboard-check.svg") center/contain no-repeat;
     stroke: transparent;

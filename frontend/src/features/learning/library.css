@@ -28,6 +28,45 @@
 .source-library .link-button:not(.primary):hover {
   background: var(--selected);
 }
+/* Default to daily verification. Keep a full transfer behind an explicit choice. */
+.sync-controls {
+  display: flex;
+  gap: var(--space-1);
+  anchor-name: --sync-trigger;
+}
+.source-library .sync-controls > button:last-of-type {
+  flex: none;
+  width: var(--control-height);
+  padding: 0;
+}
+#canvas-sync-options {
+  width: min(272px, calc(100vw - var(--space-6)));
+  padding: var(--space-3);
+  margin: auto;
+  border: 1px solid var(--border);
+}
+@supports (position-anchor: --sync-trigger) {
+  #canvas-sync-options {
+    position-anchor: --sync-trigger;
+    margin: 0;
+    inset: calc(anchor(bottom) + var(--space-2)) max(var(--space-3),anchor(right)) auto auto;
+  }
+}
+#canvas-sync-options button {
+  width: 100%;
+  color: var(--action);
+  border: none;
+  background: transparent;
+  font-weight: 600;
+  border-radius: var(--corner-control);
+}
+#canvas-sync-options button:hover { background: var(--hover); }
+#canvas-sync-options small {
+  display: block;
+  padding: var(--space-2);
+  color: var(--muted);
+  font-size: var(--type-control);
+}
 .library-sync {
   display: flex;
   align-items: baseline;

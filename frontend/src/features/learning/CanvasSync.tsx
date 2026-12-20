@@ -1,0 +1,56 @@
+import { ChevronDown, RefreshCw } from "lucide-react";
+import { useLanguage } from "../../shared/ui/Language";
+
+export type SyncMode = "daily" | "full" | "retry";
+
+export function SyncButton({
+  disabled,
+  start,
+}: {
+  disabled: boolean;
+  start: (mode: SyncMode) => void;
+}) {
+  const { t } = useLanguage();
+  const options = t("Sync options", "同步选项");
+  return (
+    <div className="sync-controls">
+      <button
+        className="primary"
+        disabled={disabled}
+        onClick={() => start("daily")}
+      >
+        <RefreshCw size={14} />
+        {t("Sync Canvas", "同步 Canvas")}
+      </button>
+      <button
+        className="primary"
+        disabled={disabled}
+        aria-label={options}
+        title={options}
+        popoverTarget="canvas-sync-options"
+      >
+        <ChevronDown size={16} />
+      </button>
+      <div
+        id="canvas-sync-options"
+        popover="auto"
+        role="group"
+        aria-label={options}
+      >
+        <button
+          popoverTarget="canvas-sync-options"
+          popoverTargetAction="hide"
+          onClick={() => start("full")}
+        >
+          {t("Full sync", "完整同步")}
+        </button>
+        <small>
+          {t(
+            "Recheck access and download all supported files to verify their contents.",
+            "重新检查权限，下载可读取的受支持文件并逐一校验。",
+          )}
+        </small>
+      </div>
+    </div>
+  );
+}

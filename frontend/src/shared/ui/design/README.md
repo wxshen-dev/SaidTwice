@@ -12,13 +12,15 @@ Use this system for every new screen, component and dialog. Reuse shared control
 | Paper and stationery | `--grain`, `--holes`, `--margin`, `--ruling`, `--fold`, `--tape`, `--clip`, `--loop` |
 | Selection and feedback | `--selected`, `--highlight-active`, `--ring-ink`, `--success`, `--warning`, `--error` |
 | Map grouping | Pair `--lane-*` with its `--wash-*` for a column title and a light tint |
-| Study priority | `--highlight-exam` and `--highlight-core` feed text strokes. Pair with `--pin-exam` and `--pin-core`. All light cards keep `--map-note` |
+| Study priority | Pair `--highlight-exam` and `--highlight-core` text strokes with `--pin-exam` and `--pin-core`. Priority alone keeps the paper at `--map-note` |
+| Map focus | Only the anchor uses `--map-focus-paper`, `--map-focus-ink` and `--map-focus-ring`. Show priority as a pin and colored lettering on dark paper. Inspecting a neighbor keeps the anchor and camera in place |
 | Motion | Use `--motion-*` timing and easing in [motion.css](../motion.css). Animate decorative layers only. Honor reduced motion and the map pause control |
 
 ## Where to change things
 
 - [notebook.css](./notebook.css) styles the shell, common controls, title marks and dialogs. [feedback.css](./feedback.css) covers inline loading, empty states, recovery and errors. Preserve semantic roles, accessible names, keyboard focus and retry actions.
 - [notepaper.css](../../../features/knowledge/notepaper.css) maps existing study depth to visuals. A lane identifies a theme, a pin and marker identify priority, and an outline identifies selection. Keep the pin outside the title ring. Preserve the original geometry and camera.
+- Course folders use the same lane and wash pair as Today. Use `--type-folder-title` for the handwritten title and `--type-section` for Chinese. Reserve `--folder-selected` and `--folder-check` for the current course, with a visible text label.
 - Features own layout, breakpoints and interaction. Keep decorative artwork out of hit testing. Keep body text, form controls and Chinese translations legible when handwriting fonts are unavailable.
 - Use original SVG drawings in [art](./art). Keep symbols recognizable without color. Never put class content in assets or tokens.
 

@@ -92,7 +92,7 @@ export function CategoryMenu({
         </button>
         <button onClick={() => choose("history")}>
           <History size={15} />
-          {t("History &amp; undo", "历史和撤销")}
+          {t("History & undo", "历史和撤销")}
         </button>
       </div>
     </details>

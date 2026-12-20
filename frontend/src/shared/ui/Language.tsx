@@ -95,3 +95,31 @@ export function StudyText({
     </>
   );
 }
+
+export function LanguageModes() {
+  const { language, change, saving, t } = useLanguage();
+  return (
+    <div
+      className="language-modes"
+      role="group"
+      aria-label={t("Language", "语言")}
+    >
+      {(
+        [
+          ["en", "English"],
+          ["bilingual", "English + 中文"],
+          ["zh", "中文"],
+        ] as const
+      ).map(([value, label]) => (
+        <button
+          key={value}
+          aria-pressed={language === value}
+          disabled={saving}
+          onClick={() => void change(value)}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}

@@ -19,6 +19,8 @@
   --sidebar: #eeeada;
   --note: #fff9e3;
   --folder: #f7e3b1;
+  --folder-selected: color-mix(in srgb, var(--folder) 65%, var(--note));
+  --folder-check: url("./art/check.svg");
   --folder-tab: #eaca84;
   --board: #f7faf9;
   --ink: #223750;
@@ -40,6 +42,9 @@
   /* The card face is intentionally independent of review depth. */
   --map-note: #fffef8;
   --map-note-edge: #b9b9ac;
+  --map-focus-paper: var(--action);
+  --map-focus-ink: var(--ink-light);
+  --map-focus-ring: var(--highlight-active);
   --exam-ink: #985309;
   --core-ink: #106756;
   --highlight-exam: #ffdf70;
@@ -99,6 +104,7 @@
   --type-brand: 700 29px/21px var(--font-display);
   --type-page: 700 45px/35px var(--font-display);
   --type-section: 400 22px/1.18 var(--font-hand);
+  --type-folder-title: 400 clamp(22px, 1.82vw, 27px)/1.16 var(--font-hand);
   --type-detail: 700 32px/1.15 var(--font-display);
   --type-label: 400 19px/1.12 var(--font-hand);
   --type-lane: 700 22px/22px var(--font-display);

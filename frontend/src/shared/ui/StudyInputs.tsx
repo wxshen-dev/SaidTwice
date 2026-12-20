@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useLanguage } from "./Language";
 import { studyAI, type InputSource, type Provider } from "../api/studyAI";
 import { X } from "lucide-react";
@@ -15,7 +15,8 @@ export function StudyDialog({
 }) {
   const element = useRef<HTMLDialogElement>(null);
   const { t } = useLanguage();
-  useEffect(() => {
+  // Close while the dialog is still attached so the browser can restore focus.
+  useLayoutEffect(() => {
     const node = element.current!;
     node.showModal();
     return () => node.close();

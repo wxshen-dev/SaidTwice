@@ -55,17 +55,16 @@ body
     .loading,
     .library-loading,
     .learning-empty,
-    .empty-courses,
     .exam-welcome,
     .welcome
   ) {
   color: var(--muted);
 }
-body :is(.learning-empty, .empty-courses, .exam-welcome, .welcome) :is(h2, h3) {
+body :is(.learning-empty, .exam-welcome, .welcome) :is(h2, h3) {
   color: var(--ink);
 }
 body
-  :is(.learning-empty, .empty-courses, .welcome, .exam-welcome)
+  :is(.learning-empty, .welcome, .exam-welcome)
   :is(h2, h3, strong):first-child::before,
 body
   :is(
@@ -90,7 +89,6 @@ body .content > p[role="status"]::before {
   margin-right: var(--space-2);
   pointer-events: none;
 }
-.empty-courses,
 .welcome,
 .learning-empty {
   --state-art: url("./art/stack.svg");

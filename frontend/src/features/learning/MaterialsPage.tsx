@@ -1,10 +1,15 @@
+import {
+  useCanvasActivity,
+  useCanvasRevision,
+} from "../../shared/ui/CanvasActivity";
 import { useLanguage } from "../../shared/ui/Language";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
-import { Tags, Upload, ListChecks, RefreshCw } from "lucide-react";
+import { Tags, Upload, ListChecks } from "lucide-react";
 import {
   api,
   type CanvasSummary,
+  type CanvasSync,
   type Course,
   type LibraryPage,
   type LibraryQuery,
@@ -12,6 +17,8 @@ import {
   type Material,
 } from "../../shared/api";
 import { Heading, CourseNeeded } from "./components";
+import { CanvasProgress } from "../../shared/ui/CanvasProgress";
+import { SyncButton, type SyncMode } from "./CanvasSync";
 import { MaterialsMetrics } from "./MaterialsMetrics";
 import { SourceInventory } from "./SourceInventory";
 import { MaterialInspector } from "./MaterialInspector";
@@ -115,6 +122,7 @@ function Library({ course }: { course: Course }) {
       return { ...initial, view: "all" };
     return view === "module" || view === "all" ? { ...initial, view } : initial;
   });
+  const [lastResult, setLastResult] = useState<CanvasSync | null>(null);
   const [summary, setSummary] = useState<CanvasSummary | null>(null);
   const [selected, setSelected] = useState<LibrarySource | null>(null);
   const [compact, setCompact] = useState(small.matches);
@@ -126,6 +134,9 @@ function Library({ course }: { course: Course }) {
   const [notice, setNotice] = useState("");
   const file = useRef<HTMLInputElement>(null);
   const id = course.id;
+  const { activity, refresh } = useCanvasActivity();
+  const checked = activity?.courses[id];
+  const autoRevision = useCanvasRevision(id);
   const activeGroup = page?.groups.find((group) => group.key === page.active);
 
   useEffect(() => {
@@ -142,7 +153,7 @@ function Library({ course }: { course: Course }) {
     return () => {
       live = false;
     };
-  }, [id, revision]);
+  }, [id, revision, autoRevision]);
   useEffect(() => {
     const controller = new AbortController();
     const signal = controller.signal;
@@ -178,7 +189,11 @@ function Library({ course }: { course: Course }) {
           setSelected((current) =>
             !requested && current
               ? (result.items.find(
-                  (row) => sourceKey(row) === sourceKey(current),
+                  (row) =>
+                    sourceKey(row) === sourceKey(current) ||
+                    (!current.item_id &&
+                      !!current.resource_id &&
+                      row.resource_id === current.resource_id),
                 ) ?? source)
               : source,
           );
@@ -194,7 +209,7 @@ function Library({ course }: { course: Course }) {
         if (!signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, [id, query, revision, requested, viewKey]);
+  }, [id, query, revision, requested, viewKey, autoRevision]);
 
   const change = useCallback(
     (patch: Partial<LibraryQuery>) => {
@@ -247,13 +262,20 @@ function Library({ course }: { course: Course }) {
     }
   }
 
+  const refreshAfterSync = useCallback(async () => {
+    setSummary((current) => current && { ...current, progress: null });
+    // A status-only check may leave the shared course revision unchanged.
+    const next = await refresh();
+    if (!next || next.courses[id] === checked) setRevision((n) => n + 1);
+  }, [refresh, id, checked]);
+
   async function checkSubmissions() {
     setBusy("check");
     setError("");
     setNotice("");
     try {
       await api.refreshSubmissions(id);
-      setQuery((current) => ({ ...current }));
+      await refreshAfterSync();
     } catch {
       setError(
         t(
@@ -266,13 +288,19 @@ function Library({ course }: { course: Course }) {
     }
   }
 
-  async function sync() {
+  const running = busy === "sync" || !!summary?.progress;
+  async function sync(mode: SyncMode) {
+    setLastResult(null);
     setBusy("sync");
     setError("");
     setNotice("");
     try {
-      await api.canvasSync(id);
-      setRevision((n) => n + 1);
+      const result =
+        mode === "retry" && summary?.last_sync
+          ? await api.canvasRetry(id, summary.last_sync.run_id)
+          : await api.canvasSync(id, mode === "full");
+      await refreshAfterSync();
+      if (!result.sync_failed) setLastResult(result);
     } catch {
       setError(
         t(
@@ -295,6 +323,16 @@ function Library({ course }: { course: Course }) {
             page={page}
             summary={summary}
             work={query.view === "work"}
+            result={lastResult}
+            progress={
+              running && (
+                <CanvasProgress
+                  id={id}
+                  initial={summary?.progress}
+                  onIdle={busy === "sync" ? undefined : refreshAfterSync}
+                />
+              )
+            }
           />
         }
         action={
@@ -312,7 +350,7 @@ function Library({ course }: { course: Course }) {
             {query.view === "work" && summary?.linked ? (
               <button
                 className="primary"
-                disabled={!!busy}
+                disabled={!!busy || running}
                 onClick={() => void checkSubmissions()}
               >
                 <ListChecks size={14} />
@@ -344,29 +382,21 @@ function Library({ course }: { course: Course }) {
               </>
             )}
             {summary?.linked && query.view !== "work" && (
-              <button
-                className="primary"
-                disabled={!!busy}
-                onClick={() => void sync()}
-              >
-                <RefreshCw size={14} />
-                {busy === "sync"
-                  ? t("Syncing…", "同步中…")
-                  : t("Sync Canvas", "同步 Canvas")}
-              </button>
+              <SyncButton disabled={!!busy || running} start={sync} />
             )}
           </div>
         }
       />
       {!error &&
         !busy &&
+        !running &&
         query.view !== "work" &&
         summary?.last_sync?.sync_failed && (
           <div className="error-banner" role="alert">
-            {t(
-              "Canvas couldn’t finish syncing. Try Sync Canvas again.",
-              "Canvas 同步中断，请重试。",
-            )}
+            {t("Canvas couldn’t finish syncing.", "Canvas 同步中断。")}{" "}
+            <button onClick={() => void sync("retry")}>
+              {t("Retry failed items", "重试失败项")}
+            </button>
           </div>
         )}
       {error && (

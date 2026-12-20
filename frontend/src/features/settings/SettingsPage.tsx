@@ -1,4 +1,6 @@
-import { useLanguage } from "../../shared/ui/Language";
+import { AutoSync } from "./AutoSync";
+import { useCanvasActivity } from "../../shared/ui/CanvasActivity";
+import { LanguageModes, useLanguage } from "../../shared/ui/Language";
 import { useEffect, useState } from "react";
 import {
   api,
@@ -8,14 +10,20 @@ import {
   type CanvasSync,
   type InferenceStatus,
 } from "../../shared/api";
-import { Link } from "react-router";
+import { Link, useLocation } from "react-router";
+import { CanvasProgress } from "../../shared/ui/CanvasProgress";
 import { PageHeading } from "../../shared/ui/PageHeading";
 
 export function SettingsPage({
   onImported,
 }: {
-  onImported: (id: number) => Promise<void>;
+  onImported: (id: number) => void;
 }) {
+  const { hash } = useLocation();
+  const { refresh } = useCanvasActivity();
+  useEffect(() => {
+    if (hash === "#canvas") document.getElementById("canvas")?.focus();
+  }, [hash]);
   const [canvasStatus, setCanvasStatus] = useState<CanvasStatus | null>(null);
   const [canvasCourses, setCanvasCourses] = useState<CanvasCourse[]>([]);
   const [canvasPreview, setCanvasPreview] = useState<CanvasPreview | null>(
@@ -83,11 +91,11 @@ export function SettingsPage({
     try {
       const result = await api.canvasImport(canvasPreview.external_course_id);
       setCanvasLocalCourse(result.course_id);
-      await onImported(result.course_id);
+      onImported(result.course_id);
       setNotice(
         result.created
-          ? "Canvas course added to the local workspace. No resources have been synced yet."
-          : "Existing local Canvas course selected.",
+          ? t("Canvas course added locally.", "课程已添加到本机。")
+          : t("Existing local Canvas course selected.", "已选择本机的现有课程。"),
       );
     } catch (issue) {
       setCanvasError((issue as Error).message);
@@ -97,7 +105,6 @@ export function SettingsPage({
   };
   const syncCanvas = async (retry = false) => {
     if (!canvasLocalCourse) return;
-    setNotice("");
     setCanvasSync(null);
     setCanvasBusy(true);
     setCanvasError("");
@@ -105,8 +112,9 @@ export function SettingsPage({
       setCanvasSync(
         retry && canvasSync
           ? await api.canvasRetry(canvasLocalCourse, canvasSync.run_id)
-          : await api.canvasSync(canvasLocalCourse),
+          : await api.canvasSync(canvasLocalCourse, true),
       );
+      refresh();
     } catch {
       setCanvasError(
         t(
@@ -118,7 +126,7 @@ export function SettingsPage({
       setCanvasBusy(false);
     }
   };
-  const { language, change, saving, error: languageError, t } = useLanguage();
+  const { error: languageError, t } = useLanguage();
   return (
     <>
       <PageHeading title={t("Settings", "设置")} />
@@ -128,28 +136,7 @@ export function SettingsPage({
             <h3 id="language-title">{t("Language", "语言")}</h3>
             {languageError && <span role="alert">{languageError}</span>}
           </div>
-          <div
-            className="language-modes"
-            role="group"
-            aria-labelledby="language-title"
-          >
-            {(
-              [
-                ["en", "English"],
-                ["bilingual", "English + 中文"],
-                ["zh", "中文"],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value}
-                aria-pressed={language === value}
-                disabled={saving}
-                onClick={() => void change(value)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <LanguageModes />
         </section>
         {error && (
           <div className="error-banner" role="alert">
@@ -161,7 +148,7 @@ export function SettingsPage({
             {notice}
           </div>
         )}
-        <section className="settings-panel connection-setting">
+        <section id="canvas" tabIndex={-1} className="settings-panel connection-setting">
           <div className="status-row">
             <h3>{t("Canvas connection", "Canvas 连接")}</h3>
             <span className="tag">
@@ -180,7 +167,7 @@ export function SettingsPage({
           >
             {t("Test read-only connection", "测试只读连接")}
           </button>
-          {canvasBusy && (
+          {canvasBusy && !canvasLocalCourse && (
             <p role="status">{t("Checking Canvas…", "检查 Canvas 中…")}</p>
           )}
           {canvasError && (
@@ -189,6 +176,7 @@ export function SettingsPage({
             </p>
           )}
         </section>
+        {canvasStatus?.configured && <AutoSync />}
         {canvasVerified && (
           <section className="settings-panel">
             <h3>{t("Choose a course", "选择课程")}</h3>
@@ -279,6 +267,7 @@ export function SettingsPage({
                       : t("Sync sources", "同步资料")}
                   </button>
                 )}
+                {canvasBusy && <CanvasProgress id={canvasLocalCourse} />}
                 {canvasSync?.sync_failed && (
                   <p role="alert">
                     {t(

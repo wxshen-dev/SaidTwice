@@ -64,16 +64,16 @@
   }
 
   dialog.library-dialog { --motion-distance: var(--motion-sheet); }
-  dialog[open], .dialog-backdrop > .dialog {
+  dialog[open] {
     animation: saidtwice-open var(--motion-navigation) var(--motion-enter);
   }
-  dialog[open]::backdrop, .dialog-backdrop {
+  dialog[open]::backdrop {
     animation: saidtwice-fade var(--motion-content) var(--motion-ease);
   }
-  dialog[open][data-closing], .dialog-backdrop[data-closing] > .dialog {
+  dialog[open][data-closing] {
     animation: saidtwice-close var(--motion-exit) var(--motion-leave) forwards;
   }
-  dialog[open][data-closing]::backdrop, .dialog-backdrop[data-closing] {
+  dialog[open][data-closing]::backdrop {
     animation: saidtwice-out var(--motion-exit) var(--motion-leave) forwards;
   }
 }

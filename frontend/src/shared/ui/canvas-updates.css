@@ -1,0 +1,59 @@
+.canvas-updates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--type-control);
+}
+.canvas-updates > button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--action);
+  cursor: pointer;
+  padding: var(--space-1) 0;
+  background: transparent;
+  border: none;
+}
+.agenda-heading + .canvas-updates {
+  margin: calc(-1 * var(--space-3)) 0 var(--space-4);
+}
+.canvas-changes {
+  max-height: 53dvh;
+  overflow: auto;
+  margin-block: var(--space-3);
+}
+.canvas-changes article {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+}
+.canvas-changes small {
+  color: var(--muted);
+  font-size: var(--type-caption);
+}
+.change-info {
+  overflow-wrap: anywhere;
+  font-size: var(--type-control);
+}
+.change-dates {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-1);
+}
+.canvas-changes .full-name {
+  font-size: var(--type-body);
+  min-height: var(--control-height);
+}
+.canvas-changes a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  color: var(--action);
+}
+.canvas-changes + footer {
+  justify-content: flex-end;
+}

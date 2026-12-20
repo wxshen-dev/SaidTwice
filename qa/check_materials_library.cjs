@@ -110,10 +110,8 @@ async function measureSubmission(el) {
         assert.equal(await p.locator("#course-select").count(), 0);
         if (width <= 760) await btn("Navigation menu").click();
         await p.getByRole("link", { name: "Courses", exact: true }).click();
-        await p
-          .locator(".course-card")
-          .filter({ has: p.getByText("TEST-" + n, { exact: true }) })
-          .click();
+        const courseId = fixtures.find((item) => item.code === "TEST-" + n).id;
+        await p.locator(`[data-course="${courseId}"] .course-card`).click();
         await p.waitForURL(start + "materials");
         await p
           .locator(".source-library .page-heading .eyebrow")
@@ -222,10 +220,13 @@ async function measureSubmission(el) {
       );
       await p.screenshot({ path: out + "knowledge-" + width + ".png" });
       await btn("Save concept").click();
-      await p.getByText("Concept saved with its original citation.").waitFor();
-      const link = p.getByRole("link", { name: /View in context/ });
-      await link.waitFor();
-      await link.click();
+      await p.locator(".learning-notice").filter({ hasText: "Concept saved with its original citation." }).waitFor();
+      async function openCitation() {
+        await p.locator(`.graph-node[aria-label^="Fixture reading ${width}"]`).click();
+        await btn("Sources").click();
+        await p.getByRole("link", { name: /View in context/ }).click();
+      }
+      await openCitation();
       await p
         .locator(".passage-row.selected")
         .filter({ hasText: "paragraph 22." })
@@ -245,7 +246,7 @@ async function measureSubmission(el) {
           "true",
         );
         await p.goBack();
-        await p.getByRole("link", { name: /View in context/ }).click();
+        await openCitation();
         await p.locator(".passage-row.selected").waitFor();
       }
       await p.screenshot({ path: out + "citation-" + width + ".png" });
