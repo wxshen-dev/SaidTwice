@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { reviewDepth } from "./ReviewPanel";
 import { useDepthLabels } from "./StudyGuide";
-import { useMemo, useRef, type CSSProperties } from "react";
+import { useMemo, type CSSProperties } from "react";
 import {
   Maximize,
   Minimize,
@@ -32,9 +32,9 @@ import {
   atlasLayout,
   contour,
   labelPositions,
-  type Point,
   type MapLane,
 } from "./atlasLayout";
+import { useMapGestures } from "./useMapGestures";
 import { useAtlasCamera } from "./useAtlasCamera";
 import { evidenceFor, useEvidenceLabels } from "./CourseEvidence";
 
@@ -176,24 +176,7 @@ export function CourseMap({
   const { t, language } = useLanguage();
   const { label, pair } = useMapText();
   const names = useEvidenceLabels();
-  const drag = useRef<
-    (Point & { id: number; left: number; top: number }) | null
-  >(null);
-  const moved = useRef(false);
-  const {
-    viewport,
-    canvas,
-    layout,
-    zoom,
-    camera,
-    fit,
-    minZoom,
-    expand,
-    goToGroup,
-    space,
-    size,
-    scroll,
-  } = useAtlasCamera(
+  const atlas = useAtlasCamera(
     lanes,
     edges,
     requestedGroup,
@@ -203,6 +186,17 @@ export function CourseMap({
     week?.day,
     !!week?.root,
   );
+  const {
+    viewport,
+    canvas,
+    layout,
+    zoom,
+    expand,
+    goToGroup,
+    space,
+    size,
+    scroll,
+  } = atlas;
   const lands = useMemo(
     () => (light ? null : terrain(layout.regions)),
     [layout, light],
@@ -234,6 +228,11 @@ export function CourseMap({
     zoom,
     scroll.x,
     scroll.y,
+  );
+  const gestures = useMapGestures(
+    atlas,
+    frame,
+    `${week?.day}/${root}/${trace?.id}`,
   );
   const mutedLane = (r: (typeof layout.regions)[number]) =>
     root && !r.lane.nodes.some((n) => group.has(n.id)) ? " quiet-lane" : "";
@@ -333,6 +332,7 @@ export function CourseMap({
         "atlas-surface" +
         (week ? " by-week" : "") +
         (root ? " is-reading" : "") +
+        (gestures.adjusted ? " adjusted" : "") +
         (frame?.left ? " left-pane" : "") +
         (counts.length || reviews.length ? " has-evidence" : "") +
         (zoom < 0.57 ? " distant" : "") +
@@ -388,39 +388,7 @@ export function CourseMap({
         <div
           className="graph-viewport course-atlas"
           ref={viewport}
-          onPointerDown={(e) => {
-            if (root || !e.isPrimary || e.button !== 0) return;
-            moved.current = false;
-            const el = e.currentTarget;
-            drag.current = {
-              id: e.pointerId,
-              x: e.clientX,
-              y: e.clientY,
-              left: el.scrollLeft,
-              top: el.scrollTop,
-            };
-            // Preserve the original click target until the pointer travels.
-            (e.target as Element).setPointerCapture(e.pointerId);
-          }}
-          onPointerMove={(e) => {
-            const d = drag.current;
-            if (!d || e.pointerId !== d.id) return;
-            const dx = e.clientX - d.x,
-              dy = e.clientY - d.y;
-            if (!moved.current && Math.hypot(dx, dy) < 5) return;
-            moved.current = true;
-            e.currentTarget.scrollTo(d.left - dx, d.top - dy);
-          }}
-          onClickCapture={(e) => {
-            if (moved.current && e.detail) {
-              e.preventDefault();
-              e.stopPropagation();
-              moved.current = false;
-            }
-          }}
-          onLostPointerCapture={() => (drag.current = null)}
-          onPointerCancel={() => (drag.current = null)}
-          onPointerUp={() => (drag.current = null)}
+          {...gestures.handlers}
         >
           <div className="atlas-space" style={space}>
             <div
@@ -437,7 +405,7 @@ export function CourseMap({
                   {
                     width: layout.width,
                     height: layout.height,
-                    transform: frame?.transform ?? "scale(" + zoom + ")",
+                    transform: gestures.transform,
                     "--unzoom": 1 / zoom,
                   } as CSSProperties
                 }
@@ -765,21 +733,21 @@ export function CourseMap({
             {paused ? <Play size={15} /> : <Pause size={15} />}
           </button>
           <button
-            onClick={() => camera(zoom / 1.3)}
-            disabled={!!root || zoom <= minZoom}
+            onClick={() => gestures.zoomBy(1 / 1.3)}
+            disabled={gestures.zoom <= gestures.minZoom}
             aria-label={t("Zoom out", "缩小")}
           >
             <Minus size={15} />
           </button>
-          <output>{Math.round((frame?.k ?? zoom) * 100)}%</output>
+          <output>{Math.round(gestures.zoom * 100)}%</output>
           <button
-            onClick={() => camera(zoom * 1.3)}
-            disabled={!!root || zoom >= 5}
+            onClick={() => gestures.zoomBy(1.3)}
+            disabled={gestures.zoom >= 5}
             aria-label={t("Zoom in", "放大")}
           >
             <Plus size={15} />
           </button>
-          <button disabled={!!root} onClick={fit}>
+          <button onClick={gestures.fit}>
             <Scan size={15} />
             {t("Fit", "全图")}
           </button>

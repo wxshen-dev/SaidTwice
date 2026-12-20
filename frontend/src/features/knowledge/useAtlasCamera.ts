@@ -39,14 +39,8 @@ export function useAtlasCamera(
     restoring.current = to;
     setZoom(to.z);
     setScroll({ x: to.x, y: to.y });
-    // Keep a touch drag from becoming a browser fling that swallows the next tap.
-    function touchMove(e: TouchEvent) {
-      if (e.cancelable && e.touches.length === 1) e.preventDefault();
-    }
     el.addEventListener("scroll", record);
-    el.addEventListener("touchmove", touchMove, { passive: false });
     return () => {
-      el.removeEventListener("touchmove", touchMove);
       el.removeEventListener("scroll", record);
       cameras.current.set(day, { ...last.current });
     };
@@ -190,23 +184,6 @@ export function useAtlasCamera(
       }
       pending.current = null;
     }
-    function wheel(e: WheelEvent) {
-      if (inspecting) {
-        e.preventDefault();
-        return;
-      }
-      if (e.ctrlKey || e.metaKey || e.deltaX || e.shiftKey) return;
-      e.preventDefault();
-      const box = el.getBoundingClientRect();
-      camera(
-        zoom * Math.exp(-e.deltaY * 0.0015),
-        undefined,
-        { x: e.clientX - box.left, y: e.clientY - box.top },
-        false,
-      );
-    }
-    el.addEventListener("wheel", wheel, { passive: false });
-    return () => el.removeEventListener("wheel", wheel);
   });
   const located = useRef<number | null>(null);
   useLayoutEffect(() => {

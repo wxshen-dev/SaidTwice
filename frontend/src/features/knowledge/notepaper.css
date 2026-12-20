@@ -155,6 +155,26 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
+/* Selection is the only full-card emphasis. The open neighbor keeps an outline. */
+.graph-main .daylight .atlas-world button.graph-node.selected,
+.daylight.concept-focus button.focus-anchor {
+  background: var(--grain), var(--map-focus-paper);
+  color: var(--map-focus-ink);
+  border-color: var(--map-focus-paper);
+}
+.daylight .atlas-world button.graph-node.selected {
+  --ring-ink: var(--map-focus-ring);
+  --marker-fill: none;
+}
+.daylight .atlas-world button.graph-node.selected .column-caption,
+.daylight .atlas-world button.graph-node.selected .note-translation,
+.daylight .atlas-world button.graph-node.selected .review-mark[data-depth="brief"],
+.daylight.concept-focus .focus-layout button.focus-anchor svg {
+  color: var(--map-focus-ink);
+}
+.daylight .atlas-world button.graph-node.selected strong {
+  color: var(--marker, var(--map-focus-ink));
+}
 .daylight .selection-ring {
   position: absolute;
   pointer-events: none;
@@ -269,13 +289,15 @@
   transform-origin: left;
 }
 
-.daylight.concept-focus .focus-links button,
-.daylight.concept-focus button.focus-anchor {
+.daylight.concept-focus .focus-links button {
   background: var(--grain), var(--map-note);
   border-color: var(--map-note-edge);
+  color: var(--ink);
+}
+.daylight.concept-focus .focus-links button,
+.daylight.concept-focus button.focus-anchor {
   border-radius: var(--corner-note);
   box-shadow: var(--shadow-note);
-  color: var(--ink);
 }
 .daylight.concept-focus
   :is(.focus-links button, button.focus-anchor)[aria-pressed="true"] {

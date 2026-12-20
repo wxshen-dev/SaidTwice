@@ -54,7 +54,8 @@ body:has(.new-concept[open]) {
   gap: 10px;
   justify-content: space-between;
 }
-.citation-heading button {
+.new-concept :is(.citation-heading, .citation-pages) > button {
+  width: auto;
   flex: none;
 }
 .citation-list .citation-file { height: var(--indicator-height); }

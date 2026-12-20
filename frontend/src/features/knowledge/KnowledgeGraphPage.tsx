@@ -1,3 +1,6 @@
+import { CanvasUpdates } from "../../shared/ui/CanvasUpdates";
+import {checks,type Levels} from "../../shared/api/checks";
+import {CheckLevels} from "../../shared/ui/CheckLevels";
 import { WeeklyDetail } from "./WeeklyDetail";
 import {
   countReviewWeeks,
@@ -12,6 +15,7 @@ import { CourseMap } from "./CourseMap";
 import type { MapLane } from "./atlasLayout";
 import { Network, ListTree, Route, Search } from "lucide-react";
 import { MapBuilder } from "./MapBuilder";
+import { ProfessorInsights } from "./ProfessorInsights";
 import { MapTools } from "./MapTools";
 import { useLanguage } from "../../shared/ui/Language";
 import { ConceptFocus } from "./ConceptFocus";
@@ -122,6 +126,17 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [revision, setRevision] = useState(0);
+  const [progress, setProgress] = useState<Record<string, Levels>>({});
+  useEffect(() => {
+    if (!course) return;
+    let active = true;
+    checks.levels(course.id).then(data => {
+      if (active) setProgress(data);
+    }).catch(() => {
+      if (active) setNotice(t("Practice progress unavailable.", "暂时无法读取练习进度。"));
+    });
+    return () => { active = false; };
+  }, [course?.id, revision]);
   useEffect(() => {
     if (!course) {
       setGraph(null);
@@ -432,14 +447,36 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
     }
   }
 
+  function showConcept(id: number) {
+    const target = nodeById.get(id);
+    if (!target) return;
+    setSearchParams({}, { replace: true });
+    setView("map");
+    setFocused(false);
+    switchWeek(target.review_scope ?? "", id);
+  }
+  function toggleReport(key: "insights", open: boolean) {
+    const next = new URLSearchParams(searchParams);
+    if (open) next.set(key, "1");
+    else next.delete(key);
+    setSearchParams(next, { replace: true, preventScrollReset: true });
+  }
   return (
     <>
       <PageHeading
         course={course}
         title={t("Knowledge", "知识地图")}
+        subtitle={course && <CanvasUpdates key={course.id} course={course.id} />}
         action={
           course && (
             <div className="heading-actions graph-heading-actions">
+              <ProfessorInsights
+                key={`insights-${course.id}`}
+                course={course}
+                open={searchParams.has("insights")}
+                show={(open) => toggleReport("insights", open)}
+                onConcept={showConcept}
+              />
               <MapBuilder
                 course={course.id}
                 key={course.id}
@@ -621,14 +658,14 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                   }}
                 />
               )}
-              {graph?.routes.length ? (
+              {graph?.nodes.length && !(weekly && anchor && selected) ? (
                 <Link
                   className="primary graph-practice-link"
                   to={
                     selectedId ? `/practice?concept=${selectedId}` : "/practice"
                   }
                 >
-                  {t("Practice route", "练习路线")}
+                  {t("Practice", "课后自查")}
                 </Link>
               ) : null}
             </div>
@@ -935,6 +972,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                                 panel:
                                   anchor && selected ? (
                                     <WeeklyDetail
+                                        levels={progress[selected.id]}
                                       course={course.id}
                                       node={selected}
                                       root={anchor}
@@ -1328,10 +1366,11 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                               </div>
                             </>
                           )}
+                          {progress[detail.id] && <CheckLevels levels={progress[detail.id]} />}
                           <div className="graph-inspector-actions">
                             <Link
                               className="primary"
-                              to={`/study?concept=${selectedId}`}
+                              to={`/knowledge/recall?concept=${selectedId}`}
                             >
                               {t("Study concept", "复习概念")}
                             </Link>

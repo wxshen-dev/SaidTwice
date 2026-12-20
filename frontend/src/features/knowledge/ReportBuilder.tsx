@@ -1,0 +1,208 @@
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { StudyDialog, useConfirmSend } from "../../shared/ui/StudyInputs";
+import { useLanguage } from "../../shared/ui/Language";
+import {
+  professor,
+  type CourseReport,
+  type MaterialRole,
+} from "../../shared/api/professor";
+
+export function useRoles(): Record<MaterialRole, string> {
+  const { t } = useLanguage();
+  return {
+    class: t("Class", "课堂"),
+    reading: t("Reading", "读物"),
+    assignment: t("Assignment", "作业"),
+    syllabus: t("Syllabus", "课程大纲"),
+    assessment: t("Current instructions", "本次考核说明"),
+    sample: t("Past paper", "往年试卷"),
+    other: t("Other", "其他"),
+  };
+}
+export function ReportBuilder({
+  course,
+  close,
+  done,
+}: {
+  course: number;
+  close: () => void;
+  done: (r: CourseReport) => void;
+}) {
+  const { t } = useLanguage();
+  const roles = useRoles();
+  const confirm = useConfirmSend();
+  const [page, turn] = useState(0),
+    [revision, retry] = useState(0);
+  const [rows, setRows] =
+    useState<Awaited<ReturnType<typeof professor.materials>>>();
+  const [selected, set] = useState<Record<number, MaterialRole>>({});
+  const [search, query] = useState(""),
+    [full, show] = useState("");
+  const [error, fail] = useState(false),
+    [busy, wait] = useState(false),
+    [message, tell] = useState("");
+  useEffect(() => {
+    const ctl = new AbortController();
+    setRows(undefined);
+    fail(false);
+    professor
+      .materials(course, page, ctl.signal)
+      .then((data) => {
+        if (!ctl.signal.aborted) setRows(data);
+      })
+      .catch(() => {
+        if (!ctl.signal.aborted) fail(true);
+      });
+    return () => ctl.abort();
+  }, [course, page, revision]);
+  const count = Object.keys(selected).length;
+  async function generate() {
+    if (
+      !confirm(
+        "codex_cli",
+        t(
+          `Analyze ${count} sources once. Send up to 130,000 characters of excerpts, map labels, titles, source types and criteria. For classes with map evidence, text flagged as missing context stays local. No files, past reports or chats. Saves a new overview.`,
+          `一次分析 ${count} 份资料。发送最多 13 万字符的节选、地图标记、标题、来源类型和评分标准。复用课堂证据时，标为上下文不明的原文仅留在本地。不发送文件、旧报告或聊天。成功后保存新总览。`,
+        ),
+      )
+    )
+      return;
+    wait(true);
+    tell("");
+    try {
+      done(await professor.analyze(course, selected));
+    } catch (e) {
+      tell(e instanceof Error ? e.message : String(e));
+      wait(false);
+    }
+  }
+  return createPortal(
+    <StudyDialog
+      title={t("Analyze course materials", "分析课程资料")}
+      onClose={() => {
+        if (!busy) close();
+      }}
+    >
+      <div className="report-picker">
+        <p>
+          {t(
+            "Choose a type to include a source. Select Class to reuse available map evidence. Exclude submissions and active exam questions.",
+            "选择类型即可加入资料。选为课堂时优先复用地图证据。请排除个人提交和正在进行的考题。",
+          )}
+        </p>
+        <div className="report-switch">
+          <input
+            disabled={busy}
+            type="search"
+            placeholder={t("Search this page", "搜索本页资料")}
+            value={search}
+            onChange={(e) => query(e.target.value)}
+          />
+          <span>{count} / 50</span>
+        </div>
+        {error ? (
+          <p role="alert">
+            {t("Cannot open materials.", "资料读取失败。")}{" "}
+            <button onClick={() => retry(revision + 1)}>
+              {t("Retry", "重试")}
+            </button>
+          </p>
+        ) : !rows ? (
+          <p role="status">{t("Loading…", "正在读取…")}</p>
+        ) : (
+          <>
+            <div className="study-choices">
+              {rows.items
+                .filter((m) =>
+                  m.title.toLowerCase().includes(search.toLowerCase()),
+                )
+                .map((m) => (
+                  <div className="report-pick" key={m.id}>
+                    <button
+                      title={m.title}
+                      onFocus={() => show(m.title)}
+                      onClick={() => show(m.title)}
+                    >
+                      {m.title}
+                    </button>
+                    <select
+                      value={selected[m.id] ?? ""}
+                      aria-label={m.title}
+                      onFocus={() => show(m.title)}
+                      disabled={busy}
+                      onChange={(e) => {
+                        const value = e.target.value as MaterialRole;
+                        const next = { ...selected };
+                        if (value) next[m.id] = value;
+                        else delete next[m.id];
+                        set(next);
+                      }}
+                    >
+                      <option value="">{t("Skip", "不选")}</option>
+                      {Object.entries(roles).map(([k, label]) => (
+                        <option key={k} value={k}>
+                          {k === "class" && m.has_teaching
+                            ? t("Class · Map", "课堂 · 地图")
+                            : label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ))}
+              {!rows.items.length && (
+                <p>{t("No readable materials.", "没有可读资料。")}</p>
+              )}
+            </div>
+            <p className="source-name" aria-live="polite">
+              {full}
+            </p>
+            {(page > 0 || rows.more) && (
+              <div className="study-row">
+                <button
+                  disabled={!page || busy}
+                  onClick={() => turn(page - 100)}
+                >
+                  {t("Previous", "上一页")}
+                </button>
+                <button
+                  disabled={!rows.more || busy}
+                  onClick={() => turn(page + 100)}
+                >
+                  {t("Next", "下一页")}
+                </button>
+              </div>
+            )}
+          </>
+        )}
+        <small>
+          {t(
+            "One OpenAI request via Codex CLI · Uses ChatGPT quota",
+            "Codex CLI 调用 OpenAI 一次 · 使用 ChatGPT 额度",
+          )}
+        </small>
+        {message && <p role="alert">{message}</p>}
+        <footer className="study-row">
+          {busy && (
+            <span role="status">
+              {t(
+                "Comparing sources. Keep this window open.",
+                "正在对照资料，请保持窗口打开。",
+              )}
+            </span>
+          )}
+          <button
+            className="primary"
+            disabled={busy || !count || count > 50}
+            onClick={generate}
+          >
+            {busy
+              ? t("Analyzing…", "分析中…")
+              : t("Review & send once", "核对并发送一次")}
+          </button>
+        </footer>
+      </div>
+    </StudyDialog>,
+    document.body,
+  );
+}

@@ -73,6 +73,7 @@ async function main() {
       const path = new URL(r.request().url()).pathname.slice(4);
       const reply = (json) => r.fulfill({ json });
       if (r.request().method() !== "GET") throw Error("Unexpected write");
+      if (path === "/canvas/activity") return reply({state:"off",courses:{},unread:0,failed:0,revision:null,checked:null});
       if (path === "/settings") return reply({ display_language: mode });
       if (path === "/courses")
         return reply({
@@ -403,6 +404,8 @@ async function main() {
       const root = page.locator("#map-concept-2");
       await root.hover();
       assert.equal(await page.locator(".week-sheet").count(), 0);
+      // Playwright scrolls partially visible cards into view before hovering.
+      const beforeReading = await camera();
       await root.click();
       await page.locator(".week-sheet .guided-exercise").waitFor();
       const selected = await root.evaluate((card) => ({
@@ -415,7 +418,17 @@ async function main() {
         selected.pin < selected.ring,
         "A selected title must clear its pin",
       );
-      assert.equal(selected.face, paper[0].face);
+      assert.notEqual(selected.face, paper[0].face);
+      assert.equal(await page.locator(".graph-node.selected").count(), 1);
+      assert.ok(
+        await page
+          .locator(".graph-node:not(.selected)")
+          .evaluateAll(
+            (cards, face) =>
+              cards.every((card) => getComputedStyle(card).background === face),
+            paper[0].face,
+          ),
+      );
       const position = await root.boundingBox();
       const pane = await page.locator(".week-sheet").boundingBox();
       assert.ok(
@@ -436,8 +449,57 @@ async function main() {
       await page.locator(".week-sheet header button").first().click();
       assert.equal(await days.nth(1).getAttribute("aria-pressed"), "true");
       assert.deepEqual(await root.boundingBox(), position);
+      // Focus has an independent camera. Pan from a card, wheel at its center,
+      // then inspect a neighbor without moving the view or changing the anchor.
+      const cx = position.x + position.width / 2;
+      const cy = position.y + position.height / 2;
+      await page.mouse.move(cx, cy);
+      await page.mouse.down();
+      await page.mouse.move(cx + 24, cy + 18, { steps: 4 });
+      await page.mouse.up();
+      const afterPan = await root.boundingBox();
+      assert.ok(Math.abs(afterPan.x - position.x - 24) < 1);
+      assert.ok(Math.abs(afterPan.y - position.y - 18) < 1);
+      await page.mouse.wheel(0, -200);
+      await page.waitForFunction(
+        (width) =>
+          document.querySelector(".graph-node.selected").getBoundingClientRect()
+            .width > width,
+        position.width,
+      );
+      const enlarged = await root.boundingBox();
+      assert.ok(Math.abs(enlarged.x + enlarged.width / 2 - cx - 24) < 1);
+      assert.ok(Math.abs(enlarged.y + enlarged.height / 2 - cy - 18) < 1);
+      await page.locator(".lesson-links:last-child button").first().click();
+      assert.deepEqual(await root.boundingBox(), enlarged);
+      assert.equal(
+        await root.evaluate((n) => n.classList.contains("selected")),
+        true,
+      );
+      const controls = page.locator(".zoom-tools");
+      await controls.getByLabel("Zoom in").click();
+      assert.ok((await root.boundingBox()).width > enlarged.width);
+      await controls.getByLabel("Zoom out").click();
+      assert.ok(
+        Math.abs((await root.boundingBox()).width - enlarged.width) < 1,
+      );
+      await controls.getByText("Fit", { exact: true }).click();
+      assert.deepEqual(await page.locator(".week-sheet").boundingBox(), pane);
+      const bed = await atlas.boundingBox();
+      for (const related of await page.locator(".graph-node.connected").all()) {
+        const r = await related.boundingBox();
+        assert.ok(r.x >= bed.x && r.x + r.width <= bed.x + bed.width);
+        assert.ok(r.y >= bed.y && r.y + r.height <= bed.y + bed.height);
+        assert.ok(
+          r.x + r.width <= pane.x ||
+            r.x >= pane.x + pane.width ||
+            r.y + r.height <= pane.y,
+          "Fit keeps related cards clear of the reader",
+        );
+      }
       await page.keyboard.press("Escape");
       assert.equal(await page.locator(".week-sheet").count(), 0);
+      assert.deepEqual(await camera(), beforeReading);
       await page.locator(".question-trigger").click();
       await page.locator(".question-options button").first().click();
       await page.locator(".week-steps button").last().click();
@@ -465,7 +527,10 @@ async function main() {
     const bounds = await atlas.boundingBox();
     for (const [index, lesson] of data.weeks.entries()) {
       await tabs.nth(index + 1).click();
-      assert.equal(await page.locator(".graph-node").count(), lesson.ids.length);
+      assert.equal(
+        await page.locator(".graph-node").count(),
+        lesson.ids.length,
+      );
       assert.deepEqual(await atlas.boundingBox(), bounds);
       const { offset, gaps } = await atlas.evaluate((el) => {
         const box = (item) => item.getBoundingClientRect();
@@ -475,20 +540,27 @@ async function main() {
         return {
           offset: lanes[0].top - box(el).top - (box(el).bottom - bottom(lanes)),
           gaps: lanes.map((lane) => {
-            const notes = cards.filter((r) => r.x >= lane.x && r.x < lane.right);
+            const notes = cards.filter(
+              (r) => r.x >= lane.x && r.x < lane.right,
+            );
             return lane.bottom - bottom(notes);
           }),
         };
       });
       assert.ok(Math.abs(offset) <= 1, "center short boards");
-      assert.ok(gaps.every((gap) => gap >= 10 && gap <= 24), "trim lane tails");
+      assert.ok(
+        gaps.every((gap) => gap >= 10 && gap <= 24),
+        "trim lane tails",
+      );
       if (index === 0)
         assert.match(
           await page.locator(".atlas-footer").innerText(),
           /2 concepts · 1 link\b/,
         );
     }
-    console.log("Sparse lessons, mixed column lengths and toolbar stability OK");
+    console.log(
+      "Sparse lessons, mixed column lengths and toolbar stability OK",
+    );
     // Saved lessons have distinct IDs even for identical titles.
     data = fixture(4);
     data.nodes[1].review_scope = "overview";
@@ -528,7 +600,7 @@ async function main() {
       for (const id of w.ids) data.nodes[id - 1].review_scope = w.day;
     await page.goto(url + "/knowledge?route=999");
     await page.locator("#map-concept-1").waitFor();
-    assert.equal(await page.locator(".nav-course").innerText(), "Motion lab");
+    assert.equal(await page.locator(".nav-course strong").innerText(), "Motion lab");
     const dates = page.locator(".week-nav button[aria-pressed]");
     assert.deepEqual(await dates.allTextContents(), ["Jan 6", "Jan 8"]);
     assert.equal(await page.locator(".graph-node").count(), 10);

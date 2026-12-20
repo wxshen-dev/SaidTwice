@@ -147,7 +147,9 @@
 }
 .by-week.is-reading .course-atlas {
   overflow: hidden;
-  cursor: default;
+}
+.by-week.is-reading .atlas-world button:disabled {
+  pointer-events: none;
 }
 .by-week.is-reading .atlas-window {
   overflow: visible;
@@ -381,9 +383,7 @@
     display: flex;
     min-height: 0;
     flex-direction: column;
-    height: clamp(510px, 70dvh, 820px);
-  }
-  .weekly-stage.map-screen .graph-main {
+    /* The workspace already accounts for wrapped controls above the board. */
     height: 100%;
   }
 }
@@ -472,7 +472,7 @@
   white-space: nowrap;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .by-week.is-reading .atlas-world {
+  .by-week.is-reading:not(.adjusted) .atlas-world {
     transition: transform var(--motion-map-camera) var(--motion-ease);
   }
 }

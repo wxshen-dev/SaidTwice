@@ -52,8 +52,8 @@ export function MapBuilder({
       !confirmSend(
         provider,
         t(
-          `Saved class transcripts in full, other excerpts and Canvas criteria from ${ids.length} selected sources. A new preview replaces only the pending preview.`,
-          `发送已选的 ${ids.length} 份资料中的已保存课堂转写全文、其他节选和 Canvas 评分标准，仅替换待确认预览。`,
+          `One request for the map, topic notes and classroom evidence. Send saved transcripts in full, other excerpts and Canvas criteria from ${ids.length} sources. Evidence becomes available to Professor Insights after you accept the preview. The overview stays unchanged.`,
+          `一次生成地图、主题笔记和课堂证据。发送所选 ${ids.length} 份资料中的已保存课堂转写全文、其他节选和 Canvas 评分标准。确认加入地图后，教授分析可复用课堂证据，当前总览保持不变。`,
         ),
       )
     )
@@ -255,6 +255,36 @@ export function MapBuilder({
                         ))}
                     </section>
                   ))}
+                  {!!draft.insights?.length && (
+                    <>
+                      <h3>
+                        {t("Topic notes · AI draft", "主题笔记 · AI 草稿")}
+                      </h3>
+                      {draft.insights.map((item, i) => (
+                        <section key={i}>
+                          <strong>
+                            <StudyText {...item.title} />
+                          </strong>
+                          <p>
+                            <StudyText {...item.expectation} />
+                          </p>
+                          <p>
+                            <StudyText {...item.check} />
+                          </p>
+                          <p>
+                            <StudyText {...item.limit} />
+                          </p>
+                          {item.citations.map((ref, j) => (
+                            <p key={j}>
+                              <small>
+                                {review.sources?.[ref.passage]} · “{ref.quote}”
+                              </small>
+                            </p>
+                          ))}
+                        </section>
+                      ))}
+                    </>
+                  )}
                   {draft.goals.length > 0 && (
                     <h3>{t("Learning goals", "学习目标")}</h3>
                   )}
@@ -280,10 +310,18 @@ export function MapBuilder({
                     </p>
                   ))}
                 </div>
+                {!!draft.teaching?.length && (
+                  <p>
+                    {t(
+                      `Professor Insights can reuse ${draft.teaching.length} classroom ${draft.teaching.length === 1 ? "sequence" : "sequences"} after you save.`,
+                      `课堂证据 · 保存后，教授分析可复用 ${draft.teaching.length} 组教学片段。`,
+                    )}
+                  </p>
+                )}
                 <small>
                   {t(
-                    "AI suggestions · Save questions in Professor Lens as unverified. Existing notes stay intact.",
-                    "AI 建议 · 问题作为待核实线索保存到教授视角，保留已有笔记。",
+                    "AI suggestions · Save questions in Office Hours evidence as unverified. Existing notes stay intact.",
+                    "AI 建议 · 问题作为待核实线索保存到「课程证据」，保留已有笔记。",
                   )}
                 </small>
                 <footer className="study-row">

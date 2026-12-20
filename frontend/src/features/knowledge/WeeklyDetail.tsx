@@ -1,3 +1,6 @@
+import { Link } from "react-router";
+import type { Levels } from "../../shared/api/checks";
+import { CheckLevels } from "../../shared/ui/CheckLevels";
 import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
 import { useLayoutEffect, useRef } from "react";
 import type { Graph, GraphNode, GraphRoute, Concept } from "../../shared/api";
@@ -10,6 +13,7 @@ import { countReviewWeeks, linkedNodes, useWeekName } from "./WeekScope";
 
 export function WeeklyDetail({
   course,
+  levels,
   graph,
   courseGraph,
   root,
@@ -23,6 +27,7 @@ export function WeeklyDetail({
   route,
 }: {
   course: number;
+  levels?: Levels;
   graph: Graph;
   courseGraph: Graph;
   root: GraphNode;
@@ -161,6 +166,10 @@ export function WeeklyDetail({
             )}
           </>
         )}
+        {levels && <CheckLevels levels={levels} />}
+        <Link to={`/practice?concept=${node.id}`}>
+          {t("Check this concept", "练习这个概念")} ↗
+        </Link>
         {!!others.length && (
           <section className="lesson-links">
             <h3>{t("Related lessons", "跨周复习")}</h3>

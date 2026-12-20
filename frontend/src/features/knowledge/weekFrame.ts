@@ -1,5 +1,14 @@
 import type { Station, Arc } from "./atlasLayout";
 
+function bounds(points: Station[]) {
+  return {
+    l: Math.min(...points.map((p) => p.x - p.region.w / 2)),
+    r: Math.max(...points.map((p) => p.x + p.region.w / 2)),
+    top: Math.min(...points.map((p) => p.y)) - 42,
+    bottom: Math.max(...points.map((p) => p.y)) + 42,
+  };
+}
+
 // Project the same graph into the area beside the reading pane. Inspecting a
 // neighbor intentionally changes neither the anchor nor these bounds.
 export function weekFrame(
@@ -17,13 +26,10 @@ export function weekFrame(
   const selected = stations.find((p) => p.node.id === root);
   if (!selected || !w || !h) return null;
   const mobile = w <= 700;
-  const targets = mobile
-    ? [selected]
-    : stations.filter((p) => ids.has(p.node.id));
-  const l = Math.min(...targets.map((p) => p.x - p.region.w / 2)),
-    r = Math.max(...targets.map((p) => p.x + p.region.w / 2));
-  const top = Math.min(...targets.map((p) => p.y)) - 42,
-    bottom = Math.max(...targets.map((p) => p.y)) + 42;
+  const all = bounds(
+    stations.filter((p) => p === selected || ids.has(p.node.id)),
+  );
+  const { l, r, top, bottom } = mobile ? bounds([selected]) : all;
   const pane = mobile ? 0 : Math.min(402, Math.max(310, w * 0.3)) + 30;
   const left = !mobile && l > width - r;
   const x0 = left ? pane : 0,
@@ -48,13 +54,27 @@ export function weekFrame(
   }
   const dx =
     width * k <= x1 - x0
-      ? x + (x0 + x1 - width * k) / 2
-      : offset(l, r, x0, x1, selected.x, -x) + x;
-  const dy = offset(top, bottom, 0, y1, selected.y, -y) + y;
+      ? (x0 + x1 - width * k) / 2
+      : offset(l, r, x0, x1, selected.x, -x);
+  const dy = offset(top, bottom, 0, y1, selected.y, -y);
+  // The first view keeps the anchor readable. Explicit Fit includes every
+  // connected note, even when the reader covers the bottom of a phone.
+  const fit = Math.min(
+    1,
+    (x1 - x0) / (all.r - all.l),
+    y1 / (all.bottom - all.top),
+  );
+  const center = { x: (x0 + x1) / 2, y: y1 / 2 };
   return {
     left,
-    k,
-    transform: "translate(" + dx + "px," + dy + "px) scale(" + k + ")",
+    center,
+    scroll: { x, y },
+    initial: { x: dx, y: dy, k },
+    fitted: {
+      x: center.x - ((all.l + all.r) * fit) / 2,
+      y: center.y - ((all.top + all.bottom) * fit) / 2,
+      k: fit,
+    },
   };
 }
 
