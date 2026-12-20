@@ -135,7 +135,7 @@ export function MockExamPanel({ exam }: { exam: Exam }) {
       aria-label={t("Mock exam", "模拟考试")}
     >
       <div className="exam-panel-title">
-        <h3>{t("Mock exam", "模拟考试")}</h3>
+        <h3>{t("Question bank · Self-review", "题库自查")}</h3>
         <span>{t("Self-review · No AI score", "自查 · 无 AI 评分")}</span>
       </div>
       <p className="source-note">
@@ -162,7 +162,7 @@ export function MockExamPanel({ exam }: { exam: Exam }) {
           disabled={busy || !exam.rules_source}
           onClick={() => void start()}
         >
-          {t("Start mock exam", "开始模拟考试")}
+          {t("Start self-review", "开始自查")}
         </button>
       </div>
       {error && (

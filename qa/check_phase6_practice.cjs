@@ -18,8 +18,8 @@ async function main() {
     page.on("response", (response) => { if (response.url().includes("/questions/generate")) console.log(`Question publish HTTP ${response.status()}`); });
     const { routes } = await json(await page.request.get(`${api}/courses/${courseId}/graph`), "graph");
     if (!routes[0]?.question) throw new Error("Missing synthetic practice question");
-    await page.goto(base + "/practice");
-    await page.getByRole("heading", { name: "Practice", exact: true }).waitFor();
+    await page.goto(base + "/exam/application");
+    await page.getByRole("heading", { name: "Exam Prep · Application", exact: true }).waitFor();
     await page.getByRole("combobox", { name: "Select a route or question" }).waitFor();
     const prepare = page.getByRole("button", { name: "Prepare question" });
     if (await prepare.isVisible()) {

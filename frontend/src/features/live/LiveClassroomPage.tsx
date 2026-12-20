@@ -583,8 +583,8 @@ function ClassroomSession({
       setReviewRationale("");
       setNotice(
         t(
-          "Transcript excerpt queued as an unverified E0 candidate. Review it in Professor Lens before accepting.",
-          "该片段已加入待审，请在教授重点中核对。",
+          "Transcript excerpt queued as an unverified E0 candidate. Review it in Office Hours evidence before accepting.",
+          "该片段已加入待审，请在课程答疑的「课程证据」中核对。",
         ),
       );
     } catch (issue) {
@@ -1250,8 +1250,8 @@ function ClassroomSession({
                             </button>
                           </form>
                         )}
-                        <Link to="/lens">
-                          {t("Open Professor Lens", "打开教授重点")}
+                        <Link to="/lens?view=evidence">
+                          {t("Review evidence", "查看课程证据")}
                         </Link>
                       </section>
                     )}

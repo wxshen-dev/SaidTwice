@@ -19,8 +19,8 @@ async function main() {
     const concepts = (await json(conceptPage, "concepts")).items;
     const concept = concepts.find((item) => item.title === "Sampling frame");
     if (!concept) throw new Error("Fixture concept missing");
-    await page.goto(`${base}/study?concept=${concept.id}`);
-    await page.getByRole("heading", { name: "Study", exact: true }).waitFor();
+    await page.goto(`${base}/knowledge/recall?concept=${concept.id}`);
+    await page.getByRole("heading", { name: "Active recall", exact: true }).waitFor();
     await page.getByRole("heading", { name: "Professor context" }).waitFor();
     await page.getByText("Unverified reference", { exact: false }).waitFor();
     await page.getByRole("link", { name: "Practice reasoning route" }).waitFor();
@@ -40,14 +40,14 @@ async function main() {
     await connected.click();
     await page.getByRole("heading", { name: "Professor context" }).waitFor();
     if (!page.url().includes("concept=")) throw new Error("Related concept navigation failed");
-    await page.goto(`${base}/study?concept=${concept.id}`);
+    await page.goto(`${base}/knowledge/recall?concept=${concept.id}`);
     await page.getByLabel("Explain it in your own words").fill("The survey misses students who never visit the library.");
     await page.getByRole("button", { name: "Save recall" }).click();
     await page.getByText("Recall saved.", { exact: false }).waitFor();
     await page.reload();
     await page.getByText("The survey misses students", { exact: false }).waitFor();
     await page.getByRole("link", { name: "Practice reasoning route" }).click();
-    if (!page.url().includes("/practice?route=")) throw new Error("Study to Practice lost route context");
+    if (!page.url().includes("/exam/application?route=")) throw new Error("Study to Practice lost route context");
     if (errors.length) throw new Error(errors.join("; "));
   } finally { await browser.close(); }
   console.log(`Study reading, related navigation, recall persistence, route link and screenshots passed: ${output}`);

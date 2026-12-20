@@ -9,7 +9,7 @@ const routes = [
   ["materials", "/materials", "Materials"],
   ["professor", "/lens", "Professor"], ["knowledge", "/knowledge", "Knowledge"],
   ["live", "/live", "Live"],
-  ["exam", "/exam", "Exam"], ["study", "/study", "Study"],
+  ["exam", "/exam", "Exam"], ["study", "/knowledge/recall", "Active recall"],
   ["practice", "/practice", "Practice"], ["settings", "/settings", "Settings"],
 ];
 

@@ -19,7 +19,7 @@ async function main() {
       ["today", "/"], ["courses", "/courses"],
       ["materials", "/materials"], ["professor", "/lens"], ["knowledge", "/knowledge"],
       ["live", "/live"], ["exam", "/exam"],
-      ["study", "/study"], ["practice", "/practice"], ["settings", "/settings"],
+      ["study", "/knowledge/recall"], ["practice", "/practice"], ["settings", "/settings"],
     ];
     for (const [width, height] of [[1440, 900], [1024, 768], [390, 844]]) {
       await page.setViewportSize({ width, height });

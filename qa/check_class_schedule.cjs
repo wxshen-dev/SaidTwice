@@ -95,7 +95,8 @@ async function main() {
       const path = url.pathname.slice(4);
       const respond = (json) => r.fulfill({ json });
       if (r.request().method() === "GET") {
-        if (path === "/settings") return respond({ display_language: "en" });
+        if (path === "/canvas/activity") return respond({state:"off",courses:{},unread:0,failed:0,revision:null,checked:null});
+      if (path === "/settings") return respond({ display_language: "en" });
         if (path === "/settings/inference")
           return respond({ study_cli_enabled: false });
         if (path === "/courses")
@@ -176,8 +177,7 @@ async function main() {
         await page.reload();
       }
       await page
-        .locator(".nav-course")
-        .filter({ hasText: courses[id - 1].name })
+        .locator('.nav-course strong[title="' + courses[id - 1].name + '"]')
         .waitFor();
       assert.equal(
         await page.getByRole("link", { name: "Courses", exact: true }).count(),

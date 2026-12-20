@@ -1,14 +1,10 @@
+import { CanvasActivityProvider, useCanvasWake } from "../shared/ui/CanvasActivity";
+import { useWorkspaceCourses } from "./useWorkspaceCourses";
+import { FullName } from "../shared/ui/FullName";
 import { MapLanguage } from "../shared/ui/MapLanguage";
 import { LanguageProvider, useLanguage } from "../shared/ui/Language";
 import { lazy, Suspense, useEffect, useState } from "react";
-import {
-  Navigate,
-  NavLink,
-  Route,
-  Routes,
-  useLocation,
-  useNavigate,
-} from "react-router";
+import { Navigate, NavLink, Route, Routes, useLocation } from "react-router";
 import {
   BookOpen,
   ClipboardCheck,
@@ -20,9 +16,7 @@ import {
   NotebookTabs,
   PanelLeft,
   Sun,
-  Target,
 } from "lucide-react";
-import { api, type Course } from "../shared/api";
 import { MaterialsPage } from "../features/learning/MaterialsPage";
 
 import { Today } from "../features/today/TodayPage";
@@ -44,6 +38,7 @@ const LiveClassroomPage = lazy(() =>
     default: module.LiveClassroomPage,
   })),
 );
+const OfficeHours = lazy(() => import("../features/lens/OfficeHours"));
 const LensPage = lazy(() =>
   import("../features/lens/LensPage").then((module) => ({
     default: module.LensPage,
@@ -54,14 +49,15 @@ const ExamPrepPage = lazy(() =>
     default: module.ExamPrepPage,
   })),
 );
-const PracticePage = lazy(() =>
-  import("../features/learning/PracticePage").then((module) => ({
-    default: module.PracticePage,
+const PracticePage = lazy(() => import("../features/practice/PracticePage"));
+const ApplicationPage = lazy(() =>
+  import("../features/learning/ApplicationPage").then((module) => ({
+    default: module.ApplicationPage,
   })),
 );
-const StudyPage = lazy(() =>
-  import("../features/learning/StudyPage").then((module) => ({
-    default: module.StudyPage,
+const RecallPage = lazy(() =>
+  import("../features/learning/RecallPage").then((module) => ({
+    default: module.RecallPage,
   })),
 );
 
@@ -76,10 +72,10 @@ const groups = [
   },
   {
     label: "COURSE",
-    zh: "课程",
+    zh: "当前课程",
     entries: [
       { title: "Materials", zh: "课程资料", href: "/materials", icon: Folder },
-      { title: "Professor Lens", zh: "教授重点", href: "/lens", icon: Target },
+      { title: "Office Hours", zh: "课程答疑", href: "/lens", icon: BookOpen },
       { title: "Knowledge", zh: "知识地图", href: "/knowledge", icon: Network },
       { title: "Live Classroom", zh: "实时课堂", href: "/live", icon: Mic },
     ],
@@ -88,14 +84,13 @@ const groups = [
     label: "PREPARE",
     zh: "备考",
     entries: [
-      { title: "Exam Prep", zh: "考试准备", href: "/exam", icon: NotebookTabs },
-      { title: "Study", zh: "复习", href: "/study", icon: BookOpen },
       {
         title: "Practice",
         zh: "练习",
         href: "/practice",
         icon: ClipboardCheck,
       },
+      { title: "Exam Prep", zh: "考试准备", href: "/exam", icon: NotebookTabs },
     ],
   },
   {
@@ -108,7 +103,9 @@ const groups = [
 export function App() {
   return (
     <LanguageProvider>
-      <Workspace />
+      <CanvasActivityProvider>
+        <Workspace />
+      </CanvasActivityProvider>
     </LanguageProvider>
   );
 }
@@ -123,83 +120,18 @@ function Workspace() {
     return () => compactNav.removeEventListener("change", resize);
   }, []);
   const { t } = useLanguage();
-  const navigate = useNavigate();
   const location = useLocation();
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [offPageCourse, setOffPageCourse] = useState<Course | null>(null);
-  const [total, setTotal] = useState(0);
-  const [selected, setSelected] = useState<number | null>(() => {
-    if (location.pathname === "/materials") {
-      const target = Number(new URLSearchParams(location.search).get("course"));
-      if (Number.isSafeInteger(target) && target > 0) return target;
-    }
-    const saved =
-      window.localStorage.getItem("saidtwice_course_id") ??
-      window.localStorage.getItem("cyp_course_id");
-    return saved ? Number(saved) : null;
-  });
-  const [courseError, setCourseError] = useState("");
-  const [loadingCourses, setLoadingCourses] = useState(true);
-
-  const refreshCourses = async () => {
-    setCourseError("");
-    try {
-      const page = await api.courses();
-      setCourses(page.items);
-      setOffPageCourse(null);
-      setTotal(page.total);
-      setSelected((current) =>
-        current &&
-        (page.total > page.items.length ||
-          page.items.some((c) => c.id === current))
-          ? current
-          : (page.items[0]?.id ?? null),
-      );
-    } catch (error) {
-      setCourseError((error as Error).message);
-    } finally {
-      setLoadingCourses(false);
-    }
-  };
-  const loadMoreCourses = async () => {
-    try {
-      const page = await api.courses(courses.length);
-      setCourses((current) => [...current, ...page.items]);
-      setTotal(page.total);
-    } catch (error) {
-      setCourseError((error as Error).message);
-    }
-  };
-  useEffect(() => {
-    void refreshCourses();
-  }, []);
-  useEffect(() => {
-    if (selected)
-      window.localStorage.setItem("saidtwice_course_id", String(selected));
-    else window.localStorage.removeItem("saidtwice_course_id");
-    window.localStorage.removeItem("cyp_course_id");
-  }, [selected]);
-
-  // A saved selection or Today link can point beyond the loaded course list.
-  // Keep it separate so the next page still uses the correct list offset.
-  const listed = courses.find((course) => course.id === selected);
-  const activeCourse =
-    listed ?? (offPageCourse?.id === selected ? offPageCourse : null);
-  useEffect(() => {
-    if (!selected || activeCourse || courses.length >= total) return;
-    let current = true;
-    api.course(selected).then(
-      (course) => {
-        if (current) setOffPageCourse(course);
-      },
-      (error: Error) => {
-        if (current) setCourseError(error.message);
-      },
-    );
-    return () => {
-      current = false;
-    };
-  }, [selected, activeCourse, courses, total]);
+  const {
+    selected,
+    activeCourse,
+    labels,
+    folders,
+    courseError,
+    refreshCourses,
+    openCourse,
+    imported,
+  } = useWorkspaceCourses();
+  useCanvasWake(activeCourse?.id);
   return (
     <div className="app">
       <aside className="sidebar">
@@ -232,11 +164,19 @@ function Workspace() {
               aria-label={t(group.label, group.zh) || t("Settings", "设置")}
               key={`${group.label}-${index}`}
             >
-              {group.label === "COURSE" && activeCourse ? (
-                <div className="nav-course" title={activeCourse.name}>
-                  <strong className="indicator-label">
-                    {activeCourse.name}
-                  </strong>
+              {group.label === "COURSE" ? (
+                <div className="nav-course">
+                  <span className="nav-heading">
+                    {t(group.label, group.zh)}
+                  </span>
+                  {activeCourse && (
+                    <FullName
+                      name={[activeCourse.code, activeCourse.name]
+                        .filter(Boolean)
+                        .join(" · ")}
+                      display={labels.get(activeCourse.id)}
+                    />
+                  )}
                 </div>
               ) : (
                 group.label && (
@@ -268,7 +208,7 @@ function Workspace() {
           {courseError && (
             <div className="error-banner" role="alert">
               {t("Cannot load courses", "无法加载课程")} · {courseError}{" "}
-              <button type="button" onClick={() => void refreshCourses()}>
+              <button type="button" onClick={refreshCourses}>
                 {t("Retry", "重试")}
               </button>
             </div>
@@ -277,11 +217,11 @@ function Workspace() {
             <MapLanguage
               course={
                 [
-                  "/",
                   "/knowledge",
                   "/lens",
                   "/exam",
-                  "/study",
+                  "/knowledge/recall",
+                  "/exam/application",
                   "/practice",
                   "/live",
                 ].includes(location.pathname)
@@ -292,43 +232,19 @@ function Workspace() {
             >
               <Routes>
                 <Route
-                  path="/"
-                  element={
-                    <Today
-                      activeCourse={activeCourse}
-                      loading={loadingCourses}
-                      onCreate={() => navigate("/courses")}
-                      onOpenTask={(courseId, conceptId) => {
-                        setSelected(courseId);
-                        navigate(`/study?concept=${conceptId}`);
-                      }}
-                      onOpenExam={(courseId, assessmentId, conceptId) => {
-                        setSelected(courseId);
-                        navigate(
-                          `/exam?assessment=${assessmentId}&concept=${conceptId}`,
-                        );
-                      }}
-                    />
-                  }
+                  path="/office-hours"
+                  element={<Navigate replace to="/lens" />}
                 />
+                <Route path="/" element={<Today />} />
                 <Route
                   path="/courses"
                   element={
                     <Courses
-                      courses={courses}
-                      total={total}
-                      loading={loadingCourses}
+                      courses={folders}
+                      failed={Boolean(courseError)}
                       selected={selected}
-                      onSelected={(id) => {
-                        setSelected(id);
-                        navigate("/materials");
-                      }}
-                      onCreated={async (id) => {
-                        await refreshCourses();
-                        setSelected(id);
-                        navigate("/materials");
-                      }}
-                      onLoadMore={loadMoreCourses}
+                      onSelected={openCourse}
+                      onRefresh={refreshCourses}
                     />
                   }
                 />
@@ -338,14 +254,7 @@ function Workspace() {
                 />
                 <Route
                   path="/settings"
-                  element={
-                    <SettingsPage
-                      onImported={async (id) => {
-                        await refreshCourses();
-                        setSelected(id);
-                      }}
-                    />
-                  }
+                  element={<SettingsPage onImported={imported} />}
                 />
                 <Route
                   path="/materials"
@@ -367,19 +276,35 @@ function Workspace() {
                 />
                 <Route
                   path="/lens"
-                  element={<LensPage course={activeCourse} />}
+                  element={
+                    new URLSearchParams(location.search).get("view") ===
+                    "evidence" ? (
+                      <LensPage course={activeCourse} />
+                    ) : (
+                      <OfficeHours course={activeCourse} />
+                    )
+                  }
                 />
                 <Route
                   path="/exam"
                   element={<ExamPrepPage course={activeCourse} />}
                 />
                 <Route
-                  path="/study"
-                  element={<StudyPage course={activeCourse} />}
+                  path="/knowledge/recall"
+                  element={<RecallPage course={activeCourse} />}
+                />
+                <Route
+                  path="/exam/application"
+                  element={<ApplicationPage course={activeCourse} />}
                 />
                 <Route
                   path="/practice"
-                  element={<PracticePage course={activeCourse} />}
+                  element={
+                    <PracticePage
+                      key={activeCourse?.id}
+                      course={activeCourse}
+                    />
+                  }
                 />
                 <Route
                   path="/assignments"

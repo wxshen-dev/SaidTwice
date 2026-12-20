@@ -38,10 +38,6 @@
 .study-card p, .concept-inspector p { line-height:1.6; }
 .attempt-row { border-top:1px solid var(--border); padding-top:10px; overflow-wrap:anywhere; }
 .attempt-row small { color:var(--muted); }
-.today-tasks, .today-completed { display:grid; gap:8px; }
-.today-task, .today-completed a { display:flex; justify-content:space-between; gap:10px; padding:10px; border:1px solid var(--border); border-radius:5px; background:var(--hover); font-size:12px; }
-.today-task span, .today-completed a { color:var(--action); }
-.today-completed { margin-top:14px; padding-top:13px; border-top:1px solid var(--border); font-size:12px; }
 .canvas-course { display:grid; gap:5px; border-top:1px solid var(--border); padding:11px 0; font-size:12px; }
 .canvas-course span, .canvas-preview span { color:var(--muted); }
 .canvas-course button { justify-self:start; }

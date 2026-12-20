@@ -34,9 +34,9 @@ async function main() {
       if (!response.ok()) throw new Error(`Topic: ${response.status()} ${await response.text()}`);
     }
     await page.addInitScript((id) => { if (!localStorage.getItem("saidtwice_course_id")) localStorage.setItem("saidtwice_course_id", String(id)); }, course.id);
-    await page.goto(`http://127.0.0.1:5173/exam?assessment=${exam.id}`);
+    await page.goto(`http://127.0.0.1:5173/exam?plan=1&assessment=${exam.id}`);
     const panel = page.getByRole("region", { name: "Mock exam" });
-    await panel.getByRole("button", { name: "Start mock exam" }).click();
+    await panel.getByRole("button", { name: "Start self-review" }).click();
     await panel.getByText("How does each choice affect a study?").waitFor();
     if (await panel.getByText("Source-linked criteria for self-review").count()) throw new Error("Rubric leaked before submission");
     for (const [width, height] of [[1440, 900], [1024, 768], [390, 844]]) {

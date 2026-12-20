@@ -14,7 +14,7 @@ import { CourseNeeded, Heading, Locator } from "./components";
 import "./learning.css";
 import "./study.css";
 
-export function StudyPage({ course }: { course: Course | null }) {
+export function RecallPage({ course }: { course: Course | null }) {
   const { t } = useLanguage();
   const {label}=useMapText();
 
@@ -104,7 +104,8 @@ export function StudyPage({ course }: { course: Course | null }) {
     <>
       <Heading
         course={course}
-        title={t("Study", "复习")}
+        title={t("Active recall", "主动回忆")}
+        action={<Link className="link-button" to="/knowledge">Knowledge</Link>}
       />
       {!course ? (
         <CourseNeeded />
@@ -213,7 +214,7 @@ export function StudyPage({ course }: { course: Course | null }) {
                     className="panel recall-form"
                     onSubmit={(event) => void save(event)}
                   >
-                    <h3>{t("Active recall", "主动回忆")}</h3>
+                    <h3>{t("In your own words", "用自己的话说")}</h3>
                     <label>
                       {t("Explain it in your own words", "用自己的话解释")}
                       <textarea
@@ -256,7 +257,7 @@ export function StudyPage({ course }: { course: Course | null }) {
                         {context?.practice_route_id && (
                           <Link
                             className="link-button"
-                            to={`/practice?route=${context.practice_route_id}`}
+                            to={`/exam/application?route=${context.practice_route_id}`}
                           >
                             {t("Practice reasoning route", "练习推理路线")}
                           </Link>
@@ -296,7 +297,7 @@ export function StudyPage({ course }: { course: Course | null }) {
                       <Link
                         className="study-related"
                         key={`${item.id}-${item.direction}`}
-                        to={`/study?concept=${item.id}`}
+                        to={`/knowledge/recall?concept=${item.id}`}
                       >
                         <strong>{label(item.title)}</strong>
                         <span>

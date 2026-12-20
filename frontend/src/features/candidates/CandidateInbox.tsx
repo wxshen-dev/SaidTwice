@@ -300,7 +300,7 @@ export function CandidateInbox({
                       {t("Directed relation", "有向关联")}
                     </option>
                     <option value="signal">
-                      {t("Professor Lens signal", "教授重点")}
+                      {t("Course evidence signal", "课程证据线索")}
                     </option>
                   </select>
                 </label>

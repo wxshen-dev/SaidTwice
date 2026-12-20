@@ -24,16 +24,9 @@ async function main() {
     await page.setViewportSize({ width, height });
     await page.goto("http://127.0.0.1:5173/");
     await page.getByRole("heading", { name: "Today", exact: true }).waitFor();
-    await page.getByText("Fixture final assessment", { exact: true }).first().waitFor();
-    await page.getByText("Fixture session; no real classroom audio verified").waitFor();
+    await page.locator('.agenda[data-view="week"]').waitFor();
+    await page.locator('.pick-scope').waitFor();
     await page.screenshot({ path: path.join(output, `today_actual_${width}.png`) });
-    if (width === 1440) {
-      await page.getByRole("button", { name: "Check scope" }).first().click();
-      await page.getByRole("region", { name: /Exam decision for/ }).waitFor();
-      if (!page.url().includes("/exam?assessment=")) {
-        throw new Error("Today scope task did not open its assessment decision");
-      }
-    }
     await page.goto("http://127.0.0.1:5173/exam");
     await page.getByRole("heading", { name: "Assessment priorities" }).waitFor();
     await page.getByText("53 concepts").waitFor();

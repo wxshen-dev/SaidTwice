@@ -15,7 +15,7 @@ async function main() {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("http://127.0.0.1:5173/practice");
+  await page.goto("http://127.0.0.1:5173/exam/application");
   await page.getByRole("button", { name: "Create question" }).waitFor();
   for (const kind of ["recall", "comparison", "case"]) {
     await page.getByRole("button", { name: "Create question" }).click();

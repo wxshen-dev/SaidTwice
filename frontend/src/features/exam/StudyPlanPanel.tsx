@@ -81,7 +81,7 @@ export function StudyPlanPanel({
                   to={
                     item.task_kind === "confirm_scope"
                       ? `/exam?assessment=${plan.assessment_id}&concept=${item.concept_id}`
-                      : `/study?concept=${item.concept_id}`
+                      : `/knowledge/recall?concept=${item.concept_id}`
                   }
                 >
                   {item.task_kind === "confirm_scope"

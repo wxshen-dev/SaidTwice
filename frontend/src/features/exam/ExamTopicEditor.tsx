@@ -66,7 +66,7 @@ export function ExamTopicEditor({
         >
           {t("Open source ↗", "打开来源 ↗")}
         </a>
-        <Link to={`/study?concept=${topic.concept_id}`}>
+        <Link to={`/knowledge/recall?concept=${topic.concept_id}`}>
           {t("Study concept →", "复习概念 →")}
         </Link>
       </div>

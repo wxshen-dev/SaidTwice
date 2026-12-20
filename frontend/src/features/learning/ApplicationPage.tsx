@@ -27,7 +27,7 @@ function summary(result: PracticeResult): PracticeResultSummary {
   };
 }
 
-export function PracticePage({ course }: { course: Course | null }) {
+export function ApplicationPage({ course }: { course: Course | null }) {
   const { t } = useLanguage();
   const {label,prose}=useMapText();
 
@@ -156,8 +156,8 @@ export function PracticePage({ course }: { course: Course | null }) {
       );
       setNotice(
         t(
-          "Self-check saved. Missed steps go to Today. Mastery unchanged.",
-          "已保存自查。遗漏步骤会出现在今天的任务中，掌握度不变。",
+          "Self-check saved. Mastery unchanged.",
+          "已保存自查。掌握度不变。",
         ),
       );
     } catch (issue) {
@@ -191,7 +191,8 @@ export function PracticePage({ course }: { course: Course | null }) {
     <>
       <Heading
         course={course}
-        title={t("Practice", "练习")}
+        title={t("Exam Prep · Application", "考试准备 · 灵活应用")}
+        action={<Link className="link-button" to="/exam">Exam Prep</Link>}
       />
       {!course ? (
         <CourseNeeded />
@@ -461,7 +462,7 @@ export function PracticePage({ course }: { course: Course | null }) {
                   {!hasQuestions && (
                     <>
                       <ClipboardCheck size={21} aria-hidden="true" />
-                      <strong>{t("No questions yet", "暂无题目")}</strong>
+                      <strong>{t("No application questions yet", "还没有应用练习题")}</strong>
                       <Link className="link-button" to="/knowledge">
                         {t("Open map", "知识地图")}
                       </Link>

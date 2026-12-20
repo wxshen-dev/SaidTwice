@@ -138,7 +138,8 @@ export function LensPage({ course }: { course: Course | null }) {
     <>
       <PageHeading
         course={course}
-        title={t("Professor Lens", "教授重点")}
+        title={t("Course evidence", "课程证据")}
+        action={<Link to="/lens">{t("Back to Office Hours", "返回课程答疑")}</Link>}
       />
       {!course ? (
         <section className="panel learning-empty">
@@ -430,7 +431,7 @@ export function LensPage({ course }: { course: Course | null }) {
                           <div className="lens-inspector-actions">
                             <Link
                               className="primary"
-                              to={`/study?concept=${selected.concept_id}`}
+                              to={`/knowledge/recall?concept=${selected.concept_id}`}
                             >
                               {t("Open concept", "打开概念")}
                             </Link>

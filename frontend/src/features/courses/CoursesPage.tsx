@@ -1,279 +1,312 @@
-import { useLanguage } from "../../shared/ui/Language";
+import { usePicker } from "../../shared/ui/usePicker";
 import {
-  useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
-  type FormEvent,
+  type CSSProperties,
 } from "react";
-import { ArrowRight, Info, X } from "lucide-react";
-import { Link } from "react-router";
-import { api, type Course } from "../../shared/api";
-import { dismiss } from "../../shared/ui/dismiss";
+import { useLocation, useNavigate } from "react-router";
+import {
+  ArrowRight,
+  CalendarDays,
+  CalendarRange,
+  Check,
+  ChevronDown,
+  Info,
+  Plus,
+  RefreshCw,
+  Search,
+  UserRound,
+} from "lucide-react";
+import type { CourseFolder } from "../../shared/api";
+import { useLanguage } from "../../shared/ui/Language";
 import { PageHeading } from "../../shared/ui/PageHeading";
+import {
+  catalog,
+  meeting,
+  short,
+  syncText,
+  type OpenCourse,
+} from "./directory";
+import { CourseDialog } from "./CourseDialog";
+import "./courses.css";
+
+type Term = string | null;
+function TermPicker({
+  terms,
+  value,
+  choose,
+}: {
+  terms: string[];
+  value: Term;
+  choose: (term: Term) => void;
+}) {
+  const { t } = useLanguage();
+  const picker = usePicker("shelf-terms-menu");
+  const label = (term: Term) =>
+    term === null
+      ? t("All terms", "全部学期")
+      : term || t("Unassigned", "未归类");
+  const display = (term: Term) =>
+    short(label(term), /[\u3000-\u9fff]/.test(label(term)) ? 12 : 20);
+  return (
+    <>
+      <button
+        className="shelf-paper term-button"
+        {...picker.trigger}
+        title={label(value)}
+        aria-label={t("Term", "学期") + " · " + label(value)}
+      >
+        <CalendarRange size={17} />
+        <span>{display(value)}</span>
+        <ChevronDown size={15} />
+      </button>
+      <div {...picker.panel} aria-label={t("Term", "学期")}>
+        {[...terms, null].map((term) => (
+          <button
+            key={term === null ? "all" : "term-" + term}
+            aria-pressed={term === value}
+            title={label(term)}
+            aria-label={label(term)}
+            onClick={() => {
+              choose(term);
+              picker.close();
+            }}
+          >
+            <span>{display(term)}</span>
+            {term === value && <Check size={17} />}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+type Folder = ReturnType<typeof catalog>["folders"][number];
+function FolderCard({
+  folder,
+  selected,
+  open,
+  details,
+}: {
+  folder: Folder;
+  selected: boolean;
+  open: OpenCourse;
+  details: () => void;
+}) {
+  const { course, label, color, title } = folder;
+  const { t } = useLanguage(),
+    locale = t("en-US", "zh-CN");
+  const style = {
+    "--tab-tone": "var(--wash-" + color + ")",
+    "--tab-ink": "var(--lane-" + color + ")",
+  } as CSSProperties;
+  return (
+    <section
+      data-course={course.id}
+      className={"file-folder" + (selected ? " picked" : "")}
+      style={style}
+    >
+      <button
+        className="course-card"
+        aria-current={selected ? "true" : undefined}
+        aria-label={
+          t("Open materials", "进入课程资料") +
+          " · " +
+          label +
+          " · " +
+          course.name
+        }
+        onClick={() => open(course)}
+      >
+        <span className="file-tab">
+          <i />
+          <b>{label}</b>
+        </span>
+        <span className="file-edge" aria-hidden />
+        <span className="file-page">
+          <strong
+            className="file-title"
+            lang={/[\u3000-\u9fff]/.test(title) ? "zh-CN" : "en"}
+          >
+            {title}
+          </strong>
+          <span className="file-meta">
+            <UserRound aria-hidden size={17} />
+            <span>
+              {course.instructor ||
+                (course.instructor_source?.kind === "conflict"
+                  ? t("Review instructors", "教师信息待核对")
+                  : t("Instructor not listed", "暂无教师信息"))}
+            </span>
+          </span>
+          <span className="file-meta">
+            <CalendarDays aria-hidden size={17} />
+            <span>{meeting(course, locale, t)}</span>
+          </span>
+          <span className="file-links">
+            <span>
+              <RefreshCw size={14} />
+              {syncText(course, t, locale)}
+            </span>
+            <ArrowRight className="file-arrow" size={20} />
+          </span>
+        </span>
+      </button>
+      {selected && (
+        <span className="file-current">
+          <i />
+          {t("Current", "当前课程")}
+        </span>
+      )}
+      <button
+        className="file-info"
+        aria-label={t("Course details", "课程信息") + " · " + label}
+        title={t("Course details", "课程信息")}
+        onClick={details}
+      >
+        <Info size={17} />
+      </button>
+    </section>
+  );
+}
 
 export function Courses({
   courses,
-  total,
-  loading,
+  failed,
   selected,
   onSelected,
-  onCreated,
-  onLoadMore,
+  onRefresh,
 }: {
-  courses: Course[];
-  total: number;
-  loading: boolean;
+  courses?: CourseFolder[];
+  failed: boolean;
   selected: number | null;
-  onSelected: (id: number) => void;
-  onCreated: (id: number) => Promise<void>;
-  onLoadMore: () => Promise<void>;
+  onSelected: OpenCourse;
+  onRefresh: () => void;
 }) {
   const { t } = useLanguage();
-
-  const grid = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const list = grid.current;
-    if (!list) return;
-    const measure = () => {
-      list.querySelectorAll<HTMLElement>(".course-entry").forEach((entry) => {
-        const clipped = Array.from(
-          entry.querySelectorAll<HTMLElement>(".course-card-info > *"),
-        ).some(
-          (label) =>
-            label.scrollWidth > label.clientWidth + 1 ||
-            label.scrollHeight > label.clientHeight + 1,
-        );
-        entry.toggleAttribute("data-clipped", clipped);
-      });
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(list);
-    // Font metrics can change even when the folder grid itself keeps its width.
-    document.fonts.addEventListener("loadingdone", measure);
-    measure();
-    return () => {
-      observer.disconnect();
-      document.fonts.removeEventListener("loadingdone", measure);
-    };
-  }, [courses, loading]);
-
-  const backdrop = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [code, setCode] = useState("");
-  const [term, setTerm] = useState("");
-  const [instructor, setInstructor] = useState("");
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape")
-        dismiss(backdrop.current, () => setOpen(false));
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
-    setSaving(true);
-    setError("");
-    try {
-      const created = await api.createCourse({
-        name: name.trim(),
-        code: code.trim() || null,
-        term: term.trim() || null,
-        instructor: instructor.trim() || null,
-      });
-      setOpen(false);
-      setName("");
-      setCode("");
-      setTerm("");
-      setInstructor("");
-      await onCreated(created.id);
-    } catch (issue) {
-      setError((issue as Error).message);
-    } finally {
-      setSaving(false);
-    }
+  const navigate = useNavigate();
+  const restore = useRef(
+    useLocation().state as {
+      term: Term;
+      search: string;
+      y: number;
+      id: number;
+    } | null,
+  );
+  const [filter, setFilter] = useState<Term | undefined>(restore.current?.term);
+  const [search, setSearch] = useState(restore.current?.search ?? "");
+  const [modal, setModal] = useState<CourseFolder | "add" | null>(null);
+  const { terms, folders, initial } = useMemo(
+    () => catalog(courses ?? [], selected),
+    [courses, selected],
+  );
+  const term =
+    filter === null || (filter !== undefined && terms.includes(filter))
+      ? filter
+      : initial;
+  const query = search.toLocaleLowerCase().trim();
+  const visible = folders.filter(
+    (f) => (term === null || f.term === term) && f.search.includes(query),
+  );
+  const reset = () => {
+    setFilter(null);
+    setSearch("");
   };
+  // Keep the filter and scroll position on this history entry only.
+  const open: OpenCourse = (course, source) => {
+    if (modal !== "add")
+      navigate("/courses", {
+        replace: true,
+        state: { term, search, y: window.scrollY, id: course.id },
+      });
+    onSelected(course, source);
+  };
+  useLayoutEffect(() => {
+    if (!courses || !restore.current) return;
+    const { id, y } = restore.current;
+    restore.current = null;
+    window.scrollTo(0, y);
+    document
+      .querySelector<HTMLButtonElement>(`[data-course="${id}"] .course-card`)
+      ?.focus({ preventScroll: true });
+  }, [courses]);
   return (
-    <>
+    <div className="shelf">
       <PageHeading
         title={t("Courses", "我的课程")}
+        className="shelf-header"
         action={
-          <button className="primary" onClick={() => setOpen(true)}>
-            {t("Add manual course", "手动添加课程")}
-          </button>
+          <div className="shelf-actions">
+            {(folders.length > 6 || search) && (
+              <label className="shelf-search">
+                <Search aria-hidden size={16} />
+                <input
+                  type="search"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  aria-label={t("Search courses", "搜索课程")}
+                  placeholder={t("Search courses", "搜索课程")}
+                />
+              </label>
+            )}
+            {folders.length > 0 && (
+              <TermPicker terms={terms} value={term} choose={setFilter} />
+            )}
+            <button
+              className="primary shelf-add"
+              onClick={() => setModal("add")}
+              disabled={!courses}
+            >
+              <Plus size={17} />
+              {t("Add course", "添加课程")}
+            </button>
+          </div>
         }
       />
-      {loading ? (
-        <div className="panel loading">
-          {t("Loading courses…", "正在加载课程…")}
-        </div>
-      ) : courses.length ? (
-        <div ref={grid} className="course-grid">
-          {courses.map((course) => (
-            <div className="course-entry" key={course.id}>
-              <button
-                className={`course-card panel ${selected === course.id ? "selected" : ""}`}
-                aria-current={selected === course.id ? "true" : undefined}
-                title={[
-                  course.code,
-                  course.name,
-                  course.term,
-                  course.instructor,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
-                onClick={() => onSelected(course.id)}
-              >
-                <span className="course-card-info">
-                  {course.code && (
-                    <span className="course-code">{course.code}</span>
-                  )}
-                  <strong className="indicator-label">{course.name}</strong>
-                  {(course.term || course.instructor) && (
-                    <small>
-                      {[course.term, course.instructor]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </small>
-                  )}
-                </span>
-                <ArrowRight size={17} aria-hidden />
-              </button>
-              <button
-                type="button"
-                className="course-info"
-                popoverTarget={"course-name-" + course.id}
-                aria-label={
-                  t("Show course details", "查看课程全名") + " · " + course.name
-                }
-              >
-                <Info size={16} />
-              </button>
-              <div
-                className="name-popover motion-fade"
-                popover="auto"
-                id={"course-name-" + course.id}
-              >
-                <button
-                  type="button"
-                  aria-label={t("Close", "关闭")}
-                  popoverTarget={"course-name-" + course.id}
-                  popoverTargetAction="hide"
-                >
-                  <X size={16} />
-                </button>
-                {[course.code, course.name, course.term, course.instructor]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </div>
-            </div>
+      {failed ? null : !courses ? (
+        <p role="status">{t("Loading courses…", "正在加载课程…")}</p>
+      ) : !courses.length ? (
+        <p className="shelf-empty">
+          {t(
+            "No courses yet. Add a course to get started.",
+            "还没有课程，请先添加课程。",
+          )}
+        </p>
+      ) : !visible.length ? (
+        <p className="shelf-empty" role="status">
+          {t("No matching courses.", "没有匹配的课程。")}{" "}
+          <button className="text-action" onClick={reset}>
+            {t("Show all courses", "显示全部课程")}
+          </button>
+        </p>
+      ) : (
+        <div className="course-grid" key={term}>
+          {visible.map((folder) => (
+            <FolderCard
+              key={folder.course.id}
+              folder={folder}
+              selected={folder.course.id === selected}
+              open={open}
+              details={() => setModal(folder.course)}
+            />
           ))}
         </div>
-      ) : (
-        <div className="panel empty-courses">
-          <h2>{t("No courses yet", "还没有课程")}</h2>
-          <Link to="/settings">
-            {t("Connect Canvas to import courses", "连接 Canvas 导入课程")}
-          </Link>
-        </div>
       )}
-      {total > courses.length && (
-        <button className="load-more" onClick={() => void onLoadMore()}>
-          {t("Load more courses (", "加载更多课程（")}
-          {courses.length} of {total})
-        </button>
-      )}
-      {open && (
-        <div
-          ref={backdrop}
-          className="dialog-backdrop"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget)
-              dismiss(backdrop.current, () => setOpen(false));
+      {modal && (
+        <CourseDialog
+          course={modal === "add" ? null : modal}
+          terms={terms}
+          close={() => setModal(null)}
+          open={open}
+          refresh={(updatedTerm) => {
+            setModal((current) => (current === modal ? null : current));
+            if (updatedTerm !== undefined) setFilter(updatedTerm);
+            onRefresh();
           }}
-        >
-          <div
-            className="dialog panel"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="create-course-title"
-          >
-            <div className="dialog-header">
-              <h2 id="create-course-title">
-                {t("Add manual course", "手动添加课程")}
-              </h2>
-              <button
-                className="quiet"
-                onClick={() => dismiss(backdrop.current, () => setOpen(false))}
-                aria-label={t("Close dialog", "关闭对话框")}
-              >
-                ×
-              </button>
-            </div>
-            <form onSubmit={(event) => void submit(event)}>
-              <label>
-                {t("Course name", "课程名称")}{" "}
-                <input
-                  autoFocus
-                  required
-                  maxLength={200}
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                />
-              </label>
-              <label>
-                {t("Course code", "课程编号")}{" "}
-                <input
-                  maxLength={40}
-                  value={code}
-                  onChange={(event) => setCode(event.target.value)}
-                />
-              </label>
-              <label>
-                {t("Term", "学期")}{" "}
-                <input
-                  maxLength={80}
-                  value={term}
-                  onChange={(event) => setTerm(event.target.value)}
-                />
-              </label>
-              <label>
-                {t("Instructor", "教师")}{" "}
-                <input
-                  maxLength={160}
-                  value={instructor}
-                  onChange={(event) => setInstructor(event.target.value)}
-                />
-              </label>
-              {error && (
-                <div className="form-error" role="alert">
-                  {error}
-                </div>
-              )}
-              <div className="dialog-actions">
-                <button
-                  type="button"
-                  onClick={() =>
-                    dismiss(backdrop.current, () => setOpen(false))
-                  }
-                >
-                  {t("Cancel", "取消")}
-                </button>
-                <button className="primary" disabled={saving || !name.trim()}>
-                  {saving
-                    ? t("Creating…", "正在创建…")
-                    : t("Create course", "创建课程")}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+        />
       )}
-    </>
+    </div>
   );
 }

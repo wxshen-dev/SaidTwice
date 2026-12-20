@@ -1,3 +1,4 @@
+import { useCanvasRevision } from "../../shared/ui/CanvasActivity";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { FullName } from "../../shared/ui/FullName";
 import { classTopic } from "./classTopic";
@@ -26,6 +27,7 @@ export function ClassroomSchedule({
 }) {
   const { t } = useLanguage();
   const [revision, reload] = useState(0);
+  const canvasRevision = useCanvasRevision(course?.id);
   const [week, changeWeek] = useState<number | null>(null);
   const [chosen, choose] = useState<ClassSlot>();
   const [slots, setSlots] = useState<ClassSlot[] | null>(null);
@@ -46,8 +48,8 @@ export function ClassroomSchedule({
           ordered.find((s) => current(s, now)) ??
           ordered.find((s) => Date.parse(s.start) > now) ??
           ordered.at(-1);
-        choose(match);
-        changeWeek(null);
+        choose((prev) => ordered.find((s) => prev && s.start === prev.start) ?? match);
+        if (!canvasRevision) changeWeek(null);
         setSlots(ordered);
       })
       .catch((e) => {
@@ -60,7 +62,7 @@ export function ClassroomSchedule({
     return () => {
       valid = false;
     };
-  }, [course, revision]);
+  }, [course, revision, canvasRevision]);
   if (course && !slots)
     return <p role="status">{t("Checking class times…", "正在核对课表…")}</p>;
   return (
