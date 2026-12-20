@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.api.candidates import router as candidate_router
 from app.api.canvas import router as canvas_router
 from app.api.categories import router as category_router
+from app.api.checks import router as checks_router
 from app.api.courses import router as course_router
 from app.api.errors import use_case_error_response
 from app.api.exam import router as exam_router
@@ -41,6 +42,7 @@ app.include_router(learning_router)
 app.include_router(reference_router)
 app.include_router(exam_router)
 app.include_router(practice_router)
+app.include_router(checks_router)
 app.include_router(study_router)
 app.include_router(mock_exam_router)
 app.include_router(canvas_router)

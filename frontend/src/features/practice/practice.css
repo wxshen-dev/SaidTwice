@@ -1,0 +1,380 @@
+.content[data-page="practice"] {
+  max-width: 1190px;
+}
+.check-desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1.88fr) minmax(295px, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+  line-height: var(--leading);
+  font-size: var(--type-body);
+}
+.check-desk :is(aside, section),
+.check-controls,
+.check-row {
+  min-width: 0;
+}
+.check-desk,
+.check-sheet {
+  overflow-wrap: anywhere;
+}
+.check-row,
+.check-controls,
+.check-tag,
+.check-desk h3,
+.check-credit,
+.check-controls button,
+.check-meter {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.check-row {
+  justify-content: space-between;
+}
+.check-controls {
+  justify-content: flex-end;
+}
+:is(.check-desk, .check-sheet, .check-controls) :is(button, select) {
+  font: inherit;
+  font-size: var(--type-control);
+  background: var(--paper);
+  border: 1px solid var(--field-border);
+  color: var(--ink);
+  border-radius: var(--corner-control);
+  min-height: var(--control-height);
+  padding: var(--space-2) var(--space-3);
+}
+:is(.check-desk, .check-sheet, .check-controls) button:not(:disabled):hover {
+  background-color: var(--hover);
+}
+.check-desk button.check-text {
+  background: transparent;
+  border: 0;
+  padding-inline: 0;
+  color: var(--action);
+  font-weight: 700;
+  max-width: 100%;
+}
+.check-desk small {
+  font-size: var(--type-caption);
+  color: var(--muted);
+}
+.check-desk a,
+.check-sheet a {
+  color: var(--action);
+  font-size: var(--type-control);
+  font-weight: 700;
+  text-decoration: none;
+}
+.check-desk a:hover,
+.check-sheet a:hover {
+  text-decoration: underline;
+}
+.check-tag,
+.check-credit,
+.check-desk .check-right {
+  color: var(--core-ink);
+}
+.check-desk .check-wrong {
+  color: var(--warning);
+}
+.check-paper,
+.check-register,
+.check-note {
+  border: 1px solid var(--border);
+  border-radius: var(--corner-page);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-paper);
+}
+.check-paper {
+  background: var(--holes), var(--margin), var(--grain), var(--paper);
+  box-shadow: var(--shadow-sheet);
+  padding: var(--space-5) var(--space-6) var(--space-4) 46px;
+}
+.check-paper h2 {
+  font: var(--type-detail);
+  margin: var(--space-5) 0 var(--space-3);
+}
+.check-paper p,
+.check-note p {
+  margin: var(--space-2) 0;
+  font-size: var(--type-control);
+}
+.check-top {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.check-ellipsis {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.check-priorities {
+  margin-block: var(--space-5);
+}
+.check-priorities button,
+.check-list button {
+  background: transparent;
+  border: none;
+  border-bottom: 1px dashed var(--field-border);
+  border-radius: 0;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  text-align: left;
+  width: 100%;
+  align-items: center;
+  min-height: 45px;
+  padding-inline: var(--space-1);
+}
+.check-register {
+  background: var(--ruling), var(--grain), var(--paper);
+  padding-block: var(--space-2) var(--space-4);
+}
+.check-list {
+  max-height: clamp(255px, 34vh, 375px);
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.check-list button {
+  grid-template-columns: minmax(0, 1fr) auto;
+  height: 63px;
+  padding-inline: var(--space-2);
+}
+.check-list button[aria-current="true"] {
+  background: var(--highlight-active);
+  color: var(--core-ink);
+}
+.check-list small {
+  display: block;
+  margin-top: var(--space-1);
+}
+.check-desk h3,
+.check-sheet h3 {
+  font: var(--type-section);
+  margin: 0;
+}
+.check-note {
+  position: relative;
+  margin-top: var(--space-6);
+  background: var(--grain), var(--note);
+  box-shadow: var(--shadow-note);
+  border-radius: var(--corner-note);
+}
+.check-note:before {
+  content: "";
+  background: var(--tape);
+  position: absolute;
+  width: 100px;
+  height: 24px;
+  top: -12px;
+  left: calc(50% - 50px);
+  transform: rotate(-4deg);
+}
+.check-note p {
+  margin: var(--space-3) 0 var(--space-4);
+}
+.check-options,
+.check-matching,
+.check-matching > div {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.check-paper .check-prompt {
+  font: var(--type-section);
+  font-family: var(--font-ui);
+  font-weight: 700;
+  line-height: 1.45;
+  white-space: pre-line;
+  margin: var(--space-2) 0 var(--space-4);
+}
+.check-options button,
+.check-matching button {
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--type-body);
+  min-height: 52px;
+  background: transparent;
+  line-height: var(--leading);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.check-options button b {
+  margin-left: auto;
+}
+.check-options button span:first-child {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--field-border);
+  border-radius: 50%;
+  min-width: 30px;
+  height: 30px;
+  font: var(--type-label);
+}
+.check-options button:disabled,
+.check-matching button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.check-options .check-right {
+  font-weight: 700;
+  border-style: dashed;
+}
+.check-options .check-wrong {
+  border-color: var(--warning);
+}
+.check-matching {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
+  gap: var(--space-4);
+  margin-bottom: var(--space-3);
+}
+.check-matching > div {
+  grid-auto-rows: 1fr;
+}
+.check-matching button {
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-2);
+}
+.check-matching button[aria-pressed="true"] {
+  border-color: var(--action);
+  background: var(--selected);
+}
+.check-meter {
+  gap: var(--space-2);
+}
+.check-meter i {
+  width: 13px;
+  height: 10px;
+  border: 1px solid var(--field-border);
+  border-radius: var(--corner-note);
+  transform: rotate(-8deg);
+}
+.check-meter i[data-step="done"] {
+  background: var(--core-ink);
+  border-color: var(--core-ink);
+}
+.check-meter i[data-step="current"] {
+  background: var(--highlight-active);
+  border-color: var(--action);
+}
+.check-tools {
+  margin-block: var(--space-2);
+}
+.check-feedback,
+.check-paper:has(.check-prompt) footer {
+  border-top: 1px dashed var(--field-border);
+  padding-top: var(--space-3);
+  margin-top: var(--space-3);
+}
+.check-feedback p {
+  white-space: pre-line;
+}
+.check-sheet {
+  width: min(580px, 94vw);
+  padding: 0;
+  max-height: 88dvh;
+  line-height: var(--leading);
+  font-size: var(--type-body);
+}
+.check-sheet header {
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+.check-sheet header h2 {
+  margin: 0;
+}
+.check-sheet section {
+  max-height: calc(88dvh - 80px);
+  overflow: auto;
+  padding: var(--space-4) var(--space-5);
+}
+.check-sheet article {
+  margin-bottom: var(--space-4);
+  border-bottom: 1px dashed var(--field-border);
+  padding-bottom: var(--space-3);
+}
+.check-sheet input {
+  width: 100%;
+  margin-bottom: var(--space-4);
+  min-height: var(--control-height);
+  padding-inline: var(--space-2);
+  font: inherit;
+}
+@media (max-width: 1080px) {
+  .check-desk {
+    grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+    gap: var(--space-4);
+  }
+  .check-register,
+  .check-note {
+    padding-inline: var(--space-3);
+  }
+  .check-paper {
+    padding-left: var(--space-6);
+    padding-right: var(--space-3);
+  }
+}
+@media (max-width: 920px) {
+  /* Keep the active question in focus. Pause to switch lessons. */
+  .check-desk:has(.check-prompt) .check-register {
+    display: none;
+  }
+  .check-desk:has(.check-prompt) .check-note {
+    margin-top: var(--space-2);
+  }
+  .check-credit {
+    row-gap: var(--space-1);
+  }
+  .check-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .check-meter i {
+    width: 8px;
+    height: 8px;
+  }
+  .check-meter {
+    gap: var(--space-1);
+  }
+  .check-matching {
+    gap: var(--space-2);
+  }
+  .check-matching button {
+    font-size: var(--type-control);
+  }
+  .check-controls :is(button, select) {
+    padding-inline: var(--space-2);
+  }
+  .content[data-page="practice"] .page-heading {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .check-row {
+    gap: var(--space-1);
+  }
+}
+
+.check-bank-table {
+  width: 100%;
+  margin-top: var(--space-5);
+  border-collapse: collapse;
+  font-size: var(--type-control);
+  text-align: center;
+}
+.check-bank-table :is(th, td) {
+  border-top: 1px dashed var(--field-border);
+  padding: var(--space-2) var(--space-1);
+}
+.check-bank-table th:first-child {
+  text-align: left;
+}
