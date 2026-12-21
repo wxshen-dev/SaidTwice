@@ -237,12 +237,19 @@ async function main() {
     }
     await rows.nth(1).focus();
     await page.keyboard.press("Enter");
-    await page
-      .getByRole("dialog")
-      .getByText("Unit 3 | Coastal ecosystems")
-      .waitFor();
+    const details = page.getByRole("dialog");
+    const showName = details.getByRole("button", { name: "Show full name" });
+    const fullName = details.getByRole("group", { name: "Full name" });
+    await details.getByText("Coastal ecosystems", { exact: true }).waitFor();
+    assert.equal(await fullName.isVisible(), false);
+    await showName.press("Enter");
+    await fullName.getByText("Unit 3 | Coastal ecosystems", { exact: true }).waitFor();
     await page.keyboard.press("Escape");
-    await page.getByRole("dialog").waitFor({ state: "detached" });
+    await fullName.waitFor({ state: "hidden" });
+    assert.ok(await details.isVisible());
+    assert.ok(await showName.evaluate((e) => e === document.activeElement));
+    await page.keyboard.press("Escape");
+    await details.waitFor({ state: "detached" });
     assert.ok(await rows.nth(1).evaluate((e) => e === document.activeElement));
     await picker.focus();
     await page.keyboard.press("Enter");

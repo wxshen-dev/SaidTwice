@@ -78,6 +78,7 @@ async function check() {
       language = "en",
       failure = false,
       rejectSave = false,
+      pendingSave,
       hold;
     page.on("pageerror", (e) => issues.push(e.message));
     await page.addInitScript(() =>
@@ -105,6 +106,7 @@ async function check() {
       }
       if (req.method() === "PATCH" || req.method() === "POST") {
         writes.push([key, req.postDataJSON()]);
+        if (pendingSave) await pendingSave;
         if (rejectSave) return error();
         if (key === "/courses") return send({ id: 102, ...req.postDataJSON() });
         if (key === "/courses/1") {
@@ -164,13 +166,29 @@ async function check() {
     await locate("dialog dd button").last().click();
     assert.match(await locate("dialog ol").innerText(), /Moved from/);
     await page.keyboard.press("Escape");
+    await locate("dialog").waitFor({ state: "detached" });
     assert.ok(await info.evaluate((el) => document.activeElement === el));
     await info.click();
     await locate("dialog footer button").first().click();
     await locate("input[name=instructor]").fill("New Name");
     rejectSave = true;
+    let releaseSave;
+    pendingSave = new Promise((resolve) => { releaseSave = resolve; });
+    const request = page.waitForRequest((r) => r.method() === "PATCH");
     await locate("dialog .primary").click();
+    await request;
+    assert.ok(await locate("dialog header button").isDisabled());
+    const instructor = locate("input[name=instructor]");
+    assert.equal(await instructor.isEditable(), false);
+    await instructor.focus();
+    await page.keyboard.type("discarded");
+    await page.keyboard.press("Escape");
+    await page.mouse.click(2, 2);
+    releaseSave();
+    pendingSave = null;
     await locate("form [role=alert]").waitFor();
+    assert.equal(await instructor.inputValue(), "New Name");
+    assert.ok(await instructor.isEditable());
     rejectSave = false;
     await locate("dialog .primary").click();
     await page.getByText("New Name", { exact: true }).waitFor();
@@ -224,7 +242,15 @@ async function check() {
       assert.deepEqual(await trigger.boundingBox(), before);
       await locate(".file-info").nth(1).tap();
       assert.equal(await fit(), 0);
-      assert.ok((await locate("dialog h3").innerText()).length > 90);
+      const title = locate("dialog h3.full-name");
+      assert.ok((await title.innerText()).length < 90);
+      await title.locator("button[popovertarget]").first().tap();
+      const original = title.locator(".name-popover:popover-open");
+      assert.ok((await original.innerText()).length > 90);
+      assert.equal(await fit(), 0);
+      await page.keyboard.press("Escape");
+      await original.waitFor({ state: "hidden" });
+      assert.equal(await locate("dialog[open]").count(), 1);
       await page.keyboard.press("Escape");
     }
     await trigger.click();

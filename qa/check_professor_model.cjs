@@ -148,11 +148,25 @@ async function test(browser, width, height) {
   await page.locator(".report-build").click();
   const submit = page.locator(".report-picker footer button");
   await page.locator(".report-pick select").selectOption("sample");
-  for (const approved of [false, true, true]) {
-    page.once("dialog", async (d) => (approved ? d.accept() : d.dismiss()));
+  for (const answer of [
+    "Escape",
+    "Cancel",
+    "Close",
+    "Authorize once",
+    "Authorize once",
+  ]) {
     await submit.click();
-    if (!approved) assert.equal(posts, 0);
-    else if (posts === 1) await page.getByText("Test offline").waitFor();
+    const approval = page.getByRole("dialog", { name: "Authorize one request?" });
+    await approval.getByText(/130,000/).waitFor();
+    const cancel = approval.getByRole("button", { name: "Cancel" });
+    assert(await cancel.evaluate((el) => el === document.activeElement));
+    if (answer === "Escape") await page.keyboard.press("Escape");
+    else await approval.getByRole("button", { name: answer }).click();
+    await approval.waitFor({ state: "hidden" });
+    if (answer !== "Authorize once") {
+      assert.equal(posts, 0);
+      assert(await submit.evaluate((el) => el === document.activeElement));
+    } else if (posts === 1) await page.getByText("Test offline").waitFor();
   }
   const nav = page.locator(".report-jump button");
   await nav.first().waitFor();

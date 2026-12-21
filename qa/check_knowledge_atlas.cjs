@@ -84,6 +84,42 @@ async function checkActions(page) {
   assert.equal(rows.size, page.viewportSize().width <= 390 ? 3 : 1);
 }
 
+// Sample the real CSS transition at fixed positions, even on slow test hosts.
+async function checkReaderSlide(page, root) {
+  const check = async (trigger, opening) => {
+    const motion = await trigger.evaluate(async (button) => {
+      button.click();
+      await Promise.resolve();
+      const pane = document.querySelector(".week-sheet");
+      const slide = pane?.getAnimations().find(
+        (a) => a instanceof CSSTransition && a.transitionProperty === "translate",
+      );
+      if (!slide) return null;
+      slide.pause();
+      const positions = [0, 0.5, 1].map((fraction) => {
+        slide.currentTime = slide.effect.getTiming().duration * fraction;
+        const rect = pane.getBoundingClientRect();
+        return [rect.x, rect.y];
+      });
+      const inert = pane.inert;
+      slide.finish();
+      return { inert, positions };
+    });
+    assert.ok(motion, "The weekly reader must slide in both directions");
+    assert.equal(motion.inert, !opening);
+    const [start, middle, end] = motion.positions;
+    const axis = page.viewportSize().width === 390 ? 1 : 0;
+    assert.ok((middle[axis] - start[axis]) * (end[axis] - middle[axis]) > 0);
+    assert.equal(end[1 - axis], start[1 - axis]);
+  };
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await check(root, true);
+  await check(page.locator(".week-sheet header button").first(), false);
+  await page.locator(".week-sheet").waitFor({ state: "detached" });
+  await page.waitForFunction(() => document.activeElement.id === "map-concept-2");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+}
+
 async function main() {
   const browser = await chromium.launch({ channel: "chrome", headless: true });
   try {
@@ -230,7 +266,7 @@ async function main() {
         assert.deepEqual(await camera(), before);
         await page.locator("#map-concept-1").click();
         await page.locator(".concept-stars").waitFor();
-        assert.equal(await page.locator(".concept-stars").innerText(), "★★★");
+        assert.equal(await page.locator(".concept-stars svg[data-filled]").count(), 3);
         await page.getByRole("button", { name: "Back to map" }).click();
         await node.scrollIntoViewIfNeeded();
         const last = await camera();
@@ -238,7 +274,8 @@ async function main() {
         assert.equal(await page.locator(".focus-anchor").count(), 0);
         await node.press("Enter");
         await page.locator(".course-evidence").waitFor();
-        assert.match(await page.locator(".concept-stars").innerText(), /☆☆☆/);
+        assert.equal(await page.locator(".concept-stars svg").count(), 3);
+        assert.equal(await page.locator(".concept-stars svg[data-filled]").count(), 0);
         await page.locator(".focus-links button").first().click();
         assert.equal(
           (await page.locator(".focus-anchor strong").innerText()).length,
@@ -259,6 +296,18 @@ async function main() {
     // On small screens the two-column toolbar must leave nested dialogs alone.
     await page.setViewportSize({ width: 320, height: 844 });
     await checkActions(page);
+    // A focus ring on a clipped sliver is not a usable keyboard target.
+    const legend = page.locator(".atlas-key button:visible");
+    await legend.first().focus();
+    for (let i = 0; i < await legend.count(); i++) {
+      if (i) await page.keyboard.press("Tab");
+      assert.ok(await legend.nth(i).evaluate((button) => {
+        const view = button.closest(".atlas-key").getBoundingClientRect();
+        const rect = button.getBoundingClientRect();
+        return document.activeElement === button &&
+          rect.left >= view.left - 1 && rect.right <= view.right + 1;
+      }));
+    }
     await page.getByRole("button", { name: "Edit map", exact: true }).click();
     const editor = page.getByRole("dialog", { name: "Edit map" });
     await editor.waitFor();
@@ -268,6 +317,31 @@ async function main() {
     assert.equal(heights.length, 4);
     assert.equal(new Set(heights).size, 1);
     assert.equal(await editor.locator('[aria-pressed="true"]').count(), 1);
+    const title = editor.getByRole("textbox", { name: "New group title" });
+    await title.fill("A".repeat(200));
+    const target = editor.getByRole("combobox", { name: "Target concept" });
+    await target.click();
+    // The long, unbroken fixture name must not widen the native popup.
+    if (await page.evaluate(() => CSS.supports("appearance", "base-select"))) {
+      await page.waitForSelector(".map-tools select:open");
+      const inBounds = await target.evaluate((select) => {
+        const dialog = select.closest("dialog").getBoundingClientRect();
+        return Array.from(select.options).every((option) => {
+          const { width, left, right } = option.getBoundingClientRect();
+          return width > 0 && left >= dialog.left && right <= dialog.right + 1;
+        });
+      });
+      assert(inBounds, "Select popup must stay within the edit dialog");
+    }
+    await page.keyboard.press("Escape");
+    assert(await editor.isVisible());
+    await target.selectOption({ index: 1 });
+    assert.equal(await title.inputValue(), "A".repeat(200));
+    const editorTabs = editor.locator("header > [aria-pressed]");
+    await editorTabs.first().press("ArrowRight");
+    assert.equal(await editorTabs.nth(1).getAttribute("aria-pressed"), "true");
+    await editorTabs.nth(1).press("Home");
+    assert.equal(await title.inputValue(), "A".repeat(200));
     await page.keyboard.press("Escape");
     await editor.waitFor({ state: "hidden" });
     await page.setViewportSize({ width: 390, height: 844 });
@@ -328,7 +402,9 @@ async function main() {
       await page.locator(".original-trigger").click();
       assert.match(await page.locator(".review-quote").innerText(), /Sample/);
       await page.keyboard.press("Escape");
-      await page.locator(".option-list button").first().click();
+      const choices = page.getByRole("radiogroup").getByRole("radio");
+      await choices.first().check();
+      assert(await choices.first().isChecked());
       assert.match(
         await page.locator(".guide-response").innerText(),
         /Try|Think again/,
@@ -336,7 +412,9 @@ async function main() {
       const size = await page
         .locator(".guide-response")
         .evaluate((el) => el.clientHeight);
-      await page.locator(".option-list button").last().click();
+      await choices.first().press("ArrowLeft");
+      assert(await choices.last().isChecked());
+      assert(!(await choices.first().isChecked()));
       assert.match(
         await page.locator(".guide-response").innerText(),
         /Correct/,
@@ -476,6 +554,12 @@ async function main() {
           ),
       );
       const position = await root.boundingBox();
+      const title = page.locator(".week-reading h2 .full-name");
+      await title.locator("button[popovertarget]").first().press("Enter");
+      const full = title.locator(":popover-open");
+      assert.equal((await full.innerText()).trim(), data.nodes[1].title);
+      await page.keyboard.press("Escape");
+      assert.equal(await full.count(), 0);
       const pane = await page.locator(".week-sheet").boundingBox();
       assert.ok(
         position.x + position.width <= pane.x ||
@@ -558,6 +642,8 @@ async function main() {
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
       );
+      await days.nth(1).click();
+      await checkReaderSlide(page, root);
       console.log("weekly", width, "OK");
     }
     // Short lessons should shrink the paper, never the viewport or its controls.

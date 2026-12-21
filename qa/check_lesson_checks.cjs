@@ -160,6 +160,11 @@ const bank = {
       await primary.click();
       const option = p.locator(".check-options button").first();
       await option.waitFor();
+      const optionHeights = () =>
+        p.locator(".check-options button").evaluateAll((buttons) =>
+          buttons.map((button) => button.offsetHeight),
+        );
+      const heights = await optionHeights();
       await overflow();
       assert.equal(await p.locator(".check-feedback").count(), 0);
       await p.evaluate(() => {
@@ -179,6 +184,8 @@ const bank = {
       });
       await option.dblclick();
       await p.locator(".check-feedback").waitFor();
+      assert.equal(await option.getAttribute("aria-pressed"), "true");
+      assert.deepEqual(await optionHeights(), heights, "Answer rows shifted");
       assert.deepEqual(
         calls.map((input) => input.action),
         ["start", "answer"],

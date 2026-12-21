@@ -189,6 +189,7 @@ async function check(browser, width, height) {
     else assert.equal(await marks.count(), 0);
     await checkWidth();
     await p.keyboard.press("Escape");
+    await $(".student-evidence").waitFor({ state: "hidden" });
     assert(await proof.evaluate((b) => document.activeElement === b));
   }
   assert.match(await $(".student-mark").innerText(), /Needs work/);

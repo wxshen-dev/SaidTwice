@@ -142,12 +142,65 @@ const out = "data/qa/library/category-";
       const layoutHeight = () =>
         p.locator(".materials-layout").evaluate((el) => el.clientHeight);
       await expand();
+      // Inspect the actual CSS transition in both directions, independent of
+      // the frame rate. A fade or an immediate unmount cannot pass this check.
+      const checkSlide = async (opening) => {
+        const result = await parent.evaluate(async (button) => {
+          const region = document.getElementById(
+            button.getAttribute("aria-controls"),
+          );
+          const heightChange = () =>
+            region
+              .getAnimations()
+              .find(
+                (a) =>
+                  a instanceof CSSTransition &&
+                  a.transitionProperty === "height",
+              );
+          await heightChange()?.finished;
+          const start = region.offsetHeight;
+          button.click();
+          await Promise.resolve();
+          const slide = heightChange();
+          if (!slide) return null;
+          slide.pause();
+          slide.currentTime = slide.effect.getTiming().duration / 2;
+          const middle = region.offsetHeight;
+          slide.finish();
+          await slide.finished;
+          return {
+            start,
+            middle,
+            end: region.offsetHeight,
+            inert: region.inert,
+          };
+        });
+        assert.ok(result, "Expected an animated disclosure");
+        const { start, middle, end, inert } = result;
+        assert.equal(inert, !opening);
+        assert.equal(opening ? start : end, 0);
+        assert.ok(
+          opening
+            ? start < middle && middle < end
+            : start > middle && middle > end,
+        );
+      };
+      await checkSlide(false);
+      await checkSlide(true);
+      await p.emulateMedia({ reducedMotion: "reduce" });
       const before = await layoutHeight();
       await parent.press("Space");
       assert.equal(await parent.getAttribute("aria-expanded"), "false");
       assert.equal(await detail.count(), 0);
+      assert.equal(
+        await parent.evaluate(
+          (button) => button.nextElementSibling.offsetHeight,
+        ),
+        0,
+      );
       assert.equal(await layoutHeight(), before);
       await expand();
+      await p.emulateMedia({ reducedMotion: "no-preference" });
       await snap("inline");
       const counts = await detail
         .locator(".purpose-options span")

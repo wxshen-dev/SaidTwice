@@ -54,6 +54,7 @@ const answer = {
     const errors = [],
       sent = [];
     let pageState = "ready";
+    let searchFailure = true;
     p.on("pageerror", (e) => errors.push(e.message));
     p.setDefaultTimeout(6000);
     await p.route(site + "/api/**", async (route) => {
@@ -78,7 +79,10 @@ const answer = {
             : { ...overview, topics: [], available: 0 },
         );
       }
-      if (url.endsWith("/sources")) return respond({ items: [item], total: 1 });
+      if (url.endsWith("/sources")) {
+        if (searchFailure) return route.fulfill({ status: 503, json: {} });
+        return respond({ items: [item], total: 1 });
+      }
       if (url.endsWith("/ask")) {
         const post = req.postDataJSON();
         sent.push(post);
@@ -144,18 +148,79 @@ const answer = {
       await p.setViewportSize({ width, height });
       await overflow();
     }
+    await box.fill("Question\n".repeat(60));
+    const edge = box.locator("..").locator(".field-edge");
+    await edge.waitFor();
+    const outline = () => edge.locator("path").nth(1).getAttribute("d");
+    const before = await outline();
+    assert(before);
+    assert(await box.evaluate((el) => el.scrollHeight > el.clientHeight));
+    await box.evaluate((el) => { el.scrollTop = 0; });
+    assert.equal(await outline(), before);
+    assert.equal(await edge.evaluate((el) => getComputedStyle(el).pointerEvents), "none");
+    await box.fill("");
     await p.locator(".oh-start button").first().click();
     assert.equal(sent.length, 0);
     await send.click();
     await p.locator(".oh-answer footer button").waitFor();
     await overflow();
-    await p.locator(".oh-refs button").first().click();
+    // The sheet must remain mounted until its own slide ends, even if the
+    // action changes the draft or switches to a different conversation.
+    const sheet = p.locator(".oh-sheet");
+    async function slideOut(action) {
+      await sheet.evaluate(async (el) => {
+        await Promise.all(el.getAnimations().map((a) => a.finished));
+        window.exitComplete = false;
+        el.addEventListener("transitionend", (event) => {
+          if (event.target === el && event.propertyName === "translate" &&
+              el.hasAttribute("data-closing")) window.exitComplete = true;
+        });
+      });
+      await action();
+      await sheet.waitFor({ state: "detached" });
+      assert.equal(await p.evaluate(() => window.exitComplete), true);
+    }
+    await p.emulateMedia({ reducedMotion: "no-preference" });
+    await p.locator(".oh-browse").click();
+    const retry = sheet.locator('[role="alert"] button');
+    await retry.waitFor();
+    searchFailure = false;
+    await retry.click();
+    const result = sheet.locator(".oh-result").first();
+    await result.waitFor();
+    assert.ok(await sheet.locator("input[type=search]").evaluate(
+      (input) => document.activeElement === input,
+    ));
+    await result.click();
+    const original = sheet.locator(".oh-original");
+    await original.evaluate(async (node) => {
+      await Promise.all(node.getAnimations().map((animation) => animation.finished));
+      node.addEventListener("transitionrun", (event) => {
+        if (event.target === node && event.propertyName === "translate")
+          window.coveredListIsInert = node.previousElementSibling.inert;
+      });
+    });
+    await p.keyboard.press("Escape");
+    await original.waitFor({ state: "detached" });
+    assert.equal(await p.evaluate(() => window.coveredListIsInert), true);
+    assert.ok(await result.evaluate((row) => document.activeElement === row));
+    await slideOut(() => p.keyboard.press("Escape"));
+    const source = p.locator(".oh-refs button").first();
+    await source.click();
     assert.match(
       await p.locator(".oh-original a").getAttribute("href"),
       /\/materials\/2\/original#page=7$/,
     );
     await overflow();
-    await p.keyboard.press("Escape");
+    await slideOut(() => p.keyboard.press("Escape"));
+    await source.click();
+    await slideOut(() => p.locator(".oh-original .primary").click());
+    await p.locator(".oh-attach > button").click();
+    await p.locator(".oh-attach").waitFor({ state: "detached" });
+    await p.setViewportSize({ width: 1440, height: 900 });
+    await source.click();
+    await slideOut(() => p.mouse.click(20, 200));
+    await p.setViewportSize({ width: 390, height: 844 });
     const prose = p.locator(".oh-prose").first();
     await prose.focus();
     await p.keyboard.press("Alt+Enter");
@@ -173,14 +238,15 @@ const answer = {
     assert.deepEqual(sent[1].focus_refs, ["sample"]);
     assert.deepEqual(sent[1].history[0].note, answer.learning);
     await p.locator(".oh-answer footer button").last().click();
-    await p.getByText("Clarify where I’m stuck").click();
+    await slideOut(() => p.getByText("Clarify where I’m stuck").click());
     assert.ok((await box.inputValue()).includes(answer.learning.focus));
     assert.equal(sent.length, 2);
     await box.fill("Here is my explanation");
     await p.locator(".oh-actions button").last().click();
     assert.equal(await box.inputValue(), "");
     await p.locator(".oh-actions button").first().click();
-    await p.locator(".oh-result").first().click();
+    await slideOut(() => p.locator(".oh-result").first().click());
+    await p.emulateMedia({ reducedMotion: "reduce" });
     assert.equal(await box.inputValue(), "Here is my explanation");
     await p.reload();
     await p.locator(".oh-turn").nth(1).waitFor();

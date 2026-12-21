@@ -18,10 +18,11 @@ async function main() {
     const course = await openFixture(page);
     await seedPlan(page.request, course);
     await page.goto(base + "/exam");
+    await page.getByRole("link", { name: "Scope, plan & assessment settings" }).click();
     await page.getByRole("button", { name: "Regenerate", exact: true }).waitFor();
     const plan = page.locator(".exam-plan-items");
     await plan.getByText("Sample proportion").waitFor();
-    await page.getByRole("textbox", { name: "Search exam topics" }).focus();
+    await page.getByRole("searchbox", { name: "Search exam topics" }).focus();
     await page.keyboard.press("Tab");
     const focused = await page.evaluate(() => document.activeElement?.textContent?.trim());
     if (focused !== "Exam signals") throw new Error(`Unexpected keyboard focus: ${focused}`);

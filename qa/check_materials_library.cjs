@@ -233,7 +233,10 @@ async function measureSubmission(el) {
         .waitFor();
       assert.equal(await p.locator(".concept-entry,.concept-form").count(), 0);
       if (width >= 940) {
-        assert.equal(await p.locator(".file-pane").isVisible(), false);
+        // The passage can be ready while the reader is still sliding over the list.
+        const files = p.locator(".file-pane");
+        await files.waitFor({ state: "hidden" });
+        assert.equal(await files.count(), 1, "keep the list mounted for return");
         await Promise.all([
           p.waitForResponse(
             (res) => res.url().includes("/library?") && res.ok(),

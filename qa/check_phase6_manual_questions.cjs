@@ -57,10 +57,14 @@ async function main() {
   await page.getByRole("combobox", { name: "Select a route or question" }).selectOption(caseValue);
   await page.getByText("Explain the case reasoning", { exact: false }).waitFor();
   const otherResponse = await page.request.post("http://127.0.0.1:8000/courses", { data: { name: "QA other course" } });
+  if (!otherResponse.ok()) throw new Error(`Create second course: ${otherResponse.status()}`);
   const otherCourse = await otherResponse.json();
   await page.evaluate((id) => localStorage.setItem("saidtwice_course_id", String(id)), otherCourse.id);
   await page.reload();
-  await page.getByText("No questions", { exact: false }).waitFor();
+  await page.getByText("No application questions yet", { exact: true }).waitFor();
+  if (await page.getByText(/Explain the (recall|comparison|case) reasoning/).count()) {
+    throw new Error("A question from the previous course is still visible");
+  }
   if (errors.length) throw new Error(errors.join("; "));
   await browser.close();
   console.log(`Manual recall/comparison/case creation, submission, persistence and isolation passed: ${output}`);
