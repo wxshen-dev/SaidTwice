@@ -1,6 +1,10 @@
 STAT 201 — Research Methods
 Fictional course notes for trying SaidTwice
 
+These two lessons introduce selection bias. The professor asks students
+to decide whose views a survey can represent by looking at who had
+a chance to take part and who was left out.
+
 October 5 — Who gets into the sample?
 
 The campus library wants to know whether students want longer hours.
