@@ -23,7 +23,7 @@ export function StudyPlanPanel({
     <section className="panel exam-plan">
       <div className="exam-plan-head">
         <h3>{t("Study plan", "复习计划")}</h3>
-        <button onClick={() => void onGenerate()} disabled={busy}>
+        <button className="button compact" onClick={() => void onGenerate()} disabled={busy}>
           {busy
             ? t("Planning…", "规划中…")
             : plan
@@ -90,6 +90,7 @@ export function StudyPlanPanel({
                   →
                 </Link>
                 <button
+                  className="button"
                   disabled={busy}
                   onClick={() =>
                     void onStatus(
@@ -103,6 +104,7 @@ export function StudyPlanPanel({
                     : t("Complete", "完成")}
                 </button>
                 <button
+                  className="button"
                   disabled={busy}
                   onClick={() =>
                     void onStatus(

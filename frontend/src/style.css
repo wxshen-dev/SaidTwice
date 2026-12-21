@@ -19,20 +19,6 @@ input,
 select {
   font: inherit;
 }
-button {
-  cursor: pointer;
-}
-button:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-a:focus-visible {
-  outline: 3px solid var(--focus);
-  outline-offset: 2px;
-}
 a {
   color: inherit;
   text-decoration: none;
@@ -104,14 +90,13 @@ a {
   flex: none;
   margin: 0;
   padding: 0;
-  line-height: var(--space-6);
+  line-height: var(--button-inline-icon-height);
 }
 .nav-course .full-name {
   justify-content: flex-end;
 }
 .nav-course .full-name > button[popoverTarget] {
-  width: var(--space-6);
-  height: var(--space-6);
+  --button-height: var(--button-inline-icon-height);
 }
 .nav-group:has(.nav-course) + .nav-group {
   margin-top: var(--space-6);
@@ -197,38 +182,6 @@ a {
 .panel p {
   font-size: var(--type-body);
   line-height: 1.5;
-}
-.panel button,
-.dialog-actions button,
-.error-banner button {
-  border: 1px solid var(--field-border);
-  background: var(--paper);
-  color: var(--ink);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--corner-control);
-  font-size: var(--type-caption);
-  font-weight: 700;
-}
-.panel button:hover,
-.dialog-actions button:hover {
-  background: var(--hover);
-}
-.primary,
-.panel button.primary,
-.dialog-actions button.primary {
-  background: var(--action);
-  color: var(--ink-light);
-  border: 1px solid var(--action);
-  border-radius: var(--corner-control);
-  padding: 9px 12px;
-  font-weight: 700;
-  font-size: var(--type-caption);
-  white-space: nowrap;
-}
-.primary:hover,
-.panel button.primary:hover,
-.dialog-actions button.primary:hover {
-  background: var(--action-hover);
 }
 .loading {
   padding: var(--space-6);
@@ -412,14 +365,6 @@ a {
   .brand-mark {width: 32px; height: 32px;}
   .menu-toggle {
     margin-left: auto;
-    display: grid;
-    place-items: center;
-    width: 40px;
-    height: 40px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--paper);
-    color: var(--action);
   }
   #course-navigation[popover] {
     inset: 54px 12px auto auto;
@@ -475,7 +420,6 @@ a {
 .study-explanation header,.study-explanation header div {display:flex; align-items:center; justify-content:space-between; gap:6px}
 .study-explanation header {margin-top:14px; padding-top:12px; border-top:1px solid var(--border)}
 .study-explanation header div {flex:none}
-.study-explanation header button {display:flex;align-items:center;padding:7px}
 .study-explanation p {line-height:1.6;margin:12px 0}
 
 .installed-tools {display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;color:var(--action);font-size:13px;font-weight:600;margin:0 0 14px}

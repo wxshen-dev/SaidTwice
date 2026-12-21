@@ -275,15 +275,15 @@ export function ExamPlan({ course }: { course: Course | null }) {
           !creating && (
             <div className="exam-entry-actions">
               <Link
-                className="link-button"
+                className="button"
                 to={"/exam?assessment=" + (examId ?? "")}
               >
                 {t("Exam Prep", "考试准备")}
               </Link>
-              <Link className="link-button" to="/exam/application">
+              <Link className="button" to="/exam/application">
                 {t("Application practice", "灵活应用")}
               </Link>
-              <button className="primary" onClick={() => setCreating(true)}>
+              <button className="button primary" onClick={() => setCreating(true)}>
                 {t("Add assessment", "添加考核")}
               </button>
             </div>
@@ -297,7 +297,7 @@ export function ExamPlan({ course }: { course: Course | null }) {
           {error && (
             <div className="error-banner" role="alert">
               {error}
-              <button onClick={() => setError("")}>
+              <button className="button compact" onClick={() => setError("")}>
                 {t("Dismiss", "关闭")}
               </button>
             </div>
@@ -364,7 +364,7 @@ export function ExamPlan({ course }: { course: Course | null }) {
                       />
                     </div>
                     {examTotal > exams.length && (
-                      <button onClick={() => void moreExams()}>
+                      <button className="button" onClick={() => void moreExams()}>
                         {t("Load more assessments", "加载更多考核")}
                       </button>
                     )}
@@ -494,7 +494,7 @@ export function ExamPlan({ course }: { course: Course | null }) {
                       )}
                     </div>
                     {topicTotal > topics.length && (
-                      <button onClick={() => void moreTopics()} disabled={busy}>
+                      <button className="button" onClick={() => void moreTopics()} disabled={busy}>
                         {t("Load more concepts (", "加载更多概念（")}
                         {topics.length} of {topicTotal})
                       </button>

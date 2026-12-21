@@ -121,7 +121,7 @@ export function MaterialFilters({
     >
       <header>
         <h2>{title}</h2>
-        <button aria-label={t("Close", "关闭")} onClick={close}>
+        <button className="button icon-only quiet" aria-label={t("Close", "关闭")} onClick={close}>
           <X size={17} />
         </button>
       </header>
@@ -193,6 +193,7 @@ export function MaterialFilters({
           <div className="filter-buttons">
             {countFacets(draft) > 0 && (
               <button
+                className="button"
                 type="button"
                 aria-label={t("Reset filters", "重置筛选")}
                 onClick={() => setDraft(clearFacets)}
@@ -201,7 +202,7 @@ export function MaterialFilters({
               </button>
             )}
             <button
-              className="primary"
+              className="button primary"
               aria-label={t("Apply filters", "应用筛选")}
             >
               {t("Apply", "应用")}

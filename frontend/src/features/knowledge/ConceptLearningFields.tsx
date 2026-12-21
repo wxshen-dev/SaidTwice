@@ -118,7 +118,7 @@ export function ConceptLearningFields({
       <div className="concept-title">
         <h2>{label(concept.title)}</h2>
         {sources}
-        <button onClick={() => setEditor(!editor)}>
+        <button className="button compact" onClick={() => setEditor(!editor)}>
           {editor ? t("Done", "完成") : t("Edit", "编辑")}
         </button>
       </div>
@@ -188,6 +188,7 @@ export function ConceptLearningFields({
                   ),
                 )}
                 <button
+                  className="button compact"
                   type="button"
                   onClick={() =>
                     setParts((current) =>
@@ -201,13 +202,14 @@ export function ConceptLearningFields({
             ))}
             <div className="graph-learning-actions">
               <button
+                className="button"
                 type="button"
                 disabled={parts.length >= 10}
                 onClick={() => setParts((current) => [...current, blankPart()])}
               >
                 {t("Add explanation part", "添加分项解释")}
               </button>
-              <button className="primary" disabled={busy}>
+              <button className="button primary" disabled={busy}>
                 {t("Save study fields", "保存学习内容")}
               </button>
             </div>

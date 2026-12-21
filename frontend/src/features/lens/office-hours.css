@@ -37,37 +37,6 @@
   font-size: var(--type-control);
   padding-inline: var(--space-2);
 }
-.office-hours button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
-  min-height: var(--control-height);
-  font: inherit;
-  font-size: var(--type-control);
-  cursor: pointer;
-  color: var(--ink);
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--field-border);
-  border-radius: var(--corner-control);
-  background: var(--paper);
-}
-.office-hours button:hover:enabled {
-  background: var(--hover);
-}
-.office-hours button.primary {
-  background: var(--action);
-  color: var(--ink-light);
-  font-weight: 650;
-}
-.office-hours button.primary:hover:enabled {
-  background: var(--action-hover);
-}
-.office-hours button:disabled {
-  cursor: default;
-  opacity: 0.55;
-}
-.office-hours button:focus-visible,
 .oh-log:focus-visible,
 .oh-prose:focus-visible {
   outline: 2px solid var(--focus);
@@ -164,17 +133,6 @@
   margin: 0;
   accent-color: var(--action);
 }
-.oh-controls .oh-browse,
-.oh-refs button,
-.oh-answer footer button,
-.oh-attach button,
-.oh-sheet header button {
-  border: 0;
-  background: none;
-  padding-inline: var(--space-1);
-  color: var(--action);
-  font-weight: 600;
-}
 .oh-compose #oh-consent,
 .oh-compose [role="status"] {
   text-align: center;
@@ -208,6 +166,8 @@
   gap: var(--space-4);
 }
 .oh-start button {
+  color: var(--ink);
+  border: 1px solid var(--border);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -496,11 +456,6 @@
   .oh-actions {
     justify-content: space-between;
     gap: var(--space-1);
-  }
-  .oh-actions button,
-  .oh-actions a,
-  .oh-controls button {
-    padding-inline: var(--space-2);
   }
   .oh-center {
     gap: var(--space-2);

@@ -105,7 +105,7 @@ export function RecallPage({ course }: { course: Course | null }) {
       <Heading
         course={course}
         title={t("Active recall", "主动回忆")}
-        action={<Link className="link-button" to="/knowledge">Knowledge</Link>}
+        action={<Link className="button" to="/knowledge">Knowledge</Link>}
       />
       {!course ? (
         <CourseNeeded />
@@ -125,7 +125,7 @@ export function RecallPage({ course }: { course: Course | null }) {
             !error && (
               <section className="panel learning-empty">
                 <h2>{t("No concepts to review yet", "暂无可复习的概念")}</h2>
-                <Link className="link-button" to="/knowledge">
+                <Link className="button" to="/knowledge">
                   {t("Open Knowledge", "打开知识地图")}
                 </Link>
               </section>
@@ -249,14 +249,14 @@ export function RecallPage({ course }: { course: Course | null }) {
                       </label>
                       <div className="study-recall-actions">
                         <button
-                          className="primary"
+                          className="button primary"
                           disabled={saving || !answer.trim()}
                         >
                           {t("Save recall", "保存回忆")}
                         </button>
                         {context?.practice_route_id && (
                           <Link
-                            className="link-button"
+                            className="button"
                             to={`/exam/application?route=${context.practice_route_id}`}
                           >
                             {t("Practice reasoning route", "练习推理路线")}

@@ -397,6 +397,7 @@ function Tutor({ course }: { course: Course }) {
               {t("Course evidence", "课程证据")}
             </Link>
             <button
+              className="button"
               disabled={busy}
               onClick={() => setSheet({ kind: "history" })}
             >
@@ -404,6 +405,7 @@ function Tutor({ course }: { course: Course }) {
               {t("History", "历史")}
             </button>
             <button
+              className="button"
               disabled={busy || home}
               onClick={() => changeThread(blank())}
             >
@@ -485,7 +487,7 @@ function Tutor({ course }: { course: Course }) {
                   {r.error && (
                     <p role="alert">
                       {problem(r.error, t)}{" "}
-                      <button disabled={busy} onClick={() => edit(r)}>
+                      <button className="text-action" disabled={busy} onClick={() => edit(r)}>
                         {t("Edit question", "重新编辑")}
                       </button>
                     </p>
@@ -493,6 +495,7 @@ function Tutor({ course }: { course: Course }) {
                   {r.answer && (
                     <footer>
                       <button
+                        className="text-action"
                         onClick={() => setSheet({ kind: "detail", turn: r })}
                       >
                         {t("Sources & learning notes", "资料与学习记录")} ·{" "}
@@ -512,6 +515,7 @@ function Tutor({ course }: { course: Course }) {
                       t("Check my retelling", "我试着讲一遍"),
                     ].map((q, i) => (
                       <button
+                        className="button"
                         key={i}
                         title={q}
                         onClick={() =>
@@ -542,7 +546,7 @@ function Tutor({ course }: { course: Course }) {
           }}
         >
           {!home && !atEnd && (
-            <button className="oh-down" type="button" onClick={goEnd}>
+            <button className="button compact oh-down" type="button" onClick={goEnd}>
               <ArrowDown size={14} />
               {t("Latest", "最新")}
             </button>
@@ -554,6 +558,7 @@ function Tutor({ course }: { course: Course }) {
                   {focus?.text || pin?.name}
                 </span>
                 <button
+                  className="button compact icon-only quiet"
                   type="button"
                   aria-label={t("Remove", "移除")}
                   onClick={() => {
@@ -602,7 +607,7 @@ function Tutor({ course }: { course: Course }) {
             />
             <div className="oh-controls">
               <button
-                className="oh-browse"
+                className="text-action oh-browse"
                 type="button"
                 disabled={busy}
                 onClick={() => setSheet({ kind: "find" })}
@@ -622,13 +627,13 @@ function Tutor({ course }: { course: Course }) {
                 </label>
               )}
               {busy ? (
-                <button type="button" onClick={stop}>
+                <button className="button" type="button" onClick={stop}>
                   {t("Stop", "停止")}
                 </button>
               ) : (
                 <button
                   type="submit"
-                  className="primary"
+                  className="button primary"
                   disabled={!ready || !text.trim()}
                 >
                   {t("Send", "发送")}
@@ -642,7 +647,7 @@ function Tutor({ course }: { course: Course }) {
             {failed ? (
               <span role="alert">
                 {t("Cannot load course.", "课程加载失败。")}{" "}
-                <button type="button" onClick={() => retry(revision + 1)}>
+                <button className="button" type="button" onClick={() => retry(revision + 1)}>
                   {t("Retry", "重试")}
                 </button>
               </span>

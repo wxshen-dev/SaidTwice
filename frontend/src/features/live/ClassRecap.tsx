@@ -168,7 +168,7 @@ export function ClassRecap({
       <div className="study-row recap-config">
         <CliSelect value={provider} onChange={setProvider} />
         <button
-          className="primary"
+          className="button primary"
           disabled={(!total && !slideIds.length) || busy}
           onClick={run}
         >
@@ -361,12 +361,12 @@ export function ClassRecap({
               </>
             ) : (
               <>
-                <button disabled={busy} onClick={() => setRegenerate(true)}>
+                <button className="button" disabled={busy} onClick={() => setRegenerate(true)}>
                   <RefreshCw size={14} />
                   {t("Regenerate", "重新总结")}
                 </button>
                 <button
-                  className="primary"
+                  className="button primary"
                   disabled={busy || !selected.length}
                   onClick={accept}
                 >

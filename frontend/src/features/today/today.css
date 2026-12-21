@@ -27,7 +27,7 @@
   .agenda-scales {grid-area:scales}
   margin-bottom:calc(var(--space-6) + var(--space-1));
 }
-.content .agenda-heading button,.content .agenda-scroll button:where(:not(dialog *)) {
+.content .agenda-heading button:where(:not(.button)),.content .agenda-scroll button:where(:not(dialog *, .button)) {
   background:transparent;
   color:inherit;
   text-align:inherit;
@@ -46,15 +46,13 @@
   min-width:0;
 }
 .content .agenda-heading {
-  button {min-height:var(--control-height)}
+  button:not(.button) {min-height:var(--button-height)}
   .agenda-range {
     gap:var(--space-1);
     font-size:calc(var(--type-body) + 1px);
     strong {width:11em;text-align:center; font-weight:600}
-    button {display:grid;flex:none;place-content:center;width:var(--control-height)}
     .agenda-reset {
-      border:1px solid var(--field-border);border-radius:var(--corner-control);
-      width:auto;margin-left:var(--space-2);padding-inline:var(--space-3);font-size:var(--type-control);
+      margin-left:var(--space-2);
     }
   }
   .agenda-scales {
@@ -348,7 +346,7 @@
 }
 @media(max-width:475px) {
   .content .agenda-heading .pick-scope {width:106px}
-  .content .agenda-heading .agenda-range button:not(.agenda-reset) {width:calc(var(--space-6) + var(--space-1))}
+  .agenda-range .icon-only {--button-height:var(--button-compact-height)}
   .pick-scope>svg:first-child {display:none}
 }
 @media(max-width:370px) {

@@ -176,7 +176,7 @@ export function PersonalReview({
         {error && (
           <p role="alert">{t("Not saved. Try again.", "未保存，请重试。")}</p>
         )}
-        <button className="primary" disabled={busy}>
+        <button className="button primary" disabled={busy}>
           {busy ? t("Saving…", "保存中…") : t("Save review", "保存")}
         </button>
       </form>

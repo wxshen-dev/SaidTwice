@@ -161,7 +161,7 @@ export function SettingsPage({
             {canvasStatus?.base_url && <span>{canvasStatus.base_url}</span>}
           </div>
           <button
-            className="primary"
+            className="button primary"
             disabled={!canvasStatus?.configured || canvasBusy}
             onClick={() => void checkCanvas()}
           >
@@ -192,6 +192,7 @@ export function SettingsPage({
                         )}
                     </div>
                     <button
+                      className="button"
                       disabled={canvasBusy}
                       onClick={() => void previewCanvas(course.id)}
                     >
@@ -235,7 +236,7 @@ export function SettingsPage({
               </div>
             )}
             {canvasPreview && !canvasLocalCourse && (
-              <button disabled={canvasBusy} onClick={() => void importCanvas()}>
+              <button className="button" disabled={canvasBusy} onClick={() => void importCanvas()}>
                 {t("Add this course locally", "添加到本机")}
               </button>
             )}
@@ -259,6 +260,7 @@ export function SettingsPage({
                   </p>
                 ) : (
                   <button
+                    className="button"
                     disabled={canvasBusy}
                     onClick={() => void syncCanvas(!!canvasSync?.sync_failed)}
                   >

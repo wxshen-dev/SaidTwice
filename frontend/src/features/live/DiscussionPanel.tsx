@@ -164,6 +164,7 @@ export function DiscussionPanel({
               <div className="study-row">
                 <img alt={t("Slide preview", "课件预览")} src={image} />
                 <button
+                  className="button"
                   disabled={busy}
                   onClick={() => {
                     setImage(null);
@@ -175,7 +176,7 @@ export function DiscussionPanel({
               </div>
             )}
             <div className="study-row">
-              <label className="study-btn">
+              <label className="button">
                 {t("Screenshot", "截图")}
                 <input
                   type="file"
@@ -209,7 +210,7 @@ export function DiscussionPanel({
                 </label>
               )}
               <button
-                className="primary push"
+                className="button primary push"
                 disabled={busy || (!text.trim() && !image)}
                 onClick={send}
               >
@@ -239,7 +240,7 @@ export function DiscussionPanel({
                 <small>{selected.question_text}</small>
               )}
               <button
-                className="push"
+                className="button push"
                 aria-pressed={selected.pinned}
                 onClick={() =>
                   api

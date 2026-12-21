@@ -35,7 +35,7 @@ export function Dialog({
           <h2 id="paper-modal-title">{title}</h2>
           <button
             type="button"
-            className="plain close"
+            className="button icon-only quiet close"
             onClick={close}
             aria-label={t("Close", "关闭")}
           >
@@ -216,7 +216,7 @@ export function GenerateDialog({
           />
           <button
             type="button"
-            className="link"
+            className="text-action"
             onClick={() => showSelected(!selected)}
           >
             {selected
@@ -236,7 +236,7 @@ export function GenerateDialog({
             {error}{" "}
             <button
               type="button"
-              className="link"
+              className="text-action"
               onClick={() => {
                 setError("");
                 retry(attempt + 1);
@@ -298,7 +298,7 @@ export function GenerateDialog({
             {t("Prior materials changed.", "旧资料有变化。")}
             <button
               type="button"
-              className="link"
+              className="text-action"
               onClick={() =>
                 select(
                   Object.fromEntries(desk.sources.map((s) => [s.id, s.role])),
@@ -327,12 +327,12 @@ export function GenerateDialog({
           )}
         </label>
         <div className="actions">
-          <button type="button" className="btn" onClick={close}>
+          <button type="button" className="button" onClick={close}>
             {t("Cancel", "取消")}
           </button>
           <button
             disabled={!ready || !allowed || !n || n > 50 || missing}
-            className="btn primary"
+            className="button primary"
           >
             {t("Authorize & generate", "授权并生成")}
           </button>

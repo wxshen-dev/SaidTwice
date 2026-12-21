@@ -35,7 +35,7 @@ export function Sheet({
     >
       <header className="check-row">
         <h2>{title}</h2>
-        <button onClick={close} aria-label={t("Close", "关闭")}>
+        <button className="button icon-only quiet" onClick={close} aria-label={t("Close", "关闭")}>
           <X size={16} />
         </button>
       </header>
@@ -129,7 +129,7 @@ export function Progress({
               {t("Review in Knowledge", "回到知识地图")} ↗
             </Link>
             {start && n.tested && !Object.keys(n.levels).length && (
-              <button onClick={() => start(n.id)}>
+              <button className="button" onClick={() => start(n.id)}>
                 {t("Start here", "从这里开始")}
               </button>
             )}
@@ -181,7 +181,7 @@ export function BankSheet({
             )}
           </p>
           {b.enabled ? (
-            <button disabled={busy} className="primary" onClick={refill}>
+            <button disabled={busy} className="button primary" onClick={refill}>
               {busy
                 ? t("Preparing…", "补题中…")
                 : t("Authorize one batch", "授权本次批量补题")}

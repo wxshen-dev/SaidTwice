@@ -36,6 +36,7 @@ export function WeekNavigator({
       aria-label={t("Week navigation", "周次导航")}
     >
       <button
+        className="button icon-only quiet"
         aria-label={t("Previous week", "上一周")}
         title={t("Previous week", "上一周")}
         disabled={offset <= -5200}
@@ -49,6 +50,7 @@ export function WeekNavigator({
         </span>
       </strong>
       <button
+        className="button icon-only quiet"
         aria-label={t("Next week", "下一周")}
         title={t("Next week", "下一周")}
         disabled={offset >= 5200}
@@ -57,7 +59,7 @@ export function WeekNavigator({
         <ChevronRight size={17} />
       </button>
       <button
-        className="week-today"
+        className="button week-today"
         aria-label={t("Back to this week", "回到本周")}
         title={t("Back to this week", "回到本周")}
         disabled={offset === 0}

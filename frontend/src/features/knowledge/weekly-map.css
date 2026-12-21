@@ -14,7 +14,6 @@
   margin-bottom: 4px;
   z-index: 8;
 }
-.week-questions .question-trigger,
 .week-language {
   display: flex;
   align-items: center;
@@ -121,8 +120,6 @@
 }
 .graph-main .week-nav button {
   min-width: 75px;
-  justify-content: center;
-  border-radius: 5px;
   flex: none;
 }
 .graph-main .week-nav button[aria-pressed="true"] {
@@ -265,6 +262,7 @@
 .graph-main
   .week-sheet
   button:not(
+    .button,
     .study-explanation button,
     .guided-lesson button,
     .original-copy button
@@ -283,7 +281,7 @@
 }
 .graph-main
   .week-sheet
-  button:not(:disabled):is(:hover, [aria-pressed="true"]) {
+  button:not(.button, :disabled):is(:hover, [aria-pressed="true"]) {
   background: var(--hover);
 }
 .week-reading {
@@ -399,11 +397,6 @@
   .week-questions {
     max-width: 52%;
   }
-  .week-questions .question-trigger {
-    font-size: 12px;
-    gap: 5px;
-    padding: 6px 8px;
-  }
   .weekly-stage.map-screen .knowledge-toolbar {
     padding-inline: 10px;
   }
@@ -437,9 +430,6 @@
   }
 }
 
-.graph-main .by-week .week-nav button:not([aria-pressed="true"]) {
-  font-weight: 400;
-}
 .by-week.is-reading .atlas-world .atlas-heading.quiet-lane {
   opacity: 0.3;
 }
@@ -498,9 +488,7 @@
   padding-inline: 4px;
 }
 .graph-main .by-week .week-nav button.week-arrow {
-  min-width: 26px;
-  width: 26px;
-  padding: 0;
+  min-width: var(--button-height);
 }
 
 @media (max-width: 700px) {

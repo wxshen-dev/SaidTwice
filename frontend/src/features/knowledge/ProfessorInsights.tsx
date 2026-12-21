@@ -35,11 +35,11 @@ export function ProfessorInsights({
   return (
     <>
       <button
-        className="study-btn insights-trigger"
+        className="button insights-trigger"
         onClick={() => show(true)}
         aria-haspopup="dialog"
       >
-        <BookOpenCheck size={16} aria-hidden />
+        <BookOpenCheck aria-hidden />
         {title}
       </button>
       {open &&
@@ -201,6 +201,7 @@ function TopicNotes({ course, onConcept }: Context) {
         {(offset > 0 || list?.more) && (
           <div className="study-row">
             <button
+              className="button icon-only quiet"
               disabled={!offset}
               onClick={() => turn(offset - 100)}
               aria-label={t("Previous page", "上一页")}
@@ -209,6 +210,7 @@ function TopicNotes({ course, onConcept }: Context) {
             </button>
             {offset + 1}–{offset + (list?.items.length ?? 0)}
             <button
+              className="button icon-only quiet"
               disabled={!list?.more}
               onClick={() => turn(offset + 100)}
               aria-label={t("Next page", "下一页")}
@@ -221,7 +223,7 @@ function TopicNotes({ course, onConcept }: Context) {
       {error ? (
         <div role="alert">
           {t("Couldn’t load insights.", "未能读取教学分析。")}{" "}
-          <button onClick={() => retry(reload + 1)}>
+          <button className="button" onClick={() => retry(reload + 1)}>
             {t("Retry", "重试")}
           </button>
         </div>
@@ -242,6 +244,7 @@ function TopicNotes({ course, onConcept }: Context) {
             <>
               <h3>{t("No matching insights", "没有匹配的分析")}</h3>
               <button
+                className="button"
                 onClick={() => {
                   query("");
                   filter("");
@@ -309,7 +312,7 @@ function Entry({
     return (
       <div role="alert">
         {t("Couldn’t open this note.", "未能打开这条分析。")}{" "}
-        <button onClick={() => retry(reload + 1)}>{t("Retry", "重试")}</button>
+        <button className="button" onClick={() => retry(reload + 1)}>{t("Retry", "重试")}</button>
       </div>
     );
   if (!detail) return <p role="status">{t("Opening note…", "正在打开…")}</p>;
@@ -356,20 +359,20 @@ function Entry({
         </div>
       )}
       <div className="insight-links">
-        <button className="primary" onClick={() => open("sources")}>
+        <button className="button primary" onClick={() => open("sources")}>
           <Quote size={15} />
           {t("Sources", "查看依据")} ({detail.citations.length})
         </button>
-        <button onClick={() => onConcept(item.concept_id)}>
+        <button className="button" onClick={() => onConcept(item.concept_id)}>
           <Network size={15} />
           {t("On map", "定位知识点")}
         </button>
-        <button onClick={() => open("review")}>
+        <button className="button" onClick={() => open("review")}>
           <PencilLine size={15} />
           {t("Review", "补充或纠正")}
         </button>
         {detail.previous && (
-          <button onClick={() => open("change")}>
+          <button className="button" onClick={() => open("change")}>
             <History size={15} />
             {t("What changed", "查看变化")}
           </button>

@@ -2,8 +2,6 @@
 .report-switch,
 .report-toggle,
 .report-title,
-.report-toolbar button,
-.report-switch button,
 .report-sheet .report-cite {
   display: flex;
   align-items: center;
@@ -21,8 +19,6 @@
 .report-toggle button {
   justify-content: center;
   min-width: 106px;
-  background: transparent;
-  border-color: transparent;
 }
 .report-toggle button[aria-pressed="true"] {
   background: var(--selected);
@@ -45,13 +41,8 @@
   min-height: 42px;
 }
 .report-jump button {
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  line-height: 1.18;
-  padding: var(--space-1) var(--space-2);
+  min-width: 0;
+  --button-padding: var(--button-compact-padding);
 }
 .report-jump button span:first-child,
 .report-title h3 > span {
@@ -221,9 +212,9 @@
     gap: var(--space-1);
     overflow-wrap: anywhere;
   }
-  .report-toolbar button,
-  .report-switch button {
-    padding: var(--space-1) var(--space-2);
+  .report-toolbar,
+  .report-switch {
+    --button-padding: var(--button-compact-padding);
   }
   .report-toolbar button svg,
   .report-switch button svg {

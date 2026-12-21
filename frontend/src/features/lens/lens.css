@@ -38,7 +38,6 @@
 .lens-claim p { margin:5px 0 0; white-space:pre-wrap; }
 .lens-inspector-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:15px; }
 .lens-inspector-actions a { color:var(--action); font-weight:700; text-decoration:none; }
-.lens-inspector-actions a.primary { border:1px solid var(--action); border-radius:5px; background:var(--action); color: var(--ink-light); padding:8px 12px; }
 .lens-signal-editor { border-top:1px solid var(--border); padding:15px 18px; }
 .lens-signal-editor summary { cursor:pointer; font-size:12px; font-weight:700; }
 .lens-signal-editor form { display:grid; gap:8px; border-top:1px solid var(--border); margin-top:13px; padding-top:10px; }

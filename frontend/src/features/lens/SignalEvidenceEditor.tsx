@@ -201,7 +201,7 @@ export function SignalEvidenceEditor({
             )}
           </p>
         )}
-        <button className="primary" disabled={busy}>
+        <button className="button primary" disabled={busy}>
           {t("Save evidence", "保存证据")}
         </button>
       </form>
@@ -267,7 +267,7 @@ export function SignalEvidenceEditor({
             <option value="E3">E3</option>
           </select>
         </label>
-        <button className="primary" disabled={busy}>
+        <button className="button primary" disabled={busy}>
           {t("Save interpretation", "保存解读")}
         </button>
       </form>

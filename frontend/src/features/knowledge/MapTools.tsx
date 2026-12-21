@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { X } from "lucide-react";
+import { Pencil, X } from "lucide-react";
 import { useLanguage } from "../../shared/ui/Language";
 import { dismiss } from "../../shared/ui/dismiss";
 
@@ -31,12 +31,13 @@ export function MapTools({
   return (
     <>
       <button
-        className="link-button"
+        className="button"
         onClick={() => {
           setTab("connections");
           modal.current?.showModal();
         }}
       >
+        <Pencil aria-hidden />
         {t("Edit map", "编辑地图")}
       </button>
       <dialog
@@ -50,6 +51,7 @@ export function MapTools({
       >
         <header>
           <button
+            className="button compact"
             aria-pressed={tab === "connections"}
             onClick={() => setTab("connections")}
           >
@@ -57,6 +59,7 @@ export function MapTools({
           </button>
           {metadata && (
             <button
+              className="button compact"
               aria-pressed={tab === "metadata"}
               onClick={() => setTab("metadata")}
             >
@@ -65,13 +68,14 @@ export function MapTools({
           )}
           {routes && (
             <button
+              className="button compact"
               aria-pressed={tab === "routes"}
               onClick={() => setTab("routes")}
             >
               {t("Routes", "推理路线")}
             </button>
           )}
-          <button aria-label={t("Close", "关闭")} onClick={close}>
+          <button className="button compact icon-only quiet" aria-label={t("Close", "关闭")} onClick={close}>
             <X size={16} />
           </button>
         </header>

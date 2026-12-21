@@ -128,11 +128,11 @@ export function ScheduleBuilder({
             ))}
           </div>
           <footer className="study-row">
-            <button onClick={() => setDraft(undefined)}>
+            <button className="button" onClick={() => setDraft(undefined)}>
               {t("Back", "返回")}
             </button>
             <button
-              className="primary"
+              className="button primary"
               disabled={!draft.length}
               onClick={() => save(draft)}
             >
@@ -166,18 +166,18 @@ export function ScheduleBuilder({
           )}
           <footer className="study-row">
             {!edit && (
-              <button onClick={() => setEdit(true)}>
+              <button className="button" onClick={() => setEdit(true)}>
                 {t("All materials", "全部资料")}
               </button>
             )}
             {reviewed && (
-              <button onClick={() => save([])}>
+              <button className="button" onClick={() => save([])}>
                 {t("Use synced times", "恢复同步课表")}
               </button>
             )}
             <CliSelect value={provider} onChange={setProvider} />
             <button
-              className="primary"
+              className="button primary"
               disabled={!ids.length || ids.length > 150}
               onClick={preview}
             >

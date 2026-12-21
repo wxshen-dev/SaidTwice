@@ -122,11 +122,11 @@ export function ExamSettingsPanel({
         </label>
         <div className="exam-actions">
           {onCancel && (
-            <button type="button" onClick={onCancel}>
+            <button className="button" type="button" onClick={onCancel}>
               {t("Cancel", "取消")}
             </button>
           )}
-          <button className="primary" disabled={busy || !title.trim()}>
+          <button className="button primary" disabled={busy || !title.trim()}>
             {busy
               ? t("Saving…", "保存中…")
               : exam

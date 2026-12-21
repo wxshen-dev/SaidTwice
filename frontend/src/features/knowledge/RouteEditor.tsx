@@ -189,6 +189,7 @@ export function RouteEditor({
               }
             />
             <button
+              className="button compact danger"
               type="button"
               onClick={() =>
                 setSteps((current) =>
@@ -200,6 +201,7 @@ export function RouteEditor({
               {t("Remove", "移除")}
             </button>
             <button
+              className="button compact icon-only quiet"
               type="button"
               onClick={() =>
                 setSteps((current) => {
@@ -220,6 +222,7 @@ export function RouteEditor({
         ))}
         <div className="route-edit-actions">
           <button
+            className="button"
             type="button"
             onClick={() =>
               setSteps((current) => [
@@ -234,11 +237,11 @@ export function RouteEditor({
           >
             {t("Add step", "添加步骤")}
           </button>
-          <button className="primary" disabled={busy || steps.length < 2}>
+          <button className="button primary" disabled={busy || steps.length < 2}>
             {t("Save route", "保存路线")}
           </button>
           {routeId !== null && (
-            <button type="button" onClick={() => void remove()} disabled={busy}>
+            <button className="button danger" type="button" onClick={() => void remove()} disabled={busy}>
               {t("Delete route", "删除路线")}
             </button>
           )}

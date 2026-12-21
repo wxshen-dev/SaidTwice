@@ -132,7 +132,7 @@ export function ExamTopicEditor({
             </option>
           </select>
         </label>
-        <button className="primary" disabled={busy || !reason.trim()}>
+        <button className="button primary" disabled={busy || !reason.trim()}>
           {busy
             ? t("Saving…", "保存中…")
             : t("Save scope and importance", "保存范围与重要性")}

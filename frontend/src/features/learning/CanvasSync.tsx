@@ -15,7 +15,7 @@ export function SyncButton({
   return (
     <div className="sync-controls">
       <button
-        className="primary"
+        className="button primary"
         disabled={disabled}
         onClick={() => start("daily")}
       >
@@ -23,7 +23,7 @@ export function SyncButton({
         {t("Sync Canvas", "同步 Canvas")}
       </button>
       <button
-        className="primary"
+        className="button primary icon-only"
         disabled={disabled}
         aria-label={options}
         title={options}
@@ -38,6 +38,7 @@ export function SyncButton({
         aria-label={options}
       >
         <button
+          className="button quiet"
           popoverTarget="canvas-sync-options"
           popoverTargetAction="hide"
           onClick={() => start("full")}

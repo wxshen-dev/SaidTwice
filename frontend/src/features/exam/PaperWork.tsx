@@ -61,7 +61,7 @@ export function Citations({
   if (!ids.length) return null;
   return (
     <>
-      <button className="link" onClick={() => toggle(true)}>
+      <button className="text-action" onClick={() => toggle(true)}>
         {t("Source excerpts", "查看原文")} · {ids.length}
       </button>
       {open && (
@@ -81,7 +81,7 @@ export function Citations({
                   </small>
                   <p>{ref.quote}</p>
                   <a
-                    className="link"
+                    className="text-action"
                     target="_blank"
                     rel="noreferrer"
                     href={
@@ -293,12 +293,12 @@ export function PaperWork({
     <span className="warn" role="alert">
       {issue}{" "}
       <button
-        className="link"
+        className="text-action"
         onClick={() => commit(expired ? "expire" : "save")}
       >
         {t("Retry save", "重试保存")}
       </button>{" "}
-      <button className="link" onClick={() => location.reload()}>
+      <button className="text-action" onClick={() => location.reload()}>
         {t("Reload saved version", "重载已保存版本")}
       </button>
     </span>
@@ -315,13 +315,13 @@ export function PaperWork({
       <div className="running">
         <div className="frame">
           {review ? (
-            <button className="link" onClick={back}>
+            <button className="text-action" onClick={back}>
               <ArrowLeft size={16} />
               {t("Marking report", "批改结果")}
             </button>
           ) : (
             <button
-              className="link"
+              className="text-action"
               disabled={busy || expired}
               onClick={() => commit("pause")}
             >
@@ -340,7 +340,7 @@ export function PaperWork({
             <div className="row">
               <Clock deadline={deadline} reload={stop} />
               <button
-                className="btn primary"
+                className="button primary"
                 disabled={busy || expired}
                 onClick={() => ask(true)}
               >
@@ -433,7 +433,7 @@ export function PaperWork({
                 </strong>
               ) : (
                 <button
-                  className="link flag"
+                  className="text-action flag"
                   aria-pressed={flag}
                   onClick={() =>
                     modify({
@@ -575,7 +575,7 @@ export function PaperWork({
                   <Citations course={course} paper={paper} ids={q.refs!} />
                   {!!q.concept_id && (
                     <a
-                      className="link"
+                      className="text-action"
                       target="_blank"
                       rel="noreferrer"
                       href={
@@ -596,7 +596,7 @@ export function PaperWork({
           </article>
           <footer className="spread">
             <button
-              className="btn"
+              className="button"
               disabled={i === 0}
               onClick={() => go(i - 1)}
             >
@@ -607,7 +607,7 @@ export function PaperWork({
               {i + 1} / {N}
             </span>
             {i < N - 1 ? (
-              <button className="btn primary" onClick={() => go(i + 1)}>
+              <button className="button primary" onClick={() => go(i + 1)}>
                 {t("Next question", "下一题")}
                 <ArrowRight size={16} />
               </button>
@@ -648,7 +648,7 @@ export function PaperWork({
             {missing.map((n, k) => (
               <button
                 key={k}
-                className="btn"
+                className="button"
                 onClick={() => {
                   ask(false);
                   go(k);
@@ -669,7 +669,7 @@ export function PaperWork({
           <GradeNotice ai={ai} />
           <div className="actions">
             <button
-              className="btn"
+              className="button"
               onClick={() => {
                 ask(false);
                 if (left) go(missing.findIndex(Boolean));
@@ -680,7 +680,7 @@ export function PaperWork({
                 : t("Keep working", "继续作答")}
             </button>
             <button
-              className="btn primary"
+              className="button primary"
               onClick={() => {
                 ask(false);
                 commit("submit");

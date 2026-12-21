@@ -66,6 +66,7 @@ function Exams({ course }: { course: Course }) {
       <p role="alert">
         {issue}{" "}
         <button
+          className="button"
           onClick={() => {
             error("");
             retry(reload + 1);
@@ -90,7 +91,7 @@ function Exams({ course }: { course: Course }) {
         <section className="sheet cover">
           <div>
             <h2>{t("No exam yet", "还没有考试")}</h2>
-            <Link className="btn" to="/exam?plan=1">
+            <Link className="button" to="/exam?plan=1">
               {t("Add an assessment", "添加考试")}
             </Link>
           </div>
@@ -336,7 +337,7 @@ function Workspace({
       <header className="page-heading">
         <div>
           {report ? (
-            <button className="link" onClick={() => cover()}>
+            <button className="text-action" onClick={() => cover()}>
               <ArrowLeft size={16} />
               {t("Exam Prep", "考试准备")}
             </button>
@@ -360,11 +361,11 @@ function Workspace({
       {issue && (
         <p role="alert">
           {issue}{" "}
-          <button className="link" onClick={() => retry((v) => v + 1)}>
+          <button className="text-action" onClick={() => retry((v) => v + 1)}>
             {t("Reload saved papers", "重新读取记录")}
           </button>
           {!!id && (
-            <button className="link" onClick={() => cover()}>
+            <button className="text-action" onClick={() => cover()}>
               {t("Back", "返回")}
             </button>
           )}
@@ -387,7 +388,7 @@ function Workspace({
               />
               {desk.mistakes.items.length > 0 && (
                 <button
-                  className="link mistakes-entry"
+                  className="text-action mistakes-entry"
                   onClick={() => cover(true)}
                 >
                   {t("Review mistakes", "查看错题集")}
@@ -457,7 +458,7 @@ function Workspace({
                     {p && (
                       <button
                         disabled={!!busy}
-                        className="btn large primary"
+                        className="button large primary"
                         onClick={() => {
                           if (p.state === "submitted") show({ kind: "grade" });
                           else
@@ -481,7 +482,7 @@ function Workspace({
                     )}
                     <button
                       disabled={!!busy || desk.policy === "prohibited"}
-                      className={"btn large " + (!p ? "primary" : "")}
+                      className={"button large " + (!p ? "primary" : "")}
                       onClick={() => generate()}
                     >
                       <Plus size={17} />
@@ -591,7 +592,7 @@ function Workspace({
                         {p.edge_count} {t("links", "条关系")}
                       </p>
                     )}
-                    <Link className="link" to={plan}>
+                    <Link className="text-action" to={plan}>
                       {t(
                         "Scope, plan & assessment settings",
                         "范围、计划与考试设置",
@@ -630,7 +631,7 @@ function Workspace({
               close={() => show(undefined)}
             >
               <GradeNotice ai={written(p, p.draft)} />
-              <button className="btn primary" onClick={() => grade(p)}>
+              <button className="button primary" onClick={() => grade(p)}>
                 {written(p, p.draft)
                   ? t("Authorize grading", "授权批改")
                   : t("Check locally", "本机核对")}

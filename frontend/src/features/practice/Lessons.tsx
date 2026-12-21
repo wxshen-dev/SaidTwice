@@ -129,11 +129,11 @@ export function LessonHome({
         ))}
       </div>
       <footer className="check-row">
-        <button className="check-text" onClick={() => progress()}>
+        <button className="text-action" onClick={() => progress()}>
           {ui("All concepts", "全部知识点")} ({lesson.topics.length}) ↗
         </button>
         {canStart ? (
-          <button className="primary" disabled={busy} onClick={begin}>
+          <button className="button primary" disabled={busy} onClick={begin}>
             {lesson.active
               ? ui("Resume →", "继续练习 →")
               : lesson.due
@@ -183,7 +183,7 @@ export function LessonShelf({
             <NotebookPen size={17} />
             {localize("By class", "按课自查")}
           </h3>
-          <button className="check-text" onClick={bank}>
+          <button className="text-action" onClick={bank}>
             {localize("Question bank", "题库记录")} ↗
           </button>
         </div>
@@ -232,7 +232,7 @@ export function LessonShelf({
         {topic ? (
           <>
             <button
-              className="check-text check-ellipsis"
+              className="text-action check-ellipsis"
               onClick={() => progress(topic)}
             >
               {name(topic)} ↗

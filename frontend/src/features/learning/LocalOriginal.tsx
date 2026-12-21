@@ -23,7 +23,7 @@ export function OpenLocalOriginal({
     return (
       <button
         type="button"
-        className="link-button primary"
+        className="button primary"
         disabled={opening}
         onClick={async () => {
           setOpening(true);
@@ -49,7 +49,7 @@ export function OpenLocalOriginal({
             {t("Could not open the presentation.", "无法打开演示文稿。")}
           </small>
         )}
-        <a className="link-button primary" download href={href}>
+        <a className="button primary" download href={href}>
           <Download size={14} aria-hidden /> {t("Download", "下载")}{" "}
           {extension.toUpperCase()}
         </a>
@@ -57,7 +57,7 @@ export function OpenLocalOriginal({
     );
   return (
     <a
-      className="link-button primary"
+      className="button primary"
       href={href}
       target="_blank"
       rel="noreferrer"
@@ -118,7 +118,7 @@ export function LocalOriginal({
   return (
     <section className="file-summary local-pdf">
       {onClose && (
-        <button aria-label={t("Close details", "关闭详情")} onClick={onClose}>
+        <button className="button icon-only quiet" aria-label={t("Close details", "关闭详情")} onClick={onClose}>
           <X size={18} />
         </button>
       )}

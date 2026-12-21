@@ -153,6 +153,7 @@ body .sidebar,
 }
 :is(
   .nav-link,
+  .button,
   .graph-tabs,
   .atlas-heading,
   .schedule-line,
@@ -191,6 +192,7 @@ body .sidebar,
     background: url("./art/notebook-tabs.svg") center/contain no-repeat;
     stroke: transparent;
   }
+  & > .lucide-book-open-check,
   & > .lucide-book-open {
     background: url("./art/book-open.svg") center/contain no-repeat;
     stroke: transparent;
@@ -301,45 +303,6 @@ body dialog::backdrop {
 body dialog header:first-child {
   background-color: var(--paper-shade);
 }
-.content
-  :is(
-    .heading-actions,
-    .graph-heading-actions,
-    .session-ready,
-    .dialog-actions,
-    .review-actions,
-    .practice-actions,
-    .graph-inspector-actions,
-    .graph-tools,
-    .study-row,
-    .material-inspector .source-actions,
-    .library-tools,
-    .graph-key
-  )
-  :is(button, .link-button, .primary),
-body
-  :is(
-    .study-btn,
-    .link-button,
-    .primary,
-    .screen-toggle,
-    .question-trigger,
-    .open-review
-  ) {
-  border-radius: var(--corner-control);
-}
-body :is(.content, .dialog, dialog) .primary:not(.graph-node) {
-  background: var(--grain), var(--action);
-  color: var(--ink-light);
-  border-color: var(--action);
-  border-radius: var(--corner-control);
-  box-shadow:
-    inset 0 0 0 1px var(--action),
-    1px 1px 0 var(--rule);
-}
-body :is(.content, .dialog, dialog) .primary:not(:disabled):hover {
-  background-color: var(--action-hover);
-}
 body
   :is(.content, dialog, .dialog)
   :is(
@@ -373,10 +336,6 @@ body :is(input, select, textarea) {
 }
 body :is(input, textarea)::placeholder {
   color: var(--muted);
-}
-body :is(button, a, select, textarea, input, summary):focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
 }
 body .content :is(.library-search, .graph-tools):focus-within {
   border-color: var(--focus);

@@ -44,7 +44,7 @@
   .graph-outline, .graph-viewport, .route-sequence, .study-explanations, .study-source-block,
   .exam-table-wrap, .practice-empty,
   .exam-plan-items, .mock-exam-workspace, .lens-table-wrap, .candidate-list,
-  .live-history, .attachment-row .link-button, .panel:only-child {
+  .live-history, .attachment-row .button, .panel:only-child {
     animation: saidtwice-fade var(--motion-content) var(--motion-ease);
   }
 

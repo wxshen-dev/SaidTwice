@@ -23,7 +23,6 @@
 .check-tag,
 .check-desk h3,
 .check-credit,
-.check-controls button,
 .check-meter {
   display: flex;
   align-items: center;
@@ -36,7 +35,7 @@
 .check-controls {
   justify-content: flex-end;
 }
-:is(.check-desk, .check-sheet, .check-controls) :is(button, select) {
+:is(.check-desk, .check-sheet, .check-controls) :is(button:not(.button, .text-action), select) {
   font: inherit;
   font-size: var(--type-control);
   background: var(--paper);
@@ -46,16 +45,8 @@
   min-height: var(--control-height);
   padding: var(--space-2) var(--space-3);
 }
-:is(.check-desk, .check-sheet, .check-controls) button:not(:disabled):hover {
+:is(.check-desk, .check-sheet, .check-controls) button:not(.button, .text-action, :disabled):hover {
   background-color: var(--hover);
-}
-.check-desk button.check-text {
-  background: transparent;
-  border: 0;
-  padding-inline: 0;
-  color: var(--action);
-  font-weight: 700;
-  max-width: 100%;
 }
 .check-desk small {
   font-size: var(--type-caption);
@@ -352,7 +343,7 @@
   .check-matching button {
     font-size: var(--type-control);
   }
-  .check-controls :is(button, select) {
+  .check-controls select {
     padding-inline: var(--space-2);
   }
   .content[data-page="practice"] .page-heading {

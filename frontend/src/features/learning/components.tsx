@@ -8,7 +8,7 @@ export function CourseNeeded() {
   return (
     <section className="panel learning-empty">
       <h2>{t("Choose a course first", "请先选择课程")}</h2>
-      <Link className="link-button" to="/courses">
+      <Link className="button" to="/courses">
         {t("Open courses", "打开课程")}
       </Link>
     </section>

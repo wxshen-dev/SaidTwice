@@ -1,3 +1,4 @@
+import { Network } from "lucide-react";
 import { Depth, GuideLesson } from "./StudyGuide";
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router";
@@ -96,7 +97,8 @@ export function MapBuilder({
   const cue = reading ? draft?.cues?.find((c) => c.node === reading) : null;
   return (
     <>
-      <button className="study-btn primary" onClick={show}>
+      <button className="button primary" onClick={show}>
+        <Network aria-hidden />
         {t("Generate map", "生成地图")}
       </button>
       {open && (
@@ -142,12 +144,12 @@ export function MapBuilder({
               <footer className="study-row">
                 <CliSelect value={provider} onChange={setProvider} />
                 {draft && (
-                  <button onClick={() => setSelecting(false)}>
+                  <button className="button" onClick={() => setSelecting(false)}>
                     {t("Back to preview", "返回预览")}
                   </button>
                 )}
                 <button
-                  className="primary"
+                  className="button primary"
                   disabled={!ids.length || ids.length > 150 || busy}
                   onClick={run}
                 >
@@ -186,7 +188,7 @@ export function MapBuilder({
                             <StudyText en={topic.title} zh={topic.title_zh} />
                           </strong>
                           {cue && (
-                            <button onClick={() => setShowSource(true)}>
+                            <button className="button" onClick={() => setShowSource(true)}>
                               {t("Sources", "原文")}
                             </button>
                           )}
@@ -248,7 +250,7 @@ export function MapBuilder({
                                 <StudyText en={n.meaning} zh={n.meaning_zh} />
                               )}
                             </p>
-                            <button onClick={() => setReading(n.id)}>
+                            <button className="button" onClick={() => setReading(n.id)}>
                               {t("Review concept", "复习概念")}
                             </button>
                           </article>
@@ -325,10 +327,10 @@ export function MapBuilder({
                   )}
                 </small>
                 <footer className="study-row">
-                  <button onClick={() => setSelecting(true)}>
+                  <button className="button" onClick={() => setSelecting(true)}>
                     {t("Choose sources", "重新选资料")}
                   </button>
-                  <button className="primary" disabled={busy} onClick={apply}>
+                  <button className="button primary" disabled={busy} onClick={apply}>
                     {t("Add to Knowledge", "加入知识地图")}
                   </button>
                 </footer>

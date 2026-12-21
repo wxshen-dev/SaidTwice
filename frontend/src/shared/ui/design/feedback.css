@@ -38,15 +38,6 @@ body .success-banner {
   color: var(--success);
 }
 body
-  :is(.notice, .learning-notice, .form-error, .error-banner, .success-banner)
-  button:not(.primary) {
-  color: var(--action);
-  background: var(--paper);
-  border: 1px solid var(--field-border);
-  border-radius: var(--corner-control);
-  font-weight: 600;
-}
-body
   :is(
     .empty-state,
     .library-empty,

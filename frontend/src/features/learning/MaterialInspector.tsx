@@ -87,7 +87,7 @@ export function MaterialInspector({
   const related = safeExternalUrl(source.related_url);
   const relatedLink = related && related !== url && (
     <a
-      className="link-button"
+      className="button"
       href={related}
       target="_blank"
       rel="noreferrer"
@@ -225,7 +225,7 @@ export function MaterialInspector({
   const Icon = categoryIcons[source.category] ?? File;
   const categoryControl = source.source_key ? (
     <button
-      className="purpose-button"
+      className="button compact purpose-button"
       type="button"
       aria-label={t("Set category", "设置分类")}
       aria-haspopup="dialog"
@@ -259,6 +259,7 @@ export function MaterialInspector({
     <section className="file-summary">
       {compact && (
         <button
+          className="button icon-only quiet"
           aria-label={t("Close details", "关闭详情")}
           onClick={closeSheet}
         >
@@ -285,7 +286,7 @@ export function MaterialInspector({
         {relatedLink}
         {url && (
           <a
-            className="link-button primary"
+            className="button primary"
             href={url}
             target="_blank"
             rel="noreferrer"
@@ -304,6 +305,7 @@ export function MaterialInspector({
           <h2>{source.title}</h2>
           {compact && (
             <button
+              className="button icon-only quiet"
               aria-label={t("Close details", "关闭详情")}
               onClick={closeSheet}
             >
@@ -320,7 +322,7 @@ export function MaterialInspector({
           <div className="source-actions">
             {focused && (
               <button
-                className="link-button"
+                className="button"
                 aria-label={t("Return to library", "返回资料库")}
                 onClick={onClose}
               >
@@ -330,7 +332,7 @@ export function MaterialInspector({
             {canFind && (
               <button
                 type="button"
-                className={"link-button" + (references ? "" : " primary")}
+                className={"button" + (references ? "" : " primary")}
                 onClick={() => setReferences(!references)}
               >
                 {references ? <ArrowLeft size={14} /> : <Sparkles size={14} />}
@@ -343,7 +345,7 @@ export function MaterialInspector({
             {relatedLink}
             {source.source_kind !== "canvas_html" && (
               <a
-                className="link-button"
+                className="button"
                 aria-label={t("Open original", "打开原件")}
                 href={`/api/courses/${courseId}/materials/${material}/original`}
                 target="_blank"
@@ -354,7 +356,7 @@ export function MaterialInspector({
             )}
             {url && (
               <a
-                className="link-button"
+                className="button"
                 href={url}
                 aria-label={t("Open in Canvas", "在 Canvas 打开")}
                 target="_blank"
@@ -397,7 +399,7 @@ export function MaterialInspector({
             {error && (
               <p role="alert">
                 {error}{" "}
-                <button onClick={() => setRevision((n) => n + 1)}>
+                <button className="button" onClick={() => setRevision((n) => n + 1)}>
                   {t("Retry", "重试")}
                 </button>
               </p>
@@ -465,6 +467,7 @@ export function MaterialInspector({
                     aria-label={t("Reading pages", "阅读页")}
                   >
                     <button
+                      className="button compact"
                       disabled={!offset}
                       onClick={() => setOffset(offset - 20)}
                     >
@@ -474,6 +477,7 @@ export function MaterialInspector({
                       {offset / 20 + 1} / {Math.ceil(total / 20)}
                     </span>
                     <button
+                      className="button compact"
                       disabled={offset + passages.length >= total}
                       onClick={() => setOffset(offset + 20)}
                     >

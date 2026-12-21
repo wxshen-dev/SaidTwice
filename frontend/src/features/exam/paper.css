@@ -20,9 +20,6 @@
 .examdesk h3 {
   font: var(--type-label);
 }
-.examdesk :is(button, a) {
-  color: var(--action);
-}
 .examdesk .language-modes {
   width: 211px;
   background: var(--paper-shade);
@@ -49,7 +46,7 @@
   content: "双语";
   font-size: var(--type-caption);
 }
-.examdesk :is(.plain, .link) {
+.examdesk .plain {
   padding: 0;
   background: none;
   border: 0;
@@ -58,8 +55,6 @@
 }
 .examdesk
   :is(
-    .btn,
-    .link,
     .row,
     .spread,
     .actions,
@@ -76,48 +71,6 @@
 .examdesk :is(.row, .actions, .facts) {
   flex-wrap: wrap;
   gap: var(--space-3);
-}
-.examdesk :is(.btn, .link) {
-  display: inline-flex;
-  justify-content: center;
-  line-height: 1.45;
-  font-size: var(--type-control);
-  font-weight: 600;
-}
-.examdesk .link {
-  gap: var(--space-1);
-  color: var(--lane-blue);
-  min-height: 28px;
-}
-.examdesk .link:hover {
-  color: var(--action-hover);
-  text-decoration: underline;
-  text-underline-offset: var(--space-1);
-}
-.examdesk .btn {
-  border: 1px solid var(--field-border);
-  border-radius: var(--corner-control);
-  min-height: var(--control-height);
-  padding: var(--space-2) var(--space-4);
-  background: var(--paper);
-  box-shadow: var(--shadow-paper);
-}
-.examdesk .btn.large {
-  min-height: 44px;
-  font-size: var(--type-body);
-  padding-inline: var(--space-5);
-}
-.examdesk .btn:not(:disabled):hover {
-  background: var(--hover);
-  border-color: var(--action);
-}
-.examdesk .btn.primary {
-  background: var(--action);
-  color: var(--ink-light);
-  border-color: var(--action);
-}
-.examdesk .btn.primary:hover {
-  background: var(--action-hover);
 }
 .examdesk svg {
   flex: none;
@@ -333,7 +286,7 @@
   gap: var(--space-3);
   min-height: 72px;
 }
-.examdesk .running .link {
+.examdesk .running .text-action {
   color: var(--action);
   flex: none;
   min-height: var(--control-height);
@@ -432,7 +385,7 @@
   gap: var(--space-2);
   border-top: 1px solid var(--border);
 }
-.examdesk .rail-foot .btn {
+.examdesk .rail-foot .button {
   width: 100%;
 }
 .examdesk .rail .language-modes {
@@ -569,12 +522,6 @@
 .examdesk .decision > div {
   padding: var(--space-6);
 }
-.examdesk .decision .close {
-  display: grid;
-  place-items: center;
-  width: var(--control-height);
-  height: var(--control-height);
-}
 .examdesk .decision p {
   margin: var(--space-3) 0;
 }
@@ -679,7 +626,7 @@
   align-items: center;
   justify-content: space-between;
 }
-.examdesk .report-foot .btn {
+.examdesk .report-foot .button {
   flex: none;
 }
 .examdesk .answer {
@@ -968,11 +915,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2);
   }
-  .examdesk .btn.large {
-    font-size: var(--type-control);
-    padding-inline: var(--space-1);
-    gap: var(--space-1);
-  }
   .examdesk .records {
     margin-inline: 0;
   }
@@ -989,9 +931,6 @@
   }
   .examdesk .running .frame {
     gap: var(--space-1);
-  }
-  .examdesk .running .btn {
-    padding: var(--space-2) var(--space-3);
   }
   .examdesk .running .row {
     gap: var(--space-2);
@@ -1360,18 +1299,14 @@
   .examdesk .decision .actions {
     gap: var(--space-2);
   }
-  .examdesk .decision .btn {
-    padding-inline: var(--space-2);
-  }
   .examdesk .records {
     margin-inline: var(--space-1);
   }
   .examdesk .compact-controls {
     flex-wrap: wrap;
   }
-  .examdesk .cover .actions .btn:only-child {
+  .examdesk .cover .actions .button:only-child {
     grid-column: 1/-1;
     justify-self: start;
-    padding-inline: var(--space-4);
   }
 }

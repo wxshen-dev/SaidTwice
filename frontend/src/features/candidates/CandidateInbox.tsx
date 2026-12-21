@@ -232,11 +232,11 @@ export function CandidateInbox({
           </span>
         )}
         {creating ? (
-          <button disabled={busy} onClick={() => setCreating(false)}>
+          <button className="button" disabled={busy} onClick={() => setCreating(false)}>
             {t("Cancel", "取消")}
           </button>
         ) : (
-          <button onClick={startCreate} disabled={!graph?.nodes.length}>
+          <button className="button" onClick={startCreate} disabled={!graph?.nodes.length}>
             {t("Draft from source", "从资料提取")}
           </button>
         )}
@@ -331,6 +331,7 @@ export function CandidateInbox({
                       </select>
                     </label>
                     <button
+                      className="button"
                       type="button"
                       onClick={() => void suggest()}
                       disabled={
@@ -601,7 +602,7 @@ export function CandidateInbox({
               </>
             )}
             <div className="candidate-actions">
-              <button className="primary" disabled={busy}>
+              <button className="button primary" disabled={busy}>
                 {creating
                   ? t("Queue candidate", "加入待审")
                   : t("Save edits", "保存修改")}
@@ -609,6 +610,7 @@ export function CandidateInbox({
               {selected && (
                 <>
                   <button
+                    className="button"
                     type="button"
                     onClick={() => void review("accept")}
                     disabled={busy}
@@ -616,6 +618,7 @@ export function CandidateInbox({
                     {t("Accept into course", "采纳并加入课程")}
                   </button>
                   <button
+                    className="button"
                     type="button"
                     onClick={() => void review("reject")}
                     disabled={busy}
@@ -630,6 +633,7 @@ export function CandidateInbox({
         {total > 50 && (
           <div className="lens-pagination">
             <button
+              className="button compact"
               disabled={!offset}
               onClick={() => setOffset(Math.max(0, offset - 50))}
             >
@@ -639,6 +643,7 @@ export function CandidateInbox({
               {offset + 1}–{Math.min(offset + 50, total)} of {total}
             </span>
             <button
+              className="button compact"
               disabled={offset + 50 >= total}
               onClick={() => setOffset(offset + 50)}
             >

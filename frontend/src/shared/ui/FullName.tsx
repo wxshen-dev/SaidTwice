@@ -32,6 +32,7 @@ export function FullName({
       {(clipped || name !== display) && (
         <>
           <button
+            className="button compact icon-only quiet"
             type="button"
             popoverTarget={id}
             aria-label={t("Show full name", "查看全名")}
@@ -40,6 +41,7 @@ export function FullName({
           </button>
           <div id={id} popover="auto" className="name-popover">
             <button
+              className="button compact icon-only quiet"
               type="button"
               popoverTarget={id}
               popoverTargetAction="hide"

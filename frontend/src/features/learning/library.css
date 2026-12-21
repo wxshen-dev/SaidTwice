@@ -12,32 +12,12 @@
 }
 .source-library .heading-actions {
   flex-shrink: 0;
-  gap: 8px;
-}
-.source-library .heading-actions button,
-.source-actions .link-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 36px;
-}
-.source-library .heading-actions .primary {
-  margin: 0;
-}
-.source-library .link-button:not(.primary):hover {
-  background: var(--selected);
 }
 /* Default to daily verification. Keep a full transfer behind an explicit choice. */
 .sync-controls {
   display: flex;
   gap: var(--space-1);
   anchor-name: --sync-trigger;
-}
-.source-library .sync-controls > button:last-of-type {
-  flex: none;
-  width: var(--control-height);
-  padding: 0;
 }
 #canvas-sync-options {
   width: min(272px, calc(100vw - var(--space-6)));
@@ -54,13 +34,7 @@
 }
 #canvas-sync-options button {
   width: 100%;
-  color: var(--action);
-  border: none;
-  background: transparent;
-  font-weight: 600;
-  border-radius: var(--corner-control);
 }
-#canvas-sync-options button:hover { background: var(--hover); }
 #canvas-sync-options small {
   display: block;
   padding: var(--space-2);
@@ -173,21 +147,8 @@
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
-.week-navigation button {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  padding: 0;
-  min-width: 36px;
-  height: 36px;
-  color: var(--action);
-}
 .week-navigation .week-today {
-  margin-left: 4px;
-  padding-inline: 10px;
-}
-.week-navigation button:not(:disabled):hover {
-  background: var(--selected);
+  margin-left: var(--space-1);
 }
 .source-name .week-action {
   color: var(--action);
@@ -340,13 +301,6 @@
 .library-sort:focus-within {
   outline: 2px solid var(--focus);
   outline-offset: 1px;
-}
-.library-search button,
-.detail-head button {
-  border: none;
-  display: grid;
-  place-items: center;
-  padding: 4px;
 }
 .library-sort {
   position: relative;
@@ -515,9 +469,6 @@
   color: var(--dim);
   flex-wrap: wrap;
 }
-.library-pages button {
-  padding: 6px 8px;
-}
 .unfiled {
   padding: 14px 17px 6px;
   font-size: 12px;
@@ -544,13 +495,10 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
-.file-summary > button:not(.purpose-button) {
+.file-summary > .icon-only {
   position: absolute;
-  top: 8px;
-  right: 8px;
-  border: none;
-  background: transparent;
-  padding: 10px;
+  top: var(--space-2);
+  right: var(--space-2);
 }
 .file-summary > svg {
   flex: none;
@@ -573,12 +521,6 @@
 .file-summary p a {
   color: var(--action);
   text-underline-offset: 3px;
-}
-.file-summary .link-button {
-  margin-top: 10px;
-  gap: 8px;
-  font-size: 13px;
-  min-height: 40px;
 }
 .library-dialog:has(.file-summary) {
   height: auto;
@@ -630,13 +572,6 @@
   line-height: 1.34;
   color: var(--ink);
 }
-.detail-head button {
-  flex-shrink: 0;
-  border: 0;
-  background: none;
-  color: var(--dim);
-  padding: 7px;
-}
 .source-subhead {
   display: flex;
   align-items: center;
@@ -662,17 +597,6 @@
 .source-subhead .source-actions { margin-left: auto; }
 .source-subhead:not(:has(.source-meta)) .source-actions { margin-left: 0; }
 .grading-context { display: inline-flex; align-items: center; gap: 4px; }
-.submission-detail button.instruction-source {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  min-height: 28px;
-  padding: 0;
-  border: 0;
-  color: var(--action);
-  background: transparent;
-}
-.submission-detail button.instruction-source:hover { background: var(--selected); }
 .instruction-quote blockquote {
   margin: 8px 0 0;
   padding-left: 12px;
@@ -688,14 +612,6 @@
   flex-wrap: wrap;
 }
 .source-actions:empty { display: none; }
-.source-actions .link-button {
-  flex: none;
-  white-space: nowrap;
-  margin: 0;
-  padding: 6px 9px;
-  min-height: 34px;
-  font-size: 12px;
-}
 .inspector-body .passage-panel {
   flex: 1;
   border-top: 1px solid var(--border);
@@ -763,19 +679,12 @@
   margin-top: 4px;
   font-size: 12px;
 }
-.attachment-row .link-button {
-  gap: 7px;
-  white-space: nowrap;
-}
 @container (max-width: 460px) {
   .source-subhead { gap: 6px 10px; }
   .source-actions { gap: 6px; }
-  .source-actions .link-button { padding: 6px 8px; gap: 5px; }
   .source-subhead:has(.source-actions > :nth-child(3)) .source-meta { flex-basis: 60px; }
-  .source-actions:has(> :nth-child(3)) .link-button { padding-inline: 6px; }
   .attachment-row { gap: 9px; padding: 12px; }
   .attachment-row > div { flex-basis: 128px; }
-  .attachment-row .link-button { font-size: 12px; gap: 5px; padding-inline: 9px; }
 }
 .attachment-row [role="alert"] {
   flex-basis: 100%;
@@ -883,10 +792,6 @@ body:has(.library-dialog[open]) {
   }
 }
 @media (min-width: 940px) and (max-width: 1100px) {
-  .source-library .heading-actions button {
-    padding-inline: 8px;
-    gap: 5px;
-  }
   .source-library .page-heading {
     gap: 12px;
   }
@@ -951,12 +856,6 @@ body:has(.library-dialog[open]) {
     flex-wrap: wrap;
     margin-top: 0;
     width: 100%;
-  }
-  .source-library .heading-actions button {
-    flex: 1 0 auto;
-    font-size: 12px;
-    padding: 8px;
-    gap: 4px;
   }
   .inventory-header {
     padding: 14px 12px 12px;
@@ -1048,13 +947,6 @@ body:has(.library-dialog[open]) {
   .inventory .library-tabs .short-view { display: inline; }
   .inventory .library-tabs { grid-auto-columns: minmax(0, 1fr); }
 }
-.library-tools .reset-facets {
-  display: grid;
-  place-items: center;
-  padding: 6px;
-  height: 36px;
-  color: var(--action);
-}
 @media (max-width: 650px) {
   .inventory .library-tabs { flex: 0 0 100%; }
   .inventory .library-tabs button { min-width: 0; padding-inline: 1px; }
@@ -1094,4 +986,13 @@ body:has(.library-dialog[open]) {
   width: fit-content;
   max-width: 100%;
   background: linear-gradient(transparent 49%, var(--highlight-active) 50% 90%, transparent 91%);
+}
+
+.file-summary .button:not(.icon-only) {
+  margin-top: var(--space-2);
+}
+@media (max-width: 650px) {
+  .source-library .heading-actions > .button {
+    flex: 1 0 auto;
+  }
 }

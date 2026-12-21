@@ -130,6 +130,7 @@ export function WeekNav({ value }: { value: WeekControls }) {
   return (
     <nav className="week-nav" aria-label={t("Review by week", "按周复习")}>
       <button
+        className="button compact"
         aria-pressed={value.day === value.primary}
         onClick={() => value.choose(value.primary)}
       >
@@ -137,7 +138,7 @@ export function WeekNav({ value }: { value: WeekControls }) {
       </button>
       {overflow && (
         <button
-          className="week-arrow"
+          className="button compact icon-only quiet week-arrow"
           aria-label={t("Earlier weeks", "前面的周次")}
           onClick={() => move(-1)}
         >
@@ -147,6 +148,7 @@ export function WeekNav({ value }: { value: WeekControls }) {
       <div ref={row}>
         {value.reviewCount > 0 && value.primary !== "overview" && (
           <button
+            className="button compact"
             aria-pressed={value.day === "overview"}
             onClick={() => value.choose("overview")}
           >
@@ -158,7 +160,7 @@ export function WeekNav({ value }: { value: WeekControls }) {
           .map((w) => (
             <button
               key={w.day}
-              className="week-date"
+              className="button compact week-date"
               title={w.day}
               aria-pressed={w.day === value.day}
               onClick={() => value.choose(w.day)}
@@ -169,7 +171,7 @@ export function WeekNav({ value }: { value: WeekControls }) {
       </div>
       {overflow && (
         <button
-          className="week-arrow"
+          className="button compact icon-only quiet week-arrow"
           aria-label={t("Later weeks", "后面的周次")}
           onClick={() => move(1)}
         >
@@ -218,7 +220,7 @@ export function QuestionPicker({
     >
       <button
         aria-expanded={open}
-        className="question-trigger"
+        className="button compact question-trigger"
         onClick={() => setOpen(!open)}
       >
         <Route size={16} />

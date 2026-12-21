@@ -1,5 +1,3 @@
-.student-trigger,
-.student-book .study-row button,
 .student-depth,
 .student-grant,
 .student-find {
@@ -191,10 +189,5 @@ dialog.study-dialog:has(> .student-book .student-picker) {
   }
   .student-scroll {
     max-height: 32dvh;
-  }
-}
-@media (max-width: 560px) {
-  .graph-heading-actions:has(.student-trigger) .insights-trigger {
-    grid-column: auto;
   }
 }

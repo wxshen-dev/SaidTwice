@@ -121,6 +121,7 @@ export function CategoryDialog({
       <header>
         <h2>{title}</h2>
         <button
+          className="button icon-only quiet"
           disabled={!!busy}
           aria-label={t("Close", "关闭")}
           onClick={close}
@@ -195,10 +196,10 @@ export function CategoryDialog({
                 </p>
               )}
               <div className="organize-actions">
-                <button type="button" onClick={() => setEditing(null)}>
+                <button className="button" type="button" onClick={() => setEditing(null)}>
                   {t("Cancel", "取消")}
                 </button>
-                <button className="primary" disabled={!!busy}>
+                <button className="button primary" disabled={!!busy}>
                   {t("Save category", "保存分类")}
                 </button>
               </div>
@@ -267,11 +268,11 @@ export function CategoryDialog({
                 )}
               </label>
               <div className="organize-actions">
-                <button type="button" onClick={() => setEditing("new")}>
+                <button className="button" type="button" onClick={() => setEditing("new")}>
                   <Plus size={14} />
                   {t("New subcategory", "新增子类")}
                 </button>
-                <button className="primary" disabled={!!busy}>
+                <button className="button primary" disabled={!!busy}>
                   {t("Save choice", "保存选择")}
                 </button>
               </div>
@@ -279,7 +280,7 @@ export function CategoryDialog({
           ) : screen === "categories" ? (
             <>
               <div className="category-intro">
-                <button className="primary" onClick={() => setEditing("new")}>
+                <button className="button primary" onClick={() => setEditing("new")}>
                   <Plus size={14} />
                   {t("New subcategory", "新增子类")}
                 </button>

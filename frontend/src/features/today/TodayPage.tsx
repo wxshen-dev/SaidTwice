@@ -69,7 +69,7 @@ export function Today() {
           <p role="alert">
             {t("Couldn't load the schedule.", "无法加载日程。")}{" "}
             <button
-              className="study-btn"
+              className="button"
               onClick={() => {
                 setFailed(false);
                 retry((n) => n + 1);
@@ -210,6 +210,7 @@ function Agenda({ data }: { data: AgendaPage }) {
         <h1 lang="en">Today</h1>
         <div className="agenda-range">
           <button
+            className="button icon-only quiet"
             disabled={previous == null}
             aria-label={t("Previous", "上一段")}
             onClick={() => go(view, previous)}
@@ -220,6 +221,7 @@ function Agenda({ data }: { data: AgendaPage }) {
             {title}
           </strong>
           <button
+            className="button icon-only quiet"
             disabled={next == null}
             aria-label={t("Next", "下一段")}
             onClick={() => go(view, next)}
@@ -227,7 +229,7 @@ function Agenda({ data }: { data: AgendaPage }) {
             <ChevronRight size={18} />
           </button>
           <button
-            className="agenda-reset"
+            className="button agenda-reset"
             disabled={
               view !== "term" && (view === "week" ? start : anchor) === today
             }

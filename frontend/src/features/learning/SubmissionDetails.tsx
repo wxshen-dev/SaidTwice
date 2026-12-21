@@ -172,7 +172,7 @@ function InstructionSource({ quote }: { quote: string }) {
   return (
     <>
       <button
-        className="instruction-source"
+        className="button compact icon-only quiet instruction-source"
         aria-label={t("Show course instructions", "显示课程要求")}
         popoverTarget={id}
         title={t("View course instructions", "查看课程要求")}
@@ -181,6 +181,7 @@ function InstructionSource({ quote }: { quote: string }) {
       </button>
       <div popover="auto" className="name-popover instruction-quote" id={id}>
         <button
+          className="button compact icon-only quiet"
           popoverTarget={id}
           popoverTargetAction="hide"
           aria-label={t("Close course instructions", "关闭课程要求")}

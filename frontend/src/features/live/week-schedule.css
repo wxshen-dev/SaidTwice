@@ -14,7 +14,6 @@
 .schedule-tools,
 .week-controls,
 .week-controls > div,
-.week-controls button,
 .class-row,
 .week-empty,
 .setup-title {
@@ -28,11 +27,6 @@
   padding: 13px var(--pad);
   gap: 18px;
 }
-.schedule-tools button {
-  min-height: 36px;
-  white-space: nowrap;
-  font-size: 13px;
-}
 .week-controls {
   font-size: 13px;
 }
@@ -41,15 +35,6 @@
 }
 .week-controls strong {
   white-space: nowrap;
-}
-.week-controls button {
-  padding: 6px 10px;
-  justify-content: center;
-}
-.week-controls button[aria-pressed="true"] {
-  background: var(--action);
-  color: var(--ink-light);
-  border-color: var(--action);
 }
 .class-list {
   max-height: 432px;
@@ -170,15 +155,10 @@
   overflow-wrap: anywhere;
 }
 .context-line .context-retry {
-  background: none;
-  color: var(--error);
-  font-size: inherit;
-  line-height: 1.35;
+  color: var(--button-danger);
   text-decoration: underline;
-  border: 0;
-  padding: 0;
 }
-.context-line .study-btn,
+.context-line .button,
 .context-line > svg,
 .context-line strong {
   flex: none;
@@ -187,7 +167,7 @@
   padding: 0;
   border: none;
 }
-.live-preparation .session-setup .context-line .study-btn {
+.live-preparation .session-setup .context-line .button {
   margin-left: 4px;
 }
 .live-preparation .session-setup .live-controls {
@@ -273,7 +253,7 @@
   .live-preparation .session-setup .live-controls {
     justify-content: start;
   }
-  .live-preparation .session-setup .context-line .study-btn {
+  .live-preparation .session-setup .context-line .button {
     margin-left: auto;
   }
   .live-preparation .session-setup .live-controls label {
@@ -294,21 +274,17 @@
   .week-controls:has(button + button) {
     width: 100%;
   }
-  .schedule-tools:has(.week-controls button + button) > .study-btn {
+  .schedule-tools:has(.week-controls button + button) > .button {
     margin-left: auto;
   }
   .context-line > span {
     order: 1;
   }
-  .live-preparation .session-setup .context-line .study-btn {
+  .live-preparation .session-setup .context-line .button {
     order: 2;
   }
   .live-preparation .session-setup .context-line {
     min-height: 34px;
-  }
-  .schedule-tools button {
-    font-size: 12px;
-    padding: 6px;
   }
   .class-row .class-pick {
     grid-template-columns: auto 1fr auto;
@@ -364,15 +340,8 @@
   color: var(--muted);
 }
 
-.live-preparation .session-ready .link-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 36px;
-  font-size: 13px;
-}
 @media (max-width: 760px) {
-  .live-preparation .session-ready .link-button {
+  .live-preparation .session-ready a.button {
     flex: 1 1 auto;
   }
 }

@@ -122,11 +122,11 @@ function CourseForm({
       </p>
       {error && <p role="alert">{error}</p>}
       <footer>
-        <button type="button" disabled={busy} onClick={back}>
+        <button className="button" type="button" disabled={busy} onClick={back}>
           {t("Back", "返回")}
         </button>
         <button
-          className="primary"
+          className="button primary"
           disabled={busy || (!course && !name.trim())}
         >
           {busy
@@ -330,7 +330,7 @@ export function CourseDialog({ course, terms, open, refresh, close }: Props) {
             ))}
           </ol>
           <footer>
-            <button onClick={back}>
+            <button className="button" onClick={back}>
               {t("Back to details", "返回课程信息")}
             </button>
           </footer>
@@ -343,10 +343,10 @@ export function CourseDialog({ course, terms, open, refresh, close }: Props) {
             showDates={() => setStep("dates")}
           />
           <footer>
-            <button onClick={() => setStep("form")}>
+            <button className="button" onClick={() => setStep("form")}>
               {t("Edit", "更正信息")}
             </button>
-            <button className="primary" onClick={() => open(course)}>
+            <button className="button primary" onClick={() => open(course)}>
               {t("Open materials", "进入课程资料")}
               <ArrowRight size={16} />
             </button>

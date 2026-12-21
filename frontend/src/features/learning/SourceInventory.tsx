@@ -89,6 +89,7 @@ function Pager({
   return (
     <div className="library-pages">
       <button
+        className="button compact"
         disabled={!offset}
         onClick={() => onMove(Math.max(0, offset - limit))}
       >
@@ -98,6 +99,7 @@ function Pager({
         {offset + 1}–{Math.min(offset + limit, total)} of {total}
       </span>
       <button
+        className="button compact"
         disabled={offset + limit >= total}
         onClick={() => onMove(offset + limit)}
       >
@@ -293,6 +295,7 @@ export function SourceInventory({
             />
             {input && (
               <button
+                className="button compact icon-only quiet"
                 aria-label={t("Clear search", "清除搜索")}
                 onClick={() => setInput("")}
               >
@@ -302,7 +305,7 @@ export function SourceInventory({
           </div>
           {facetCount > 0 && (
             <button
-              className="reset-facets"
+              className="button compact icon-only quiet reset-facets"
               title={t("Clear filters", "清除筛选")}
               aria-label={t("Clear active filters", "清除当前筛选")}
               onClick={() => onQuery(clearFacets)}
@@ -312,7 +315,7 @@ export function SourceInventory({
           )}
           {page && canFilter(page, query) && (
             <button
-              className="facets-button"
+              className="button facets-button"
               onClick={onFilters}
               aria-pressed={facetCount > 0}
               aria-haspopup="dialog"
@@ -530,7 +533,7 @@ export function SourceInventory({
                       : t("Your library is empty", "暂无资料")}
               </strong>
               {facetCount > 0 && query.search ? (
-                <button onClick={onReset}>
+                <button className="button" onClick={onReset}>
                   {t("Clear search and filters", "清除搜索和筛选")}
                 </button>
               ) : !filtering && !week && !work ? (

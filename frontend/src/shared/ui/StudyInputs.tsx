@@ -34,7 +34,7 @@ export function StudyDialog({
     >
       <header>
         <h2>{title}</h2>
-        <button onClick={onClose} aria-label={t("Close", "关闭")}>
+        <button className="button icon-only quiet" onClick={onClose} aria-label={t("Close", "关闭")}>
           <X size={16} />
         </button>
       </header>
@@ -129,6 +129,7 @@ export function SourcePicker({
           placeholder={t("Find on this page", "搜索本页资料")}
         />
         <button
+          className="button"
           disabled={!filtered.length}
           onClick={() =>
             change(
@@ -179,10 +180,10 @@ export function SourcePicker({
       </p>
       {(offset > 0 || more) && (
         <div className="study-row">
-          <button disabled={!offset} onClick={() => setOffset(offset - 100)}>
+          <button className="button" disabled={!offset} onClick={() => setOffset(offset - 100)}>
             {t("Previous", "上一页")}
           </button>
-          <button disabled={!more} onClick={() => setOffset(offset + 100)}>
+          <button className="button" disabled={!more} onClick={() => setOffset(offset + 100)}>
             {t("Next", "下一页")}
           </button>
         </div>

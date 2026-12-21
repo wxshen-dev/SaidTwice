@@ -66,6 +66,7 @@ export function StudyExplanation({
           {parts.length > 1 && (
             <div>
               <button
+                className="button compact icon-only quiet"
                 type="button"
                 aria-label={t("Previous part", "上一项")}
                 disabled={!index}
@@ -77,6 +78,7 @@ export function StudyExplanation({
                 {index + 1} / {parts.length}
               </small>
               <button
+                className="button compact icon-only quiet"
                 type="button"
                 aria-label={t("Next part", "下一项")}
                 disabled={index === parts.length - 1}

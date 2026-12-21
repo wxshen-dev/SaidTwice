@@ -33,7 +33,7 @@ export function AutoSync() {
         <h3 id="auto-title">{t("Canvas auto-sync", "Canvas 自动同步")}</h3>
         {(enabled || paused) && (
           <button
-            className="study-btn"
+            className="button"
             disabled={busy}
             onClick={() => void disable()}
           >
@@ -41,7 +41,7 @@ export function AutoSync() {
           </button>
         )}
         <button
-          className="study-btn"
+          className="button"
           disabled={busy || !activity}
           onClick={() => setOpen(true)}
         >
@@ -88,6 +88,7 @@ export function AutoSync() {
         <p role="alert">
           {t("Couldn’t verify auto-sync settings.", "无法确认自动同步设置。")}{" "}
           <button
+            className="button"
             onClick={() => {
               setFailed(false);
               refresh();
@@ -256,18 +257,18 @@ function Policies({ enabled, close }: { enabled: boolean; close: () => void }) {
               "无法读取或保存设置，请重试。",
             )}{" "}
             {!prefs && (
-              <button onClick={() => retry((n) => n + 1)}>
+              <button className="button" onClick={() => retry((n) => n + 1)}>
                 {t("Retry", "重试")}
               </button>
             )}
           </p>
         )}
         <footer className="auto-row">
-          <button disabled={busy} onClick={close}>
+          <button className="button" disabled={busy} onClick={close}>
             {t("Cancel", "取消")}
           </button>
           <button
-            className="primary"
+            className="button primary"
             disabled={!items.length || busy}
             onClick={() => void save()}
           >

@@ -159,7 +159,7 @@ export function LensPage({ course }: { course: Course | null }) {
           {error && (
             <div className="error-banner" role="alert">
               {error}
-              <button onClick={() => setRevision((value) => value + 1)}>
+              <button className="button" onClick={() => setRevision((value) => value + 1)}>
                 {t("Retry", "重试")}
               </button>
             </div>
@@ -178,7 +178,7 @@ export function LensPage({ course }: { course: Course | null }) {
                     "暂无已识别的教学重点",
                   )}
                 </h2>
-                <Link className="link-button" to="/knowledge">
+                <Link className="button" to="/knowledge">
                   {t("Open Knowledge", "打开知识地图")}
                 </Link>
               </section>
@@ -366,6 +366,7 @@ export function LensPage({ course }: { course: Course | null }) {
                         {(data?.total ?? 0) > 100 && (
                           <div className="lens-pagination">
                             <button
+                              className="button compact"
                               disabled={offset === 0}
                               onClick={() =>
                                 setOffset(Math.max(0, offset - 100))
@@ -379,6 +380,7 @@ export function LensPage({ course }: { course: Course | null }) {
                               {data?.total}
                             </span>
                             <button
+                              className="button compact"
                               disabled={offset + 100 >= (data?.total ?? 0)}
                               onClick={() => setOffset(offset + 100)}
                             >
@@ -430,7 +432,7 @@ export function LensPage({ course }: { course: Course | null }) {
                           )}
                           <div className="lens-inspector-actions">
                             <Link
-                              className="primary"
+                              className="button primary"
                               to={`/knowledge/recall?concept=${selected.concept_id}`}
                             >
                               {t("Open concept", "打开概念")}
@@ -637,7 +639,7 @@ export function LensPage({ course }: { course: Course | null }) {
                           />
                         </label>
                         <button
-                          className="primary"
+                          className="button primary"
                           disabled={busy || !graph?.nodes.length}
                         >
                           {t("Save source-backed signal", "保存重点")}

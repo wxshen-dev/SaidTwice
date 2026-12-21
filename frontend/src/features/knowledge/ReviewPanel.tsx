@@ -63,7 +63,7 @@ export function Originals({
     <>
       <button
         type="button"
-        className="original-trigger"
+        className="button compact original-trigger"
         onClick={() => setOpen(true)}
       >
         <BookOpen size={15} />
@@ -151,11 +151,11 @@ export function PriorityReview({
                   <p className="review-prompt">{prose(n.signal.title)}</p>
                 )}
               <div className="review-actions">
-                <button className="primary" onClick={() => open(n)}>
+                <button className="button primary" onClick={() => open(n)}>
                   {t("Review concept", "复习概念")} <ChevronRight size={14} />
                 </button>
                 {n.signal && (
-                  <button onClick={() => setSource(n)}>
+                  <button className="button" onClick={() => setSource(n)}>
                     <BookOpen size={15} />
                     {t("Sources", "原文")}
                   </button>

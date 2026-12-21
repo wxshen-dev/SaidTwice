@@ -666,7 +666,7 @@ function ClassroomSession({
               </span>
             )}
             {session && !settingUp && (
-              <button onClick={() => setFocusMode((value) => !value)}>
+              <button className="button" onClick={() => setFocusMode((value) => !value)}>
                 {focusMode
                   ? t("Exit focus mode", "退出专注")
                   : t("Focus mode", "专注模式")}
@@ -674,7 +674,7 @@ function ClassroomSession({
             )}
             {ended && !settingUp && (
               <button
-                className="primary"
+                className="button primary"
                 onClick={() => {
                   setPermission(false);
                   setSettingUp(true);
@@ -684,7 +684,7 @@ function ClassroomSession({
               </button>
             )}
             {session && !ended && mode === "discussion_support" && (
-              <button className="study-btn" onClick={() => setPreparing(true)}>
+              <button className="button" onClick={() => setPreparing(true)}>
                 {brief
                   ? t("Class brief ✓", "课堂背景 ✓")
                   : t("Prepare class", "准备课堂")}
@@ -693,11 +693,11 @@ function ClassroomSession({
             {session?.status === "running" && (
               <>
                 {session.origin !== "manual" && (
-                  <button disabled={busy} onClick={() => void pause()}>
+                  <button className="button" disabled={busy} onClick={() => void pause()}>
                     {t("Pause", "暂停")}
                   </button>
                 )}
-                <button disabled={busy} onClick={() => void end()}>
+                <button className="button danger" disabled={busy} onClick={() => void end()}>
                   {t("End class", "结束课堂")}
                 </button>
               </>
@@ -705,13 +705,13 @@ function ClassroomSession({
             {session?.status === "paused" && (
               <>
                 <button
-                  className="primary"
+                  className="button primary"
                   disabled={busy}
                   onClick={() => void resume()}
                 >
                   {t("Resume", "继续")}
                 </button>
-                <button disabled={busy} onClick={() => void end()}>
+                <button className="button danger" disabled={busy} onClick={() => void end()}>
                   {t("End class", "结束课堂")}
                 </button>
               </>
@@ -846,7 +846,7 @@ function ClassroomSession({
                   <div className="study-row">
                     {setup.slot?.canvas_url && (
                       <a
-                        className="link-button"
+                        className="button"
                         href={setup.slot.canvas_url}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -856,6 +856,7 @@ function ClassroomSession({
                     )}
                     {ended && (
                       <button
+                        className="button"
                         onClick={() => {
                           setPermission(false);
                           setSettingUp(false);
@@ -866,7 +867,7 @@ function ClassroomSession({
                       </button>
                     )}
                     <button
-                      className="primary"
+                      className="button primary"
                       disabled={
                         busy ||
                         !permission ||
@@ -925,7 +926,7 @@ function ClassroomSession({
                       </h2>
                       {session && (
                         <button
-                          className="study-btn translate-button"
+                          className="button translate-button"
                           aria-pressed={captions.enabled}
                           disabled={captions.pending}
                           onClick={() => void captions.toggle()}
@@ -1011,6 +1012,7 @@ function ClassroomSession({
                     <footer>
                       {total > 100 && session?.status === "ended" && (
                         <button
+                          className="button compact"
                           disabled={busy || offset + 100 >= total}
                           onClick={() => void transcriptPage(offset + 100)}
                         >
@@ -1025,6 +1027,7 @@ function ClassroomSession({
                       </span>
                       {total > 100 && session?.status === "ended" && (
                         <button
+                          className="button compact"
                           disabled={busy || offset === 0}
                           onClick={() => void transcriptPage(offset - 100)}
                         >
@@ -1062,7 +1065,7 @@ function ClassroomSession({
                               />
                             </label>
                             <button
-                              className="primary"
+                              className="button primary"
                               disabled={busy || !fixtureText.trim()}
                             >
                               {t("Save finalized fixture text", "保存测试文本")}
@@ -1242,6 +1245,7 @@ function ClassroomSession({
                               />
                             </label>
                             <button
+                              className="button"
                               disabled={
                                 busy || !reviewSegment || !reviewConcept
                               }

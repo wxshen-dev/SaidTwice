@@ -89,7 +89,7 @@ export function Results({
                   )}
           </p>
           {first.lost > 0 && !empty && (
-            <button className="link" onClick={() => open(first.i)}>
+            <button className="text-action" onClick={() => open(first.i)}>
               {t("Review question ", "查看第 ")}
               {first.i + 1}
               {t("", " 题")}
@@ -156,7 +156,7 @@ export function Results({
                 )}{" "}
           {t("Practice scores only.", "分数仅供练习。")}
         </p>
-        <button className="btn" onClick={generate}>
+        <button className="button" onClick={generate}>
           <RotateCcw size={16} />
           {t("New mock", "再生成一套")}
         </button>
@@ -293,12 +293,12 @@ export function Records({ desk, api, open, retest, onlyGaps = false }: Lists) {
                   {g.score} / {g.total}
                 </strong>
                 {g.resolved_by ? (
-                  <button className="link" onClick={() => open(g.resolved_by!)}>
+                  <button className="text-action" onClick={() => open(g.resolved_by!)}>
                     {t("See retest", "查看复测")}
                   </button>
                 ) : (
                   <button
-                    className="link"
+                    className="text-action"
                     disabled={desk.policy === "prohibited"}
                     onClick={() => retest(g)}
                   >
@@ -317,7 +317,7 @@ export function Records({ desk, api, open, retest, onlyGaps = false }: Lists) {
         )}
         {current.more && (
           <button
-            className="link"
+            className="text-action"
             disabled={busy}
             onClick={() => void load(mode, true)}
           >

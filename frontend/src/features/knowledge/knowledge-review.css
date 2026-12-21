@@ -113,16 +113,6 @@
   overflow-wrap: anywhere;
   margin: 0;
 }
-.graph-inspector-body .concept-title button,
-.original-trigger,
-.review-actions button,
-.review-actions a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  white-space: nowrap;
-}
 .review-actions,
 .review-title {
   display: flex;
@@ -276,9 +266,6 @@
 }
 .graph-inspector-body .concept-title {
   margin-bottom: 10px;
-}
-.graph-inspector-body .concept-title button {
-  min-height: 32px;
 }
 .graph-inspector-body .concept-title h2 {
   margin-right: auto;

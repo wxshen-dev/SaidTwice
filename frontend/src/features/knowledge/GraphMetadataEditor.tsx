@@ -198,7 +198,7 @@ export function GraphMetadataEditor({
                   }
                 />
               </label>
-              <button className="primary" disabled={busy || !groupTitle.trim()}>
+              <button className="button primary" disabled={busy || !groupTitle.trim()}>
                 {t("Save group", "保存分组")}
               </button>
             </>
@@ -261,7 +261,7 @@ export function GraphMetadataEditor({
                   onChange={(event) => setRelationLabel(event.target.value)}
                 />
               </label>
-              <button className="primary" disabled={busy}>
+              <button className="button primary" disabled={busy}>
                 {t("Save relation", "保存关系")}
               </button>
             </>
@@ -292,6 +292,7 @@ export function GraphMetadataEditor({
                   ))}
               </select>
               <button
+                className="button compact"
                 onClick={() => void attachEvidence()}
                 disabled={busy || !evidenceId}
               >
@@ -300,6 +301,7 @@ export function GraphMetadataEditor({
               {evidenceTotal > 100 && (
                 <div className="lens-pagination">
                   <button
+                    className="button compact"
                     disabled={!evidenceOffset}
                     onClick={() =>
                       setEvidenceOffset(Math.max(0, evidenceOffset - 100))
@@ -313,6 +315,7 @@ export function GraphMetadataEditor({
                     {evidenceTotal}
                   </span>
                   <button
+                    className="button compact"
                     disabled={evidenceOffset + 100 >= evidenceTotal}
                     onClick={() => setEvidenceOffset(evidenceOffset + 100)}
                   >
@@ -329,6 +332,7 @@ export function GraphMetadataEditor({
                     </small>
                   </span>
                   <button
+                    className="button compact danger"
                     onClick={() => void detachEvidence(item.id)}
                     disabled={busy}
                   >

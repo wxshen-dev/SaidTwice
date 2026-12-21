@@ -27,6 +27,7 @@ import "../style.css";
 import "../shared/ui/motion.css";
 import "../shared/ui/indicators.css";
 import "../shared/ui/design/notebook.css";
+import "../shared/ui/design/buttons.css";
 
 const KnowledgeGraphPage = lazy(() =>
   import("../features/knowledge/KnowledgeGraphPage").then((module) => ({
@@ -142,7 +143,7 @@ function Workspace() {
           </div>
           {mobile && (
             <button
-              className="menu-toggle"
+              className="button icon-only menu-toggle"
               popoverTarget="course-navigation"
               aria-label={t("Navigation menu", "导航菜单")}
             >
@@ -208,7 +209,7 @@ function Workspace() {
           {courseError && (
             <div className="error-banner" role="alert">
               {t("Cannot load courses", "无法加载课程")} · {courseError}{" "}
-              <button type="button" onClick={refreshCourses}>
+              <button className="button" type="button" onClick={refreshCourses}>
                 {t("Retry", "重试")}
               </button>
             </div>

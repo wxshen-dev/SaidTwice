@@ -139,7 +139,7 @@ export function NewConceptDialog({ courseId, onClose, onSaved }: Props) {
           </label>
           {file ? (
             <div className="citation-heading">
-              <button type="button" onClick={reset}>
+              <button className="button compact" type="button" onClick={reset}>
                 {t("Change file", "更换文件")}
               </button>
               <FullName name={file.title} />
@@ -200,9 +200,11 @@ export function NewConceptDialog({ courseId, onClose, onSaved }: Props) {
                   t("No matching materials.", "找不到对应资料。")
                 ) : (
                   <>
-                    {t("Add a readable file in", "请先添加可阅读的文件，前往")}{" "}
-                    <Link to="/materials">{t("Materials", "课程资料")}</Link>{" "}
-                    first.
+                    {t("Add a readable file in ", "请先到")}
+                    <Link className="text-action" to="/materials">
+                      {t("Materials", "课程资料")}
+                    </Link>
+                    {t(" first.", "添加可阅读的文件。")}
                   </>
                 )}
               </p>
@@ -211,6 +213,7 @@ export function NewConceptDialog({ courseId, onClose, onSaved }: Props) {
           {current && current.total > current.limit && (
             <div className="citation-pages">
               <button
+                className="button compact"
                 type="button"
                 disabled={!current.offset}
                 onClick={() =>
@@ -226,6 +229,7 @@ export function NewConceptDialog({ courseId, onClose, onSaved }: Props) {
                 {current.total}
               </span>
               <button
+                className="button compact"
                 type="button"
                 disabled={current.offset + current.limit >= current.total}
                 onClick={() =>
@@ -242,6 +246,7 @@ export function NewConceptDialog({ courseId, onClose, onSaved }: Props) {
         {error && <p role="alert">{error}</p>}
         <div className="dialog-actions">
           <button
+            className="button"
             type="button"
             disabled={saving}
             onClick={() => dismiss(dialog.current, onClose)}
@@ -249,7 +254,7 @@ export function NewConceptDialog({ courseId, onClose, onSaved }: Props) {
             {t("Cancel", "取消")}
           </button>
           <button
-            className="primary"
+            className="button primary"
             disabled={saving || !chosen || !title.trim() || !summary.trim()}
           >
             {saving ? t("Saving…", "保存中…") : t("Save concept", "保存概念")}

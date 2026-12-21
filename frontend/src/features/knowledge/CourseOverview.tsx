@@ -151,7 +151,7 @@ export function CourseOverview({
     if (!count) return <small>{t("No direct evidence", "没有直接依据")}</small>;
     return (
       <button
-        className="report-cite"
+        className="text-action report-cite"
         onClick={(e) => {
           sender.current = e.currentTarget;
           select(key);
@@ -170,6 +170,7 @@ export function CourseOverview({
       <div className="report-toolbar">
         <div className="report-toggle">
           <button
+            className="button quiet"
             aria-pressed={view === "overview"}
             onClick={() => setView("overview")}
           >
@@ -177,6 +178,7 @@ export function CourseOverview({
             {t("Overview", "教学总览")}
           </button>
           <button
+            className="button quiet"
             aria-pressed={view !== "overview"}
             onClick={() => setView(report ? "evidence" : "notes")}
           >
@@ -184,7 +186,7 @@ export function CourseOverview({
             {t("Evidence", "分析依据")}
           </button>
         </div>
-        <button className="report-build" onClick={() => configure(true)}>
+        <button className="button primary report-build" onClick={() => configure(true)}>
           <NotebookPen size={16} aria-hidden />
           {t("Analyze sources", "分析资料")}
         </button>
@@ -209,7 +211,7 @@ export function CourseOverview({
           <strong>
             {t("Topic notes from Knowledge", "知识地图的主题笔记")}
           </strong>
-          <button onClick={() => setView(report ? "evidence" : "overview")}>
+          <button className="button" onClick={() => setView(report ? "evidence" : "overview")}>
             <ArrowLeft size={15} />
             {report
               ? t("Course sources", "课程依据")
@@ -233,7 +235,7 @@ export function CourseOverview({
                 </option>
               ))}
             </select>
-            <button onClick={() => setView("notes")}>
+            <button className="button" onClick={() => setView("notes")}>
               {t("Topic notes", "知识点笔记")}
             </button>
           </div>
@@ -267,7 +269,7 @@ export function CourseOverview({
             {sourceError ? (
               <p role="alert">
                 {t("Could not load sources.", "读取依据失败。")}{" "}
-                <button onClick={() => again(retry + 1)}>
+                <button className="button" onClick={() => again(retry + 1)}>
                   {t("Retry", "重试")}
                 </button>
               </p>
@@ -288,7 +290,7 @@ export function CourseOverview({
         {error ? (
           <p role="alert">
             {t("Could not load the course analysis.", "未能读取教学分析。")}{" "}
-            <button onClick={() => reload(revision + 1)}>
+            <button className="button" onClick={() => reload(revision + 1)}>
               {t("Retry", "重试")}
             </button>
           </p>
@@ -314,6 +316,7 @@ export function CourseOverview({
             >
               {order.map((id, i) => (
                 <button
+                  className="button"
                   key={id}
                   aria-label={labels[id]}
                   onClick={() => {

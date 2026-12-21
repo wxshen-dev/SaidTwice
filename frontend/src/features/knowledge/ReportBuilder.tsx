@@ -104,7 +104,7 @@ export function ReportBuilder({
         {error ? (
           <p role="alert">
             {t("Cannot open materials.", "资料读取失败。")}{" "}
-            <button onClick={() => retry(revision + 1)}>
+            <button className="button" onClick={() => retry(revision + 1)}>
               {t("Retry", "重试")}
             </button>
           </p>
@@ -160,12 +160,14 @@ export function ReportBuilder({
             {(page > 0 || rows.more) && (
               <div className="study-row">
                 <button
+                  className="button"
                   disabled={!page || busy}
                   onClick={() => turn(page - 100)}
                 >
                   {t("Previous", "上一页")}
                 </button>
                 <button
+                  className="button"
                   disabled={!rows.more || busy}
                   onClick={() => turn(page + 100)}
                 >
@@ -192,7 +194,7 @@ export function ReportBuilder({
             </span>
           )}
           <button
-            className="primary"
+            className="button primary"
             disabled={busy || !count || count > 50}
             onClick={generate}
           >

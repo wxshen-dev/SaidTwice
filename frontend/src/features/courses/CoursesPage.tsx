@@ -53,7 +53,7 @@ function TermPicker({
   return (
     <>
       <button
-        className="shelf-paper term-button"
+        className="button large term-button"
         {...picker.trigger}
         title={label(value)}
         aria-label={t("Term", "学期") + " · " + label(value)}
@@ -161,7 +161,7 @@ function FolderCard({
         </span>
       )}
       <button
-        className="file-info"
+        className="button icon-only quiet file-info"
         aria-label={t("Course details", "课程信息") + " · " + label}
         title={t("Course details", "课程信息")}
         onClick={details}
@@ -255,7 +255,7 @@ export function Courses({
               <TermPicker terms={terms} value={term} choose={setFilter} />
             )}
             <button
-              className="primary shelf-add"
+              className="button primary large shelf-add"
               onClick={() => setModal("add")}
               disabled={!courses}
             >

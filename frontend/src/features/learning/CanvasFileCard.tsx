@@ -48,7 +48,7 @@ export function CanvasFileCard({ file, courseId, materialId, onSaved }: Props) {
       ) : file.extension !== "pdf" ? (
         <small>{t("Sync to restore", "同步以恢复")}</small>
       ) : (
-        <button className="link-button" disabled={busy} onClick={save}>
+        <button className="button" disabled={busy} onClick={save}>
           <Download size={14} />
           {busy ? t("Saving…", "保存中…") : t("Save PDF", "保存 PDF")}
         </button>

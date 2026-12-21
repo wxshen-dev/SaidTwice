@@ -138,7 +138,7 @@ export function AnalyzeCategories({
           </label>
           <div className="organize-actions">
             <button
-              className="primary"
+              className="button primary"
               disabled={!consent || !count || count > 500}
             >
               {t("Generate suggestions (", "生成建议（")}
@@ -226,6 +226,7 @@ export function CategoryReview({
           </label>
           {pending && (
             <button
+              className="button"
               disabled={!selected.length || busy}
               onClick={() => decide(selected, "dismiss")}
             >
@@ -233,7 +234,7 @@ export function CategoryReview({
             </button>
           )}
           <button
-            className="primary"
+            className="button primary"
             disabled={!selected.length || busy}
             onClick={() => decide(selected, pending ? "accept" : "undo")}
           >
@@ -300,6 +301,7 @@ export function CategoryReview({
       {page.total > pageSize && (
         <div className="library-pages">
           <button
+            className="button compact"
             disabled={!offset}
             onClick={() => setOffset(offset - pageSize)}
           >
@@ -309,6 +311,7 @@ export function CategoryReview({
             {offset + 1}–{offset + page.items.length} of {page.total}
           </span>
           <button
+            className="button compact"
             disabled={offset + pageSize >= page.total}
             onClick={() => setOffset(offset + pageSize)}
           >

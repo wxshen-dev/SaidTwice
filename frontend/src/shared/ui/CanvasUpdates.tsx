@@ -177,7 +177,7 @@ function Recent({
       {failed && (
         <p role="alert">
           {t("Couldn’t update the list.", "无法更新列表。")}{" "}
-          <button onClick={() => reload((n) => n + 1)}>
+          <button className="button" onClick={() => reload((n) => n + 1)}>
             {t("Retry", "重试")}
           </button>
         </p>
@@ -237,12 +237,13 @@ function Recent({
           </div>
           <footer className="study-row">
             {cursor && (
-              <button disabled={busy} onClick={() => setCursor(undefined)}>
+              <button className="button" disabled={busy} onClick={() => setCursor(undefined)}>
                 {t("Latest", "最新")}
               </button>
             )}
             {page.more && (
               <button
+                className="button"
                 disabled={busy}
                 onClick={() => setCursor(page.items.at(-1)?.id)}
               >
@@ -251,7 +252,7 @@ function Recent({
             )}
             {!!page.items.length && (
               <button
-                className="primary"
+                className="button primary"
                 disabled={busy}
                 onClick={() => void read()}
               >

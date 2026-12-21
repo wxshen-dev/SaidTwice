@@ -71,7 +71,7 @@ function Match({ card, busy, send }: Props) {
             )}
           </small>
           <button
-            className="primary"
+            className="button primary"
             disabled={pairs.includes(-1) || busy}
             onClick={() => send({ action: "answer", answer: pairs })}
           >
@@ -208,7 +208,7 @@ export function Question(props: Props) {
           </small>
         </div>
         <button
-          className="check-text"
+          className="text-action"
           disabled={busy}
           onClick={() => send({ action: "pause" })}
         >
@@ -252,7 +252,7 @@ export function Question(props: Props) {
       <div className="check-row check-tools">
         <button
           disabled={busy}
-          className="check-text"
+          className="text-action"
           onClick={() => send({ action: "sources" })}
         >
           {card.source === "gpt" ? t("AI practice", "AI 练习") : "Knowledge"} ·{" "}
@@ -278,7 +278,7 @@ export function Question(props: Props) {
             </Link>
             <button
               ref={next}
-              className="primary"
+              className="button primary"
               disabled={busy}
               onClick={() => send({ action: "next" })}
             >
@@ -293,12 +293,13 @@ export function Question(props: Props) {
           <>
             <button
               disabled={busy}
-              className="check-text"
+              className="text-action"
               onClick={() => send({ action: "skip" })}
             >
               {t("Unclear question · Skip", "题意不清，跳过")}
             </button>
             <button
+              className="button"
               disabled={busy}
               onClick={() => send({ action: "answer", answer: null })}
             >

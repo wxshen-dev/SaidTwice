@@ -108,12 +108,12 @@ export function OfficeSheet({
     >
       <header>
         {source && sheet.kind !== "source" && (
-          <button onClick={leave} aria-label={t("Back", "返回")}>
+          <button className="button icon-only quiet" onClick={leave} aria-label={t("Back", "返回")}>
             <ArrowLeft size={18} />
           </button>
         )}
         <h2 id="oh-sheet-title">{title}</h2>
-        <button aria-label={t("Close", "关闭")} onClick={close}>
+        <button className="button icon-only quiet" aria-label={t("Close", "关闭")} onClick={close}>
           <X size={18} />
         </button>
       </header>
@@ -140,7 +140,7 @@ export function OfficeSheet({
                     turn.id ===
                       threads[0].rows.filter((r) => r.answer).at(-1)?.id && (
                       <p>
-                        <button disabled={busy} onClick={() => correct(turn)}>
+                        <button className="button" disabled={busy} onClick={() => correct(turn)}>
                           {t("Clarify where I’m stuck", "纠正我卡住的地方")}
                         </button>
                       </p>
@@ -229,15 +229,15 @@ export function OfficeSheet({
                     "Clear chats and notes for this course in this tab?",
                     "清除此标签页内本课的对话与学习记录？",
                   )}{" "}
-                  <button disabled={busy} onClick={clear}>
+                  <button className="button danger" disabled={busy} onClick={clear}>
                     {t("Clear", "确认清除")}
                   </button>{" "}
-                  <button onClick={() => confirm(false)}>
+                  <button className="button" onClick={() => confirm(false)}>
                     {t("Cancel", "取消")}
                   </button>
                 </p>
               ) : (
-                <button onClick={() => confirm(true)} disabled={busy}>
+                <button className="button" onClick={() => confirm(true)} disabled={busy}>
                   {t("Clear course chats", "清除本课对话")}
                 </button>
               )}
@@ -263,7 +263,7 @@ export function OfficeSheet({
             <p className="oh-excerpt">{source.text}</p>
             <div className="oh-buttons">
               <button
-                className="primary"
+                className="button primary"
                 disabled={busy}
                 onClick={() => pin(source)}
               >
@@ -345,6 +345,7 @@ function Find({
       />
       <div className="oh-buttons">
         <button
+          className="button"
           disabled={!offset || !results}
           onClick={() => page(offset - 12)}
         >
@@ -361,6 +362,7 @@ function Find({
             : "—"}
         </span>
         <button
+          className="button"
           disabled={!results || offset + 12 >= results.total}
           onClick={() => page(offset + 12)}
         >
@@ -368,7 +370,7 @@ function Find({
         </button>
       </div>
       {error ? (
-        <button onClick={() => refresh(retry + 1)}>
+        <button className="button" onClick={() => refresh(retry + 1)}>
           {t("Search failed. Retry", "搜索失败，重试")}
         </button>
       ) : !results ? (

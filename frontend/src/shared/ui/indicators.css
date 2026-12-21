@@ -27,20 +27,6 @@
   flex: 1;
   gap: 4px;
 }
-.full-name button[popoverTarget] {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 32px;
-  height: 32px;
-  color: var(--action);
-  background: transparent;
-  border: 0;
-  padding: 0;
-}
-.full-name button[popoverTarget]:hover {
-  background: var(--selected);
-}
 .name-popover {
   width: min(420px, calc(100vw - 32px));
   max-height: 55dvh;

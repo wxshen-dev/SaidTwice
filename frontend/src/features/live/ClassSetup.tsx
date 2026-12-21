@@ -209,14 +209,14 @@ export function ClassSetup({
         <div className="context-line">
           <Files size={16} />
           <strong>{t("Class background", "课堂背景")}</strong>
-          <button disabled={loading} className="study-btn" onClick={open}>
+          <button disabled={loading} className="button" onClick={open}>
             <Plus size={14} />
             {t("Review or add", "查看或补充")}
           </button>
           {issue ? (
             <span role="alert">
               <button
-                className="context-retry"
+                className="text-action context-retry"
                 title={issue}
                 aria-label={
                   t("Retry loading class background", "重试加载课堂背景") +

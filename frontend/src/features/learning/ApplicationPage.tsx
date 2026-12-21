@@ -192,7 +192,7 @@ export function ApplicationPage({ course }: { course: Course | null }) {
       <Heading
         course={course}
         title={t("Exam Prep · Application", "考试准备 · 灵活应用")}
-        action={<Link className="link-button" to="/exam">Exam Prep</Link>}
+        action={<Link className="button" to="/exam">Exam Prep</Link>}
       />
       {!course ? (
         <CourseNeeded />
@@ -253,7 +253,7 @@ export function ApplicationPage({ course }: { course: Course | null }) {
                   {!question ? (
                     <div className="practice-empty">
                       <button
-                        className="primary"
+                        className="button primary"
                         type="button"
                         disabled={busy}
                         onClick={() => void publish()}
@@ -310,7 +310,7 @@ export function ApplicationPage({ course }: { course: Course | null }) {
                             </select>
                           </label>
                           <button
-                            className="primary"
+                            className="button primary"
                             disabled={
                               busy ||
                               !answer.trim() ||
@@ -323,6 +323,7 @@ export function ApplicationPage({ course }: { course: Course | null }) {
                             )}
                           </button>
                           <button
+                            className="button"
                             type="button"
                             disabled={busy}
                             onClick={() => {
@@ -408,7 +409,7 @@ export function ApplicationPage({ course }: { course: Course | null }) {
                               self-checked
                             </strong>
                             <button
-                              className="primary"
+                              className="button primary"
                               type="button"
                               disabled={busy}
                               onClick={() => void saveReview()}
@@ -442,6 +443,7 @@ export function ApplicationPage({ course }: { course: Course | null }) {
                           </small>
                         </span>
                         <button
+                          className="button"
                           type="button"
                           disabled={busy}
                           onClick={() => void openResult(item)}
@@ -463,7 +465,7 @@ export function ApplicationPage({ course }: { course: Course | null }) {
                     <>
                       <ClipboardCheck size={21} aria-hidden="true" />
                       <strong>{t("No application questions yet", "还没有应用练习题")}</strong>
-                      <Link className="link-button" to="/knowledge">
+                      <Link className="button" to="/knowledge">
                         {t("Open map", "知识地图")}
                       </Link>
                     </>

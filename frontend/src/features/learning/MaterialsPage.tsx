@@ -339,7 +339,7 @@ function Library({ course }: { course: Course }) {
           <div className="heading-actions">
             {!!page?.review_count && (
               <button
-                className="link-button"
+                className="button"
                 disabled={!!busy}
                 onClick={() => setPanel("review")}
               >
@@ -349,7 +349,7 @@ function Library({ course }: { course: Course }) {
             )}
             {query.view === "work" && summary?.linked ? (
               <button
-                className="primary"
+                className="button primary"
                 disabled={!!busy || running}
                 onClick={() => void checkSubmissions()}
               >
@@ -372,7 +372,7 @@ function Library({ course }: { course: Course }) {
                   }}
                 />
                 <button
-                  className="link-button"
+                  className="button"
                   disabled={!!busy}
                   onClick={() => file.current?.click()}
                 >
@@ -394,7 +394,7 @@ function Library({ course }: { course: Course }) {
         summary?.last_sync?.sync_failed && (
           <div className="error-banner" role="alert">
             {t("Canvas couldn’t finish syncing.", "Canvas 同步中断。")}{" "}
-            <button onClick={() => void sync("retry")}>
+            <button className="button" onClick={() => void sync("retry")}>
               {t("Retry failed items", "重试失败项")}
             </button>
           </div>
@@ -403,7 +403,7 @@ function Library({ course }: { course: Course }) {
         <div className="error-banner" role="alert">
           {error}
           {!page && (
-            <button onClick={() => change(initial)}>
+            <button className="button" onClick={() => change(initial)}>
               {t("Reset view", "重置视图")}
             </button>
           )}

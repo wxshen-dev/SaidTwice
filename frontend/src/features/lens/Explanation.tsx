@@ -152,6 +152,7 @@ export function Explanation({
           )}
           {sources.map((s, i) => (
             <button
+              className="text-action"
               key={s.id}
               type="button"
               title={s.title}
@@ -254,6 +255,7 @@ export function SelectionMenu({
             t("Why?", "为什么"),
           ].map((s, i) => (
             <button
+              className="button compact"
               key={s}
               onClick={() => {
                 onFocus(sel.value, prompts(t)[i]);

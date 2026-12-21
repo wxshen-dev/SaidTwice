@@ -47,7 +47,7 @@ function Item({ item, course }: { item: ReferenceItem; course: number }) {
           <strong>{item.title}</strong>
           {html || lecture ? (
             <a
-              className="link-button"
+              className="button"
               href={`/materials?course=${course}&material=${file}${item.passage_id ? "&passage=" + item.passage_id : ""}`}
               target="_blank"
               rel="noreferrer"
@@ -152,7 +152,7 @@ export function References({
           <div className="ref-buttons">
             {enabled && mode === "ready" && (
               <button
-                className="link-button"
+                className="button"
                 onClick={() => {
                   setError("");
                   setMode("consent");
@@ -162,7 +162,7 @@ export function References({
               </button>
             )}
             <button
-              className={pack ? "link-button primary" : "link-button"}
+              className={pack ? "button primary" : "button"}
               disabled={downloading}
               onClick={download}
               title={t(
@@ -225,13 +225,13 @@ export function References({
               </p>
             )}
             <div className="ref-buttons">
-              <button className="link-button primary" onClick={find}>
+              <button className="button primary" onClick={find}>
                 <Sparkles size={15} />
                 {t("Find with Codex", "用 Codex 查找")}
               </button>
               {pack && (
                 <button
-                  className="link-button"
+                  className="button"
                   onClick={() => setMode("ready")}
                 >
                   {t("Cancel", "取消")}

@@ -200,7 +200,7 @@ function Desk({ course, concept }: { course: Course; concept: number }) {
         action={
           <div className="check-controls">
             {lesson && (
-              <button disabled={busy} onClick={() => progress()}>
+              <button className="button" disabled={busy} onClick={() => progress()}>
                 <ChartNoAxesGantt size={17} />
                 {localize("Progress", "分层进度")}
               </button>
@@ -221,7 +221,7 @@ function Desk({ course, concept }: { course: Course; concept: number }) {
       {issue && (
         <p role="alert">
           {issue}{" "}
-          <button className="link-button" disabled={busy} onClick={read}>
+          <button className="button" disabled={busy} onClick={read}>
             {t("Reload set", "重新读取题组")}
           </button>
         </p>
@@ -232,7 +232,7 @@ function Desk({ course, concept }: { course: Course; concept: number }) {
       {bank && !lesson && (
         <div className="panel learning-empty">
           <h2>{t("No source-backed notes yet", "还没有带出处的知识点")}</h2>
-          <Link className="link-button" to="/knowledge">
+          <Link className="button" to="/knowledge">
             {t("Open Knowledge", "打开知识地图")}
           </Link>
         </div>

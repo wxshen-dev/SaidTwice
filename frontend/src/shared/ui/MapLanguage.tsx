@@ -52,7 +52,7 @@ export function MapLanguage({
       {failed && (
         <div role="alert">
           {t("Couldn’t load translations.", "译文加载失败。")}{" "}
-          <button onClick={refresh}>{t("Retry", "重试")}</button>
+          <button className="button" onClick={refresh}>{t("Retry", "重试")}</button>
         </div>
       )}
       {children}

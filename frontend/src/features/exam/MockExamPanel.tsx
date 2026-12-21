@@ -158,7 +158,7 @@ export function MockExamPanel({ exam }: { exam: Exam }) {
           />
         </label>
         <button
-          className="primary"
+          className="button primary"
           disabled={busy || !exam.rules_source}
           onClick={() => void start()}
         >
@@ -180,6 +180,7 @@ export function MockExamPanel({ exam }: { exam: Exam }) {
           <strong>{t("Saved runs", "历史记录")}</strong>
           {runs.map((item) => (
             <button
+              className="button"
               type="button"
               key={item.id}
               disabled={busy}
@@ -242,6 +243,7 @@ export function MockExamPanel({ exam }: { exam: Exam }) {
               </label>
               {run.status === "in_progress" && (
                 <button
+                  className="button"
                   type="button"
                   disabled={busy}
                   onClick={() => void save(question.id)}
@@ -276,7 +278,7 @@ export function MockExamPanel({ exam }: { exam: Exam }) {
           ))}
           {run.status === "in_progress" && (
             <button
-              className="primary"
+              className="button primary"
               type="button"
               disabled={
                 busy || Object.keys(run.answers).length !== run.questions.length

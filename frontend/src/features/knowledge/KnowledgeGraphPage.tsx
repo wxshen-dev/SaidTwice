@@ -13,7 +13,7 @@ import { PageHeading } from "../../shared/ui/PageHeading";
 import { useMapText } from "../../shared/ui/MapLanguage";
 import { CourseMap } from "./CourseMap";
 import type { MapLane } from "./atlasLayout";
-import { Network, ListTree, Route, Search } from "lucide-react";
+import { ClipboardCheck, Network, ListTree, Plus, Route, Search } from "lucide-react";
 import { MapBuilder } from "./MapBuilder";
 import { ProfessorInsights } from "./ProfessorInsights";
 import { StudentModel } from "./StudentModel";
@@ -543,7 +543,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                         value={newGroup}
                         onChange={(event) => setNewGroup(event.target.value)}
                       />
-                      <button disabled={!newGroup.trim()}>
+                      <button className="button" disabled={!newGroup.trim()}>
                         {t("Add group", "添加分组")}
                       </button>
                     </form>
@@ -606,7 +606,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                           setRelationLabel(event.target.value)
                         }
                       />
-                      <button disabled={!selectedId || !relationTarget}>
+                      <button className="button" disabled={!selectedId || !relationTarget}>
                         {t("Save relation", "保存关系")}
                       </button>
                     </form>
@@ -626,7 +626,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                               {label(nodeById.get(edge.source_id)?.title)} →{" "}
                               {label(nodeById.get(edge.target_id)?.title)}
                             </span>
-                            <button onClick={() => void removeRelation(edge)}>
+                            <button className="button compact danger" onClick={() => void removeRelation(edge)}>
                               {t("Remove", "移除")}
                             </button>
                           </div>
@@ -635,7 +635,8 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                   </div>
                 </MapTools>
               )}
-              <button className="link-button" onClick={() => setAdding(true)}>
+              <button className="button" onClick={() => setAdding(true)}>
+                <Plus aria-hidden />
                 {t("Add concept", "添加概念")}
               </button>
               {adding && (
@@ -669,11 +670,12 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
               )}
               {graph?.nodes.length && !(weekly && anchor && selected) ? (
                 <Link
-                  className="primary graph-practice-link"
+                  className="button graph-practice-link"
                   to={
                     selectedId ? `/practice?concept=${selectedId}` : "/practice"
                   }
                 >
+                  <ClipboardCheck aria-hidden />
                   {t("Practice", "课后自查")}
                 </Link>
               ) : null}
@@ -684,7 +686,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
       {!course ? (
         <section className="panel learning-empty">
           <h2>{t("Choose a course first", "请先选择课程")}</h2>
-          <Link className="link-button" to="/courses">
+          <Link className="button" to="/courses">
             {t("Open courses", "打开课程")}
           </Link>
         </section>
@@ -693,7 +695,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
           {error && (
             <div className="error-banner" role="alert">
               {error}{" "}
-              <button onClick={() => setRevision((value) => value + 1)}>
+              <button className="button" onClick={() => setRevision((value) => value + 1)}>
                 {t("Retry", "重试")}
               </button>
             </div>
@@ -1076,12 +1078,14 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                           <div>
                             {" "}
                             <button
+                              className="button compact"
                               onClick={() => moveStep(routeStep - 1)}
                               disabled={routeStep === 0}
                             >
                               {t("Previous", "上一页")}
                             </button>
                             <button
+                              className="button compact"
                               onClick={() => moveStep(routeStep + 1)}
                               disabled={routeStep === route.steps.length - 1}
                             >
@@ -1378,12 +1382,13 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                           {progress[detail.id] && <CheckLevels levels={progress[detail.id]} />}
                           <div className="graph-inspector-actions">
                             <Link
-                              className="primary"
+                              className="button primary"
                               to={`/knowledge/recall?concept=${selectedId}`}
                             >
                               {t("Study concept", "复习概念")}
                             </Link>
                             <button
+                              className="button"
                               onClick={() => setEditing((value) => !value)}
                             >
                               {editing
@@ -1435,7 +1440,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                                   ))}
                                 </select>
                               </label>
-                              <button className="primary">
+                              <button className="button primary">
                                 {t("Save concept", "保存概念")}
                               </button>
                             </form>

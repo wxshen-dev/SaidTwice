@@ -91,7 +91,7 @@ export function WeeklyDetail({
       aria-label={t("Concept details", "概念详情")}
     >
       <header>
-        <button onClick={back}>
+        <button className="button compact quiet" onClick={back}>
           <ArrowLeft size={16} />
           {backDay === undefined
             ? t("Back to map", "返回全图")
@@ -107,6 +107,7 @@ export function WeeklyDetail({
             <strong>{label(route.question || route.title)}</strong>
             <div>
               <button
+                className="button compact quiet icon-only"
                 disabled={!step}
                 onClick={() => inspect(route.steps[step - 1].concept_id)}
                 aria-label={t("Previous step", "上一步")}
@@ -115,6 +116,7 @@ export function WeeklyDetail({
               </button>
               {step + 1} / {route.steps.length}
               <button
+                className="button compact quiet icon-only"
                 disabled={step + 1 === route.steps.length}
                 onClick={() => inspect(route.steps[step + 1].concept_id)}
                 aria-label={t("Next step", "下一步")}

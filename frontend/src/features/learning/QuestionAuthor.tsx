@@ -88,7 +88,7 @@ export function QuestionAuthor({
       <div className="practice-author-tools">
         {open ? <strong>{t("Create question", "创建题目")}</strong> : children}
         <button
-          className={open ? undefined : "primary"}
+          className={open ? "button" : "button primary"}
           type="button"
           onClick={() => void show()}
         >
@@ -197,6 +197,7 @@ export function QuestionAuthor({
                   </label>
                   {criteria.length > 1 && (
                     <button
+                      className="button compact"
                       type="button"
                       onClick={() =>
                         setCriteria((old) =>
@@ -211,6 +212,7 @@ export function QuestionAuthor({
               ))}
               <div className="practice-author-actions">
                 <button
+                  className="button"
                   type="button"
                   disabled={criteria.length >= 10}
                   onClick={() =>
@@ -223,7 +225,7 @@ export function QuestionAuthor({
                   {t("Add step", "添加步骤")}
                 </button>
                 <button
-                  className="primary"
+                  className="button primary"
                   disabled={
                     busy || (kind === "comparison" && criteria.length < 2)
                   }

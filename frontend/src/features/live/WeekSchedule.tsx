@@ -125,6 +125,7 @@ export function WeekSchedule({
             <div>
               {week !== null && (
                 <button
+                  className="button icon-only quiet"
                   aria-label={t("Previous week", "上一周")}
                   onClick={() => changeWeek(days(start, -7))}
                 >
@@ -138,6 +139,7 @@ export function WeekSchedule({
               </strong>
               {week !== null && (
                 <button
+                  className="button icon-only quiet"
                   aria-label={t("Next week", "下一周")}
                   onClick={() => changeWeek(end)}
                 >
@@ -147,13 +149,14 @@ export function WeekSchedule({
             </div>
             <div>
               <button
+                className="button"
                 aria-pressed={week !== null && start === monday(now)}
                 onClick={() => changeWeek(now)}
               >
                 {t("This week", "本周")}
               </button>
               {week !== null && (
-                <button onClick={() => changeWeek(null)}>
+                <button className="button" onClick={() => changeWeek(null)}>
                   {t("All", "全部")}
                 </button>
               )}
@@ -161,7 +164,7 @@ export function WeekSchedule({
           </div>
         )}
         <button
-          className="study-btn"
+          className="button"
           disabled={disabled || modified}
           onClick={() => setBuilding(true)}
         >
@@ -221,7 +224,7 @@ export function WeekSchedule({
                 : t("No scheduled classes", "暂无课表")}
             </span>
             {jump && (
-              <button onClick={() => changeWeek(Date.parse(jump.start))}>
+              <button className="button" onClick={() => changeWeek(Date.parse(jump.start))}>
                 {future ? t("Next class", "下节课") : t("Last class", "上节课")}
               </button>
             )}

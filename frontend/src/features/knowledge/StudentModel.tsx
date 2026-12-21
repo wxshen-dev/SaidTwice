@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, BookUser, Network, Quote } from "lucide-react";
+import { ArrowRight, NotebookTabs, Network, Quote } from "lucide-react";
 import { Link } from "react-router";
 import type { Course } from "../../shared/api";
 import {
@@ -30,11 +30,11 @@ export function StudentModel({ course, open, show, ...map }: Props) {
   return (
     <>
       <button
-        className="study-btn student-trigger"
+        className="button student-trigger"
         aria-haspopup="dialog"
         onClick={() => show(true)}
       >
-        <BookUser size={16} />
+        <NotebookTabs aria-hidden />
         {title}
       </button>
       {open &&
@@ -73,7 +73,7 @@ function useLocalRead<T>(
   const pending = failed ? (
     <p role="alert">
       {t("Could not read local records.", "无法读取本地记录。")}{" "}
-      <button onClick={() => fail(false)}>{t("Retry", "重试")}</button>
+      <button className="button" onClick={() => fail(false)}>{t("Retry", "重试")}</button>
     </p>
   ) : (
     <p role="status">{t("Loading…", "加载中…")}</p>
@@ -94,7 +94,7 @@ function Notebook({ course, ...map }: MapActions & { course: Course }) {
       <div className="insight-tools">
         <FullName name={course.name} display={course.code || course.name} />
         {data?.review && (
-          <button onClick={() => editing(!edit)}>
+          <button className="button" onClick={() => editing(!edit)}>
             {edit
               ? t("Back to review", "返回分析")
               : t("Update review", "更新分析")}
@@ -128,7 +128,7 @@ function Notebook({ course, ...map }: MapActions & { course: Course }) {
               "完成一次课后自查、模拟考试，或同步已批改的作业和考试。没有作答的能力会保留为待验证。",
             )}
           </p>
-          <Link className="study-btn" to="/practice">
+          <Link className="button" to="/practice">
             {t("Open Practice", "去练习")}
           </Link>
         </section>
@@ -250,14 +250,14 @@ function Report({
             <StudyText {...active.next_step} />
           </p>
           <div className="study-row">
-            <button onClick={() => show(true)}>
+            <button className="button" onClick={() => show(true)}>
               <Quote size={15} />
               {active.status
                 ? t("Evidence", "查看依据") + " · " + active.refs.length
                 : t("Original feedback", "查看原批注")}
             </button>
             {!!concept && (
-              <button onClick={() => onConcept(active.concept)}>
+              <button className="button" onClick={() => onConcept(active.concept)}>
                 <Network size={15} />
                 {t("Find on map", "在地图查看")}
               </button>
@@ -459,6 +459,7 @@ function Picker({
       <footer className="study-row">
         {preview && (
           <button
+            className="button"
             disabled={busy}
             onClick={() => {
               setPreview(undefined);
@@ -470,7 +471,7 @@ function Picker({
           </button>
         )}
         <button
-          className="primary"
+          className="button primary"
           onClick={proceed}
           disabled={
             busy || !keys.length || (!!preview && (!approved || !data.enabled))

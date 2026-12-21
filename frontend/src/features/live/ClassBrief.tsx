@@ -97,7 +97,7 @@ export function ClassBrief({
       {picker && discussion ? (
         <>
           <SourcePicker course={course} selected={ids} change={setIds} />
-          <button disabled={busy} onClick={() => setPicker(false)}>
+          <button className="button" disabled={busy} onClick={() => setPicker(false)}>
             {t("Done", "完成")}
           </button>
         </>
@@ -125,7 +125,7 @@ export function ClassBrief({
             </>
           )}
           {discussion && (
-            <button disabled={busy} onClick={() => setPicker(true)}>
+            <button className="button" disabled={busy} onClick={() => setPicker(true)}>
               {t("More sources for AI brief", "为 AI 摘要补充资料")}{" "}
               {ids.length || ""}
             </button>
@@ -157,7 +157,7 @@ export function ClassBrief({
             {discussion && (
               <button
                 className={
-                  lecture || ids.length || local.length > 5000 ? "primary" : ""
+                  lecture || ids.length || local.length > 5000 ? "button primary" : "button"
                 }
                 disabled={busy || (!ids.length && !local) || ids.length > 150}
                 onClick={send}
@@ -169,7 +169,7 @@ export function ClassBrief({
             )}
             {!lecture && (
               <button
-                className="primary"
+                className="button primary"
                 disabled={busy || local.length > 5000 || ids.length > 0}
                 onClick={() => {
                   onSave(local);

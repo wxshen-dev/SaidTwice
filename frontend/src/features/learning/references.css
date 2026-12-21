@@ -67,24 +67,6 @@
 .ref-list [role="alert"] {
   color: var(--error);
 }
-.reference-pane .link-button {
-  font-size: 12px;
-  min-height: 32px;
-  padding: 6px 9px;
-  white-space: nowrap;
-  margin: 0;
-  gap: 6px;
-}
-.ref-item a.primary,
-.ref-item button.primary {
-  color: var(--action);
-  background: var(--paper);
-  border-color: var(--border);
-}
-.ref-item a.primary:hover,
-.ref-item button.primary:hover {
-  background: var(--selected);
-}
 @media (prefers-reduced-motion: no-preference) {
   .reference-pane,
   .ref-list {

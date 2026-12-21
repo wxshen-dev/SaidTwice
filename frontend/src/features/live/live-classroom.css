@@ -4,20 +4,6 @@
   align-items: center;
   flex-wrap: wrap;
 }
-.live-heading-actions button {
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  background: var(--paper);
-  padding: 9px 12px;
-  font-size: 12px;
-  font-weight: 700;
-}
-.live-heading-actions button.primary,
-.live-transcript footer button.primary {
-  background: var(--action);
-  border-color: var(--action);
-  color: var(--ink-light);
-}
 .live-controls {
   display: flex;
   align-items: center;
@@ -173,13 +159,6 @@
   padding: 8px;
   font: inherit;
 }
-.live-transcript footer button {
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  padding: 9px 10px;
-  font-size: 11px;
-  font-weight: 700;
-}
 .live-after p {
   margin: 16px 17px;
   color: var(--muted);
@@ -225,16 +204,6 @@
   color: var(--ink);
   font: inherit;
   font-weight: 400;
-}
-.live-review button {
-  justify-self: start;
-  padding: 9px 12px;
-  border: 1px solid var(--action);
-  border-radius: 5px;
-  background: var(--action);
-  color: var(--ink-light);
-  font-size: 11px;
-  font-weight: 700;
 }
 .live-focus .sidebar {
   display: none;
@@ -340,13 +309,10 @@
   max-height: 120px;
   object-fit: contain;
 }
-.class-compose label.study-btn {
+.class-compose label.button {
   position: relative;
   display: inline-flex;
   align-items: center;
-}
-.class-compose label.study-btn:focus-within {
-  outline: 2px solid var(--action);
 }
 .class-compose input[type="file"] {
   position: absolute;
@@ -390,9 +356,6 @@
 .class-compose {
   container-type: inline-size;
 }
-.class-compose > .study-row :is(button, label) {
-  min-height: 36px;
-}
 .class-compose .study-row label:has(input[type="checkbox"]) {
   display: inline-flex;
   align-items: center;
@@ -404,10 +367,6 @@
 @container (max-width:365px) {
   .live-assistant .class-compose .study-row {
     gap: 7px;
-    font-size: 12px;
-  }
-  .live-assistant .class-compose .study-row :is(button, .study-btn) {
-    padding-inline: 7px;
     font-size: 12px;
   }
 }
@@ -802,10 +761,6 @@
   .recap-footer {
     padding-inline: 10px;
   }
-  .recap-footer button {
-    font-size: 12px;
-    padding-inline: 8px;
-  }
   .recap-items {
     padding-inline: 12px;
   }
@@ -819,7 +774,7 @@
 .session-setup .live-controls {
   justify-content: start;
 }
-.session-setup .live-controls .study-btn {
+.session-setup .live-controls .button {
   margin-left: auto;
 }
 .session-ready > .study-row {
@@ -887,7 +842,7 @@
   .session-setup .live-controls label {
     flex: 1 1 135px;
   }
-  .session-setup .live-controls .study-btn {
+  .session-setup .live-controls .button {
     align-self: flex-end;
     flex: 1 1 135px;
   }
@@ -914,10 +869,8 @@
   .classroom-heading .live-heading-actions {
     gap: 6px;
   }
-  .classroom-heading .live-heading-actions button {
-    padding-inline: 7px;
+  .classroom-heading .live-heading-actions .button {
     flex: 1 0 auto;
-    min-height: 38px;
   }
   .classroom-heading .live-history select {
     max-width: 100%;
@@ -979,8 +932,7 @@
 }
 
 .schedule-line,
-.context-line,
-.context-line .study-btn {
+.context-line {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1016,7 +968,7 @@
   padding-block: 14px;
   border-block: 1px solid var(--border);
 }
-.session-setup .context-line .study-btn {
+.session-setup .context-line .button {
   margin-left: auto;
   min-width: 130px;
   justify-content: center;
@@ -1069,16 +1021,12 @@
   .session-ready .primary {
     flex: 1 1 auto;
   }
-  .session-setup .context-line .study-btn {
+  .session-setup .context-line .button {
     min-width: 100px;
   }
   .session-setup .live-controls label:only-child select {
     max-width: none;
   }
-}
-.context-line .study-btn {
-  gap: 5px;
-  color: var(--action);
 }
 @media (max-width: 760px) {
   .schedule-line small {
@@ -1107,10 +1055,6 @@
   }
   .context-line {
     gap: 6px;
-    font-size: 12px;
-  }
-  .context-line .study-btn {
-    padding: 6px;
     font-size: 12px;
   }
 }

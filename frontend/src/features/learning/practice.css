@@ -75,10 +75,6 @@
   margin-top: 4px;
   min-width: 135px;
 }
-.practice-actions button,
-.practice-review-actions button {
-  min-height: 35px;
-}
 .practice-rubric {
   border-top: 1px solid var(--border);
   margin-top: 16px;
@@ -178,9 +174,6 @@
 }
 .practice-author-tools svg {
   color: var(--action);
-}
-.practice-author-tools button {
-  min-height: 36px;
 }
 .practice-author:has(form) .practice-author-tools {
   justify-content: flex-end;

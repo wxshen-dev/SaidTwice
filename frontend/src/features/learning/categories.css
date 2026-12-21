@@ -50,19 +50,6 @@
   margin: 0;
   letter-spacing: -0.35px;
 }
-.organize-dialog button,
-.library-tools .facets-button,
-.source-library button.purpose-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 34px;
-}
-.organize-dialog header button {
-  padding: 6px;
-  border: none;
-}
 .category-menu {
   margin-left: auto;
   position: relative;
@@ -263,27 +250,6 @@
   flex-wrap: wrap;
   color: var(--action);
 }
-.library-tools .facets-button {
-  height: 36px;
-  white-space: nowrap;
-}
-.library-tools .facets-button[aria-pressed="true"] {
-  background: var(--selected);
-  color: var(--action);
-}
-.source-library button.purpose-button {
-  position: static;
-  max-width: min(36%, 174px);
-  padding: 5px 8px;
-  color: var(--action);
-  font-size: 12px;
-  border: 1px solid var(--field-border);
-  background: var(--paper);
-  border-radius: 5px;
-}
-.source-library button.purpose-button:hover {
-  background: var(--selected);
-}
 .purpose-button span {
   overflow: hidden;
   white-space: nowrap;
@@ -307,9 +273,6 @@
   }
 }
 @media (max-width: 650px) {
-  .library-tools .facets-button {
-    padding: 6px 9px;
-  }
   .organize-dialog {
     width: calc(100vw - 20px);
     max-width: none;
@@ -331,10 +294,11 @@
     top: -14px;
     gap: 4px;
   }
-  .organize-dialog .review-tools button {
-    padding-inline: 7px;
-  }
   .source-library .file-summary button.purpose-button {
     max-width: 80%;
   }
+}
+
+.source-library .purpose-button {
+  max-width: min(36%, 174px);
 }

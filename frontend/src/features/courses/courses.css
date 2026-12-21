@@ -7,11 +7,8 @@
   margin-bottom: calc(1.6 * var(--space-6));
 }
 .shelf-actions,
-.shelf-paper,
-.shelf .primary,
 .shelf-search,
-.shelf .study-dialog footer,
-.shelf button.text-action {
+.shelf .study-dialog footer {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -24,25 +21,16 @@
 .shelf-actions {
   gap: var(--space-3);
 }
-.shelf .primary,
-.shelf-paper,
 .shelf-search {
-  height: calc(var(--control-height) + var(--space-2));
-  padding-inline: var(--space-4);
+  height: var(--button-large-height);
   box-shadow: var(--shadow-paper);
-  font: 600 var(--type-body)/var(--leading) var(--font-ui);
-}
-.shelf-paper,
-.shelf-search {
+  font: var(--type-body)/var(--leading) var(--font-ui);
   border: 1px solid var(--border);
   background: var(--grain), var(--paper-shade);
   border-radius: var(--corner-page);
   color: var(--action);
-}
-.shelf-search {
   width: clamp(145px, 17vw, 260px);
   padding-inline: var(--space-3);
-  font-weight: 400;
 }
 .shelf-search input {
   font: inherit;
@@ -66,9 +54,6 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.shelf-paper:hover {
-  background: var(--hover);
 }
 .shelf-actions:has(:popover-open) .term-button {
   border-color: var(--focus);
@@ -131,7 +116,7 @@
 }
 .file-folder {
   --side: clamp(var(--space-4), 1.72vw, var(--space-6));
-  --tab-height: calc(var(--control-height) + var(--space-2));
+  --tab-height: var(--button-large-height);
   --face: var(--paper-shade);
   display: flex;
   flex-direction: column;
@@ -321,24 +306,11 @@
   height: var(--space-5);
   background: var(--folder-check) center/contain no-repeat;
 }
-.file-info,
-.shelf button.text-action {
-  border: 0;
-  color: var(--action);
-  background: transparent;
-  padding: 0;
-}
 .file-info {
-  width: var(--control-height);
-  height: var(--control-height);
-  border-radius: 50%;
   position: absolute;
   z-index: 3;
   right: var(--space-3);
   top: calc(var(--tab-height) + var(--space-4));
-}
-.file-info:hover {
-  background: var(--selected);
 }
 .shelf .study-dialog {
   padding: var(--space-6);
@@ -386,16 +358,6 @@
   gap: var(--space-2);
   border-top: 1px solid var(--border);
   padding: var(--space-2) 0;
-}
-.shelf button.text-action {
-  font-weight: 600;
-  justify-content: flex-start;
-  font-size: var(--type-control);
-  margin-top: var(--space-1);
-  min-height: var(--space-6);
-}
-.shelf .text-action:hover {
-  text-decoration: underline;
 }
 .shelf .study-dialog footer {
   justify-content: flex-end;
@@ -505,8 +467,10 @@
     right: var(--space-1);
     font: var(--type-label);
   }
-  .shelf .primary,
-  .shelf-paper,
+  .shelf-actions {
+    --button-large-height: var(--control-height);
+    --button-large-padding: var(--space-3);
+  }
   .shelf-search {
     height: var(--control-height);
     padding-inline: var(--space-3);
