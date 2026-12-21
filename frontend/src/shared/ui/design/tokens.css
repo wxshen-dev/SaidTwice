@@ -122,6 +122,36 @@
   --space-5: 20px;
   --space-6: 24px;
   --control-height: 36px;
+  /* Actions on paper. Size and emphasis are independent. */
+  --button-height: var(--control-height);
+  --button-compact-height: 30px;
+  --button-large-height: 44px;
+  --button-inline-icon-height: var(--space-6);
+  --button-padding: var(--space-3);
+  --button-compact-padding: var(--space-2);
+  --button-large-padding: var(--space-4);
+  --button-gap: 6px;
+  --button-group-gap: var(--space-2);
+  --button-icon: 17px;
+  --button-compact-icon: 15px;
+  --button-font: 400 17px/20px var(--font-hand);
+  --button-compact-font: 400 16px/18px var(--font-hand);
+  --button-text-font: 600 var(--type-control)/1.4 var(--font-ui);
+  --button-ink: var(--action-hover);
+  --button-face: var(--paper);
+  --button-edge: color-mix(in srgb, var(--ink) 56%, var(--paper));
+  --button-hover: var(--note);
+  --button-primary: var(--highlight-active);
+  --button-primary-hover: var(--highlight-exam);
+  --button-pressed: var(--selected);
+  --button-danger: var(--error);
+  --button-disabled: 0.55;
+  --button-radius: 6px 4px 7px 4px / 4px 7px 4px 6px;
+  --button-shadow: 1px 2px 0 var(--ink-rule);
+  --button-pressed-shadow: inset 0 1px 2px var(--ink-rule);
+  --button-selected-shadow: inset 0 -2px var(--line-pencil);
+  --button-focus-ring: 2px solid var(--focus);
+  --button-focus-offset: 2px;
   --form-width: 900px;
   --nav-height: 0px;
   --corner-control: 4px 6px 4px 5px / 6px 4px 5px 4px;
@@ -225,6 +255,8 @@
 }
 
 :root:lang(zh) {
+  --button-font: 600 var(--type-body)/20px var(--font-cn);
+  --button-compact-font: 600 var(--type-control)/18px var(--font-cn);
   --type-section: 600 17px/1.45 var(--font-cn);
   --type-page: 600 29px/35px var(--font-cn);
   --type-detail: 600 23px/1.4 var(--font-cn);

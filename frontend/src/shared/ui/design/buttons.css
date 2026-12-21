@@ -1,0 +1,125 @@
+/* A real button, a navigation link and a file picker can share an action face.
+   Tabs, rows, map nodes and other content controls keep their own geometry. */
+:where(button) {
+  color: inherit;
+  background: transparent;
+  border: 0;
+}
+button,
+.button {
+  cursor: pointer;
+}
+button:disabled,
+.button:is([aria-disabled="true"], :has(> input:disabled)) {
+  cursor: not-allowed;
+  opacity: var(--button-disabled);
+}
+
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--button-gap);
+  min-height: var(--button-height);
+  max-width: 100%;
+  padding: var(--space-1) var(--button-padding);
+  font: var(--button-font);
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+  background: var(--grain), var(--button-face);
+  color: var(--button-ink);
+  border: 1px solid var(--button-edge);
+  border-radius: var(--button-radius);
+  box-shadow: var(--button-shadow);
+}
+.button > svg {
+  flex: none;
+  width: var(--button-icon);
+  height: var(--button-icon);
+}
+.heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--button-group-gap);
+  min-width: 0;
+}
+.heading-actions > .button {
+  min-width: 0;
+}
+.button.compact {
+  --button-height: var(--button-compact-height);
+  --button-font: var(--button-compact-font);
+  --button-icon: var(--button-compact-icon);
+  --button-padding: var(--button-compact-padding);
+}
+.button.large {
+  --button-height: var(--button-large-height);
+  --button-padding: var(--button-large-padding);
+}
+.button.icon-only {
+  flex: none;
+  width: var(--button-height);
+  padding: 0;
+}
+.button.quiet {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.button.primary {
+  background-color: var(--button-primary);
+  border-color: var(--button-ink);
+  --button-hover: var(--button-primary-hover);
+}
+.button.danger {
+  color: var(--button-danger);
+  border-color: currentColor;
+  --button-hover: var(--error-paper);
+}
+.button[aria-pressed="true"] {
+  background-color: var(--button-pressed);
+  border-color: currentColor;
+  box-shadow: var(--button-selected-shadow);
+}
+
+.text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--button-gap);
+  min-height: var(--button-compact-height);
+  padding: 0;
+  color: var(--action);
+  background: transparent;
+  border: 0;
+  border-radius: var(--corner-control);
+  font: var(--button-text-font);
+  text-align: start;
+  text-underline-offset: var(--space-1);
+}
+
+.button:where(:not(:disabled, [aria-disabled="true"], :has(> input:disabled))) {
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--button-hover);
+      border-color: currentColor;
+    }
+  }
+  &:active {
+    background-color: var(--button-pressed);
+    box-shadow: var(--button-pressed-shadow);
+  }
+}
+@media (hover: hover) {
+  .text-action:enabled:hover,
+  a.text-action:hover {
+    text-decoration: underline;
+  }
+}
+body :is(button, a, label.button, select, textarea, input, summary):focus-visible,
+.button:has(> input:focus-visible) {
+  outline: var(--button-focus-ring);
+  outline-offset: var(--button-focus-offset);
+}
