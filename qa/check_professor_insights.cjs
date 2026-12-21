@@ -55,6 +55,8 @@ async function test(browser, width, height) {
       return route.abort();
     }
     if (p === "/settings") return reply({ display_language: "en" });
+    if (p === "/canvas/activity")
+      return reply({ state: "off", courses: {}, unread: 0, failed: 0, revision: null, checked: null });
     if (p === "/courses") return reply({ items: [course], total: 1 });
     if (p.endsWith("/graph"))
       return reply({ groups: [], nodes: [], relations: [], routes: [] });

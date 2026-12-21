@@ -14,12 +14,12 @@ async function checkSelection(page, rows) {
   await list.evaluate((el) => {
     el.scrollTop = 0;
   });
-  await page.locator(".context-line .study-btn:enabled").waitFor();
+  await page.locator(".context-line .button:enabled").waitFor();
   await page.evaluate(() => {
     const selectors = [
       ".session-setup",
       ".class-subject",
-      ".context-line .study-btn",
+      ".context-line .button",
       ".session-ready .primary",
       ".week-schedule",
       ".schedule-tools",
@@ -54,7 +54,7 @@ async function checkSelection(page, rows) {
   const second = rows.nth(1).getByRole("button");
   if (page.viewportSize().width === 390) await first.tap();
   else await first.click();
-  await page.locator(".context-line .study-btn:disabled").waitFor();
+  await page.locator(".context-line .button:disabled").waitFor();
   await second.press("Enter");
   await page.getByText("2 excerpts", { exact: true }).waitFor();
   await page.waitForTimeout(320);

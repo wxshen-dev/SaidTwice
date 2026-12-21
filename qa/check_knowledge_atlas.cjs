@@ -56,6 +56,34 @@ function fixture(count, groupCount = 7) {
     : [];
   return { groups, nodes, relations, routes, truncated: {} };
 }
+async function checkActions(page) {
+  const toolbar = page.locator(".graph-heading-actions");
+  const actions = toolbar.locator(":scope > :is(button, a)");
+  const metrics = await actions.evaluateAll(async (items) => {
+    await document.fonts.ready;
+    return items.map((item) => {
+      const style = getComputedStyle(item);
+      const rect = item.getBoundingClientRect();
+      return {
+        height: rect.height,
+        expected: parseFloat(style.getPropertyValue("--button-height")),
+        font: style.font,
+        row: Math.round(rect.top),
+        fits: item.scrollWidth <= item.clientWidth + 1 && rect.right <= innerWidth,
+      };
+    });
+  });
+  assert.equal(metrics.length, 6);
+  assert.equal(await toolbar.locator(":scope > .primary").count(), 1);
+  for (const m of metrics) {
+    assert.equal(m.height, m.expected);
+    assert.equal(m.font, metrics[0].font);
+    assert(m.fits);
+  }
+  const rows = new Set(metrics.map((m) => m.row));
+  assert.equal(rows.size, page.viewportSize().width <= 390 ? 3 : 1);
+}
+
 async function main() {
   const browser = await chromium.launch({ channel: "chrome", headless: true });
   try {
@@ -84,6 +112,7 @@ async function main() {
         return reply({ id: 208, name: "Motion lab" });
       if (paginated && !path.startsWith("/courses/208/")) errors.push(path);
       if (path.endsWith("/graph")) return reply(data);
+      if (path.endsWith("/evidence")) return reply({ items: [], total: 0 });
       if (path.endsWith("/map-labels")) return reply({ A: { zh: "主题甲" } });
       if (path.includes("/concepts/"))
         return reply({
@@ -137,6 +166,7 @@ async function main() {
         await page.goto(url + "/knowledge");
         await atlas.waitFor();
         assert.equal(await page.locator(".graph-node").count(), n);
+        await checkActions(page);
         assert.match(
           await page.locator("#map-concept-2").getAttribute("aria-label"),
           /Exam lead/,
@@ -226,9 +256,25 @@ async function main() {
         console.log(width, n, "OK");
       }
     }
+    // On small screens the two-column toolbar must leave nested dialogs alone.
+    await page.setViewportSize({ width: 320, height: 844 });
+    await checkActions(page);
+    await page.getByRole("button", { name: "Edit map", exact: true }).click();
+    const editor = page.getByRole("dialog", { name: "Edit map" });
+    await editor.waitFor();
+    const heights = await editor
+      .locator("header > button")
+      .evaluateAll((buttons) => buttons.map((button) => button.offsetHeight));
+    assert.equal(heights.length, 4);
+    assert.equal(new Set(heights).size, 1);
+    assert.equal(await editor.locator('[aria-pressed="true"]').count(), 1);
+    await page.keyboard.press("Escape");
+    await editor.waitFor({ state: "hidden" });
+    await page.setViewportSize({ width: 390, height: 844 });
     for (mode of ["zh", "bilingual"]) {
       await page.goto(url + "/knowledge");
       await atlas.waitFor();
+      await checkActions(page);
       await check();
       assert.match(
         await page.locator("#map-concept-1").getAttribute("aria-label"),

@@ -153,7 +153,7 @@ const bank = {
         await first.evaluate((el) => el === document.activeElement),
         true,
       );
-      await p.locator(".check-register .check-text").click();
+      await p.locator(".check-register .text-action").click();
       await p.locator("dialog .primary").waitFor();
       await p.keyboard.press("Escape");
       assert.equal(calls.length, 0);

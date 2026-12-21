@@ -88,6 +88,8 @@ async function test(browser, width, height) {
       return r.abort();
     }
     if (p.endsWith("/settings")) return reply({ display_language: "en" });
+    if (p === "/api/canvas/activity")
+      return reply({ state: "off", courses: {}, unread: 0, failed: 0, revision: null, checked: null });
     if (p.endsWith("/courses"))
       return reply({ total: 1, items: [{ id: 1, name: "Rehearsal" }] });
     if (p.endsWith("/graph"))

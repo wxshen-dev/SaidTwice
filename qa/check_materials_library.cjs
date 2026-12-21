@@ -292,7 +292,7 @@ async function measureSubmission(el) {
         requests.push(new URL(r.url()).pathname);
     });
     const url = start + "materials?material=" + id;
-    const action = p.locator(".local-pdf .link-button");
+    const action = p.locator(".local-pdf a[target='_blank']");
     await p.goto(url);
     await action.waitFor();
     assert.equal(await action.getAttribute("href"), original);
