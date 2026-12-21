@@ -10,6 +10,18 @@
   <a href="#run-locally"><strong>Setup</strong></a> &nbsp;&nbsp; <a href="#features">Features</a> &nbsp;&nbsp; <a href="#build-your-first-map">Sample</a> &nbsp;&nbsp; <a href="#privacy-and-ai">Privacy</a> &nbsp;&nbsp; <a href="README.zh-CN.md">中文</a>
 </p>
 
+[![A research methods Knowledge Map connects study design, sampling, analysis and conclusions. Sample proportion is marked for the exam, while selection bias is a classroom emphasis.](assets/readme/knowledge-map.svg)](assets/readme/knowledge-map.svg)
+
+<p align="center">
+  <em>Knowledge Map for a research methods class. All previews use fictional courses and sample content. Click any image to enlarge.</em>
+</p>
+
+## How a course comes together
+
+You ran a survey at the library entrance. Your professor circled “all students” in your report. Open *selection bias* on the map and you can find the moment in class when they asked, “Who did the survey miss?”
+
+The assigned reading helps explain the concept. The same discussion, read alongside the rubric, tells you how far your explanation needs to go. Add your answer and the professor’s comments to see what you still need to practice.
+
 [![Course materials inform the Knowledge Map and Professor Model. The Student Model compares course expectations with the work and feedback you select, helping you decide what to practice next.](assets/readme/study-loop.svg)](assets/readme/study-loop.svg)
 
 ## Features
@@ -21,6 +33,8 @@ The assignment is in Canvas, the rubric is in an attachment, and the paper you n
 Open the assignment in **Materials** and choose **Find references**. SaidTwice uses the prompt to look across the course. Review the suggested sources and download the available originals, instructions and rubric in one ZIP. Write in your usual editor and submit in Canvas.
 
 You can upload files directly or connect Canvas for read-only sync. Turn on sync by term to pick up changes to earlier materials. **Courses** finds instructors and meeting times in the materials. **Today** opens on the next seven days across all your courses. Switch to a day, month or term to change the view.
+
+[![A week in Today with three courses. The library survey reflection is due the evening after the research methods class.](assets/readme/today.svg)](assets/readme/today.svg)
 
 ### Live Classroom
 
@@ -60,11 +74,15 @@ Ask “Why wouldn’t another 900 responses at the same entrance be enough?” O
 
 Highlight *weighting* in the reading and ask “Can giving some answers more weight tell us what nonvisitors think?” When you’re ready, choose **Check my retelling** and try explaining the idea in your own words.
 
+[![Office Hours links to the library survey passage and separates the classroom discussion from the AI explanation and example.](assets/readme/office-hours.svg)](assets/readme/office-hours.svg)
+
 ### Practice
 
 Each lesson has short questions drawn from its concepts. Check a definition or match two similar terms to their meanings. A topic you keep asking about in Office Hours can move up the queue. Only submitted answers count toward practice progress.
 
 If you miss a question, review the explanation, try a variation and revisit it the next day.
+
+[![Practice asks which students a survey at the library entrance would miss. A side panel shows progress for two lessons.](assets/readme/practice.svg)](assets/readme/practice.svg)
 
 ### Exam Prep
 
@@ -84,10 +102,6 @@ Imagine your professor circled “all students” in your report. Even with a hi
 <summary>Compare your reasoning</summary>
 
 Students who never visit the gym had no chance to respond. Some might stay away because of limited equipment or inconvenient hours, so the survey would miss their concerns. You could draw a random sample from the enrollment list, ask about use and reasons for staying away, then check who actually responds.
-
-[![An early Knowledge map of the sample course links the sampling frame, selection bias, the professor’s question and a gym survey exercise.](docs/selection-bias.png)](docs/selection-bias.png)
-
-*An earlier version of the interface. [Open the example map full size](docs/selection-bias.png)*
 
 </details>
 
