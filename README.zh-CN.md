@@ -127,3 +127,7 @@ Set-Location SaidTwice
 - [Professor Model 的设计](docs/PROFESSOR_MODEL.md)说明保存地图时如何保留课堂依据。
 - [手绘设计系统](frontend/src/shared/ui/design/README.md)介绍界面组件和视觉规范。
 - [开发与测试](docs/SETUP.md#development)说明如何配置独立测试库并运行回归测试。
+
+## 许可证
+
+SaidTwice 采用 [GNU Affero 通用公共许可证第 3 版或任何后续版本](LICENSE)（`AGPL-3.0-or-later`）。

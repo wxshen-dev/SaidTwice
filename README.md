@@ -125,3 +125,7 @@ You now have a concept you can trace back to the class. To build a larger map, [
 - [Professor Model design](docs/PROFESSOR_MODEL.md) describes how classroom evidence survives a map update.
 - [Notebook design system](frontend/src/shared/ui/design/README.md) covers the shared interface and artwork.
 - [Development setup](docs/SETUP.md#development) includes the isolated test database and test commands.
+
+## License
+
+SaidTwice is licensed under the [GNU Affero General Public License, version 3 or any later version](LICENSE) (`AGPL-3.0-or-later`).
