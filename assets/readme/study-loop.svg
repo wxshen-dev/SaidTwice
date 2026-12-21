@@ -1,0 +1,194 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 842" width="1200" height="842" role="img" aria-labelledby="title description" lang="en">
+  <title id="title">How a semester of work connects in SaidTwice</title>
+  <desc id="description">Transcripts, readings, assignments, rubrics and past exams connect in a course map and an analysis of what the professor expects. Use them to study, ask questions, prepare assignments and take mock exams. Choose work and feedback for a Student Model review to see what to try next.</desc>
+  <defs>
+    <pattern id="rules" width="1200" height="46" patternUnits="userSpaceOnUse">
+      <path d="M0 45.5H1200" stroke="#d7e0df" stroke-width="1.5"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 28 28" markerWidth="25" markerHeight="25" refX="24" refY="14" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M3 3Q16 11 24 14Q11 19 4 25" stroke="#304966" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="842" fill="#f9f7ed" rx="26"/>
+  <rect x="2" y="2" width="1196" height="838" rx="24" fill="url(#rules)" stroke="#dad9cd" stroke-width="3"/>
+  <path d="M39 1Q42 420 39 841" stroke="#dc938a" opacity=".72" stroke-width="2"/>
+  <g fill="#d3d2c8" stroke="#aea995" stroke-width="1.5"><circle cx="19" cy="126" r="7"/><circle cx="19" cy="421" r="7"/><circle cx="19" cy="716" r="7"/></g>
+
+  <!-- Several sources can inform the same judgment. -->
+  <g font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, sans-serif" text-anchor="middle" fill="#223750">
+    <!-- Artwork from frontend/src/shared/ui/design/art, inlined for GitHub. -->
+    <g transform="translate(168 0)">
+      <g transform="rotate(-7 0 58)"><g transform="translate(-34 19) rotate(0) scale(2.45)"><g id="mic" fill="none" stroke="#263c55" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M10 6c.2-5 8-5 8-.3l-.1 7c0 6-8 6-8 .3Z" fill="#a6cbe5"/>
+      <path d="M6 12c-.2 12 16 12 16-.5M14 21v4m-5 .4h10M10 7h3m-3 4h2m4-2h1.5"/>
+      </g>
+    </g></g>
+      <text x="0" y="126" font-size="32" fill="#223750">Transcripts</text>
+    </g>
+    <g transform="translate(400 0)">
+      <g transform="rotate(-3 0 58)"><g transform="translate(-34 19) rotate(0) scale(2.45)"><g id="book-open" fill="none" stroke="#263c55" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#ffe5ab" d="M2 6q4-3 12 0 6-4 12-1l-.5 17Q20 20 14 24q-5-3-11-1Z"/>
+      <path d="m14 6 .2 18M6 10l5 .5m-5 4 4 .3m7-4.8 5-1m-5 5 5-.8"/>
+      </g>
+    </g></g>
+      <text x="0" y="126" font-size="32" fill="#223750">Readings</text>
+    </g>
+    <g transform="translate(620 0)">
+      <g transform="rotate(5 0 58)"><g transform="translate(-34 19) rotate(0) scale(2.45)"><g id="page" fill="none" stroke="#263c55" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#fffdf4" d="M5 3 17 2l6 7-.3 16-17 .4Z"/>
+      <path fill="#fbcc5a" d="m17 2 6 7-6 .4Z"/>
+      <path d="M9 13.3h10M9 17h9m-9 4h5" stroke="#597490"/>
+      </g>
+    </g></g>
+      <text x="0" y="126" font-size="32" fill="#223750">Assignments</text>
+    </g>
+    <g transform="translate(833 0)">
+      <g transform="rotate(-5 0 58)"><g transform="translate(-34 19) rotate(0) scale(2.45)"><g id="clipboard-check" fill="none" stroke="#263c55" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#fef9eb" d="m5 5 16-.8 1 20L5 25Z"/>
+      <path fill="#8cd6ba" d="M9 3h9v4H9Z"/>
+      <path stroke="#187867" stroke-width="2.6" d="m9 15 4 4 10-11"/>
+      </g>
+    </g></g>
+      <text x="0" y="126" font-size="32" fill="#223750">Rubrics</text>
+    </g>
+    <g transform="translate(1050 0)">
+      <g transform="rotate(7 0 58)"><g transform="translate(-34 19) rotate(0) scale(2.45)"><g id="notebook-tabs" fill="none" stroke="#263c55" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#fff9e8" d="M5 3 21 2v22l-16 1Z"/>
+      <path fill="#eaa493" d="M19 3h5v8l-2-2-2.5 2Z"/>
+      <path d="M3 7h5m-5 6h5m-5 6h5m3-12h4m-4 5h5m-4 5h5"/>
+      </g>
+    </g></g>
+      <text x="0" y="126" font-size="32" fill="#223750">Past exams</text>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-width="4">
+      <g stroke="#477fa8">
+        <path d="M168 151C176 209 313 165 313 239M400 151Q397 179 355 190Q313 204 313 239M620 151C615 210 316 145 313 239"/>
+        <path d="M833 151C831 242 337 151 313 239" stroke-width="3" opacity=".8"/>
+      </g>
+      <g stroke="#bd7b29">
+        <path d="M620 151C630 211 909 152 909 239M833 151Q845 178 873 190Q909 202 909 239M1050 151C1041 213 918 172 909 239"/>
+        <path d="M168 151C189 263 882 151 909 239" stroke-width="3" opacity=".8"/>
+      </g>
+      <g fill="#fffef9" stroke="#304966">
+        <circle cx="168" cy="151" r="7"/><circle cx="400" cy="151" r="7"/>
+        <circle cx="620" cy="151" r="7"/><circle cx="833" cy="151" r="7"/><circle cx="1050" cy="151" r="7"/>
+      </g>
+    </g>
+    <g fill="none" stroke="#304966" stroke-width="4.5" stroke-linecap="round" marker-end="url(#arrow)">
+      <path d="M313 220L313 239"/><path d="M909 220L909 239"/>
+      <path d="M552 336Q604 330 672 333"/>
+      <path d="M305 405Q300 445 306 489"/>
+      <path d="M919 405Q925 449 920 489"/>
+      <path d="M503 402C530 445 680 445 720 489"/>
+      <path d="M719 402C677 450 548 435 503 489"/>
+      <path d="M671 588Q612 595 551 589" stroke-dasharray="12 10"/>
+      <path d="M304 655Q301 684 305 717"/>
+      <path d="M919 717Q924 689 919 655"/>
+    </g>
+    <circle cx="610" cy="444" r="37" fill="#f9f7ed"/>
+    <g transform="translate(579 417) rotate(-5) scale(1.22)"><g id="saidtwice" stroke="none">
+      <path d="M4 6Q19 2 43 4Q46 24 43 43Q21 47 4 43Q1 28 4 6Z" fill="#203856" stroke="#182f4b" stroke-width="2"/>
+      <path d="M2 7Q18 1 42 3M3 44Q41 48 45 42" fill="none" stroke="#243751"/>
+      <path d="M10 14L21 13 20 25Q18 32 10 34L15 25 10 25Z" fill="#fffdf5"/>
+      <path d="M26 14L37 13 36 25Q34 32 26 34L31 25 26 25Z" fill="#ffdb70"/>
+      </g>
+    </g>
+    <text x="612" y="311" font-size="28" fill="#304966">Evidence</text>
+    <text x="612" y="565" font-size="27" fill="#304966">Try again</text>
+    <text x="1061" y="458" font-size="31" fill="#845120">Standards</text>
+    <text x="178" y="458" font-size="31" fill="#204b75">Concepts</text>
+    <text x="176" y="698" font-size="31" fill="#304966">New work</text>
+    <text x="1053" y="698" font-size="31" fill="#105e51">Select work</text>
+
+    <g id="map">
+      <g transform="translate(78 252)" stroke="#b5b5a7" stroke-width="1.7">
+      <rect x="6" y="7" width="456" height="136" rx="10" fill="#e9e5d8"/>
+      <rect x="3" y="4" width="456" height="136" rx="10" fill="#fffef9"/>
+      <rect width="456" height="136" rx="10" fill="#fffef9"/>
+    </g>
+      <g transform="translate(77 224) rotate(5) scale(1.82)"><g id="core-pin" fill="none" stroke="#134d44" stroke-linejoin="round" stroke-linecap="round">
+        <defs><radialGradient id="cap" cx=".31" cy=".24" r=".79"><stop stop-color="#9ff4d7"/><stop offset=".38" stop-color="#37bd9c"/><stop offset=".84" stop-color="#098369"/><stop offset="1" stop-color="#05624f"/></radialGradient></defs>
+        <g transform="rotate(29 16 16)">
+          <path d="M16 21v9l2-9" fill="#d1dbd7" stroke="#384e54" stroke-width="1.3"/>
+          <path d="M8 21c0-2 4-3 4-7V9h8v6c0 2 4 4 4 6 1 5-16 5-16 0Z" fill="#128268" stroke-width="1.4"/>
+          <ellipse cx="16" cy="20" rx="8" ry="3.8" fill="url(#cap)" stroke-width="1.3"/>
+          <path d="M11 19q2-3 1-10h8q-1 6 1 10-4 3-10 0" fill="#0d856b" stroke="none"/>
+          <path d="M9 7v3.5c.3 6 14 5 14 0V7Z" fill="#06634f" stroke-width="1.3"/>
+          <ellipse cx="16" cy="7" rx="7.1" ry="5.2" fill="url(#cap)" stroke-width="1.4"/>
+          <path d="M11.7 6.6q.9-2.7 4.1-2.8m-2.3 11.4-.6 2.6M10.3 20l2.2-1.1" stroke="#edfff8" stroke-width="1.6"/>
+        </g>
+      </g>
+    </g>
+      <path transform="translate(140 309)" d="M0 -12Q150.3 -18 330 -14l-4 11 6 12L285 8Q130.26 13 2 9l5 -13Z" fill="#bcd6f0"/>
+      <text x="307" y="312" font-family="Patrick Hand, Comic Sans MS, Chalkboard SE, Segoe Print, Trebuchet MS, sans-serif" font-size="41" font-weight="700" fill="#204b75">Knowledge Map</text>
+      <text x="307" y="360" font-size="34" fill="#223750">How do ideas connect?</text>
+    </g>
+    <g id="professor-model">
+      <g transform="translate(687 252)" stroke="#b5b5a7" stroke-width="1.7">
+      <rect x="6" y="7" width="456" height="136" rx="10" fill="#e9e5d8"/>
+      <rect x="3" y="4" width="456" height="136" rx="10" fill="#fffef9"/>
+      <rect width="456" height="136" rx="10" fill="#fffef9"/>
+    </g>
+      <g transform="translate(1094 227) rotate(-6) scale(1.88)"><g id="exam-pin" fill="none" stroke="#804006" stroke-linejoin="round" stroke-linecap="round">
+        <g transform="rotate(-23 16 16)">
+          <path d="M15 19l1 11 1-10" fill="#d1dbd7" stroke="#384e54" stroke-width="1.3"/>
+          <path d="M8 20c0-2 5-3 4-9h8q-1 4 4 9v2c0 4-16 4-16 0Z" fill="#c96b0c" stroke-width="1.3"/>
+          <ellipse cx="16" cy="20.5" rx="8" ry="3.2" fill="#f39f2b" stroke-width="1.4"/>
+          <path fill="#d67d0e" d="m10 20 4-10 5 1 3 9q-7 3-12 0" stroke="none"/>
+          <path d="m7 7 9-5.7L25 7v3l-9 6-9-6Z" fill="#d6730b" stroke-width="1.4"/>
+          <path d="m7 7 9-5.7L25 7l-9 6Z" fill="#ffb336" stroke-width="1.2"/>
+          <path d="m16 2.2 7.6 4.7-7.1.1Z" fill="#ffe28b" stroke="none"/>
+          <path d="m10.8 6.8 4-2.5m-.8 12.5-.7 2.5-2 1.1" stroke="#ffefb7" stroke-width="1.8"/>
+        </g>
+      </g>
+    </g>
+      <path transform="translate(740 309)" d="M0 -12Q157.5 -18 346 -14l-4 11 6 12L301 8Q136.5 13 2 9l5 -13Z" fill="#ffe486"/>
+      <text x="915" y="312" font-family="Patrick Hand, Comic Sans MS, Chalkboard SE, Segoe Print, Trebuchet MS, sans-serif" font-size="40" font-weight="700" fill="#794416">Professor Model</text>
+      <text x="915" y="360" font-size="32" fill="#223750">How far do I need to go?</text>
+    </g>
+    <g id="study">
+      <g transform="translate(78 502)" stroke="#b5b5a7" stroke-width="1.7">
+      <rect x="6" y="7" width="456" height="136" rx="10" fill="#e9e5d8"/>
+      <rect x="3" y="4" width="456" height="136" rx="10" fill="#fffef9"/>
+      <rect width="456" height="136" rx="10" fill="#fff9e3"/>
+    </g>
+      <g transform="translate(86 470) rotate(-7) scale(1.3)"><g id="clip" fill="none" stroke="#263c55" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+      <path transform="translate(1.4 2)" d="M10 11 9.4 35c-.2 7 10 8.5 10.3.5l.5-26c.2-10-15.7-10-16-.1l-.3 26.2C3.6 49 24 49.5 24.3 36l.4-22.1" stroke="#1d293f" opacity=".23" stroke-width="3"/>
+      <path d="M10 11 9.4 35c-.2 7 10 8.5 10.3.5l.5-26c.2-10-15.7-10-16-.1l-.3 26.2C3.6 49 24 49.5 24.3 36l.4-22.1" stroke="#3b5268" stroke-width="3.25"/>
+      <path d="M10 11 9.4 35c-.2 7 10 8.5 10.3.5l.5-26c.2-10-15.7-10-16-.1l-.3 26.2C3.6 49 24 49.5 24.3 36l.4-22.1" transform="translate(-.45 -.25)" stroke="#b6c8d5" stroke-width="1.7"/>
+      <path stroke="#f8fcff" stroke-width=".9" d="M3.8 23V10q0-6 6.3-7.3M9 17v12m10.4-15-.2 7M8 43q6 4 12-.9"/>
+      </g>
+    </g>
+      <text x="306" y="561" font-family="Patrick Hand, Comic Sans MS, Chalkboard SE, Segoe Print, Trebuchet MS, sans-serif" font-size="37" font-weight="700" fill="#223750">Study and practice</text>
+      <path d="M155 573q84 -8 307 -3m-283 6q112 -5 241 -1" fill="none" stroke="#ca842a" stroke-width="3" stroke-linecap="round"/>
+      <text x="306" y="613" font-size="34" fill="#223750">What should I practice?</text>
+    </g>
+    <g id="student-model">
+      <g transform="translate(687 502)" stroke="#b5b5a7" stroke-width="1.7">
+      <rect x="6" y="7" width="456" height="136" rx="10" fill="#e9e5d8"/>
+      <rect x="3" y="4" width="456" height="136" rx="10" fill="#fffef9"/>
+      <rect width="456" height="136" rx="10" fill="#fffef9"/>
+    </g>
+      <path transform="translate(759 559)" d="M0 -12Q140.4 -18 308 -14l-4 11 6 12L263 8Q121.68 13 2 9l5 -13Z" fill="#a8e6cf"/>
+      <text x="915" y="562" font-family="Patrick Hand, Comic Sans MS, Chalkboard SE, Segoe Print, Trebuchet MS, sans-serif" font-size="41" font-weight="700" fill="#105e51">Student Model</text>
+      <text x="915" y="610" font-size="33" fill="#223750">What can I do on my own?</text>
+    </g>
+    <g id="selected-records">
+      <g transform="translate(78 729)" stroke="#b5b5a7" stroke-width="1.7">
+      <rect x="6" y="7" width="1065" height="82" rx="10" fill="#e9e5d8"/>
+      <rect x="3" y="4" width="1065" height="82" rx="10" fill="#fffef9"/>
+      <rect width="1065" height="82" rx="10" fill="#ecf8f3"/>
+    </g>
+      <g transform="translate(190 778) rotate(-21) scale(1.13)"><g id="pencil" fill="none" stroke="#263c55" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+      <path fill="#fec958" d="m3 13 15-7 73-2 1 13-74 1Z"/>
+      <path fill="#ffedc9" d="m3 13 15-7-2 6 2 6Z"/>
+      <path fill="#263c55" d="m3 13 6-3 1 5Z"/>
+      <path fill="#e7877d" d="m82 4 11-.4c6 1 5 12 .6 13L82 17Z"/>
+      <path fill="#c8d4d4" d="m76 4 8-.2.2 13-8 .1Z"/>
+      <path d="m19 10 57-1m-55 5 55-1" stroke="#926637"/>
+      </g>
+    </g>
+      <text x="680" y="784" font-family="Patrick Hand, Comic Sans MS, Chalkboard SE, Segoe Print, Trebuchet MS, sans-serif" font-size="36" font-weight="700" fill="#105e51">Your answers and instructor feedback</text>
+    </g>
+  </g>
+</svg>
