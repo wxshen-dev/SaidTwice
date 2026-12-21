@@ -32,7 +32,9 @@ The assignment is in Canvas, the rubric is in an attachment, and the paper you n
 
 Open the assignment in **Materials** and choose **Find references**. SaidTwice uses the prompt to look across the course. Review the suggested sources and download the available originals, instructions and rubric in one ZIP. Write in your usual editor and submit in Canvas.
 
-You can upload files directly or connect Canvas for read-only sync. Turn on sync by term to pick up changes to earlier materials. **Courses** finds instructors and meeting times in the materials. **Today** opens on the next seven days across all your courses. Switch to a day, month or term to change the view.
+You can upload files directly or connect Canvas for read-only sync. Turn on sync by term to pick up changes to earlier materials. **Courses** finds instructors and meeting times in the materials.
+
+**Today** opens on the next seven days across all your courses. Switch to a day, month or term to change the view. If a class title is shortened, open the entry and choose **Show full name** to see the original.
 
 [![A week in Today with three courses. The library survey reflection is due the evening after the research methods class.](assets/readme/today.svg)](assets/readme/today.svg)
 
@@ -59,6 +61,8 @@ Students who never use the library still have no chance to respond. If regular v
 *The notes on the left come from the sample course. The rubric and feedback on the right are fictional extensions.*
 
 Select both lessons in **Knowledge** and generate a map preview. Follow the connections around *Selection bias* back to the two exchanges. The location shaped who could take part, which in turn limits what the survey can tell you.
+
+Use **Course map** for the whole course or pick a date to revisit one class. If you see **4-week review** beside **Course map**, it opens a saved overview. The number counts distinct calendar weeks with saved lesson reviews. A class can have a date tab from linked materials alone, so you may see more dates than weeks reviewed.
 
 ### Professor Model
 
