@@ -30,7 +30,7 @@ button:disabled,
   vertical-align: middle;
   background: var(--grain), var(--button-face);
   color: var(--button-ink);
-  border: 1px solid var(--button-edge);
+  border: var(--stroke-fine) solid var(--button-edge);
   border-radius: var(--button-radius);
   box-shadow: var(--button-shadow);
 }
@@ -122,4 +122,23 @@ body :is(button, a, label.button, select, textarea, input, summary):focus-visibl
 .button:has(> input:focus-visible) {
   outline: var(--button-focus-ring);
   outline-offset: var(--button-focus-offset);
+}
+.button.map-tool { white-space: nowrap; }
+.button.map-tool.screen-toggle { border-color: var(--ocean-line, var(--border)); }
+.class-locator {
+  --button-height: var(--class-locator-size);
+  min-height: var(--class-locator-size);
+  color: var(--action);
+}
+.text-action.class-locator {
+  padding: var(--space-1) var(--space-half);
+  font-size: var(--type-caption);
+  line-height: var(--class-locator-line);
+  font-weight: var(--weight-medium);
+  font-variant-numeric: var(--number-style);
+}
+.text-action:enabled:active { color: var(--action-hover); }
+.button:has(> input[aria-invalid="true"]) {
+  border-color: var(--field-error);
+  color: var(--field-error);
 }

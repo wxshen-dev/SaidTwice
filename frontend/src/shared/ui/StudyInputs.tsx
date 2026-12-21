@@ -1,45 +1,56 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { usePageTurn } from "./usePageTurn";
+import { Pager } from "./design/Reading";
+import { useLayerClose } from "./dismiss";
+import { PaperLayer } from "./design/PaperLayer";
+import { useConfirmation } from "./design/Confirmation";
+import { SearchField, Select } from "./design/Fields";
+import { useEffect, useState, type ReactNode, type RefObject } from "react";
 import { useLanguage } from "./Language";
 import { studyAI, type InputSource, type Provider } from "../api/studyAI";
 import { X } from "lucide-react";
 import "./study-inputs.css";
 
 export function StudyDialog({
+  ref,
   title,
   children,
+  kind = "dialog",
+  busy = false,
   onClose,
 }: {
+  ref?: RefObject<HTMLDialogElement | null>;
   title: string;
+  busy?: boolean;
+  kind?: "dialog" | "sheet" | "confirm";
   children: ReactNode;
   onClose: () => void;
 }) {
-  const element = useRef<HTMLDialogElement>(null);
   const { t } = useLanguage();
-  // Close while the dialog is still attached so the browser can restore focus.
-  useLayoutEffect(() => {
-    const node = element.current!;
-    node.showModal();
-    return () => node.close();
-  }, []);
+  const layer = useLayerClose(onClose, ref);
   return (
-    <dialog
-      ref={element}
-      className="study-dialog motion-fade"
+    <PaperLayer
+      ref={layer.ref}
+      kind={kind}
+      className="study-dialog"
       aria-label={title}
-      onCancel={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        onClose();
+      onDismiss={() => {
+        if (!busy) layer.close();
       }}
     >
       <header>
         <h2>{title}</h2>
-        <button className="button icon-only quiet" onClick={onClose} aria-label={t("Close", "关闭")}>
-          <X size={16} />
+        <button
+          className="button icon-only quiet"
+          type="button"
+          onClick={layer.close}
+          disabled={busy}
+          aria-label={t("Close", "关闭")}
+        >
+          <X className="icon-tool" />
         </button>
       </header>
       {children}
-    </dialog>
+    </PaperLayer>
   );
 }
 export function CliSelect({
@@ -51,24 +62,28 @@ export function CliSelect({
 }) {
   const { t } = useLanguage();
   return (
-    <select
+    <Select
       aria-label={t("AI provider", "模型工具")}
       value={value}
       onChange={(e) => onChange(e.target.value as Provider)}
     >
       <option value="codex_cli">Codex CLI</option>
       <option value="claude_cli">Claude Code</option>
-    </select>
+    </Select>
   );
 }
 export function useConfirmSend() {
   const { t } = useLanguage();
+  const ask = useConfirmation();
   return (provider: Provider, scope: string) =>
-    window.confirm(
-      t(
-        "I have permission to use AI and share this content. This is not a restricted assessment.",
-        "我已获准使用 AI 和分享这些内容，且当前不属于受限考核。",
-      ) +
+    ask({
+      title: t("Authorize one request?", "授权本次请求？"),
+      action: t("Authorize once", "仅授权一次"),
+      message:
+        t(
+          "I have permission to use AI and share this content. This is not a restricted assessment.",
+          "我已获准使用 AI 和分享这些内容，且当前不属于受限考核。",
+        ) +
         "\n\n" +
         scope +
         "\n\n" +
@@ -77,7 +92,7 @@ export function useConfirmSend() {
           ? "Codex CLI (OpenAI)"
           : "Claude Code (Anthropic)") +
         t("? This may use cloud account quota.", "？可能消耗云端账号额度。"),
-    );
+    });
 }
 export function SourcePicker({
   course,
@@ -114,6 +129,7 @@ export function SourcePicker({
     };
   }, [course, offset]);
   const [full, setFull] = useState("");
+  const pageTurn = usePageTurn(offset);
   const filtered = rows.filter((r) =>
     r.title.toLowerCase().includes(search.toLowerCase()),
   );
@@ -122,8 +138,7 @@ export function SourcePicker({
   return (
     <div className="study-picker">
       <div className="study-row">
-        <input
-          type="search"
+        <SearchField
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t("Find on this page", "搜索本页资料")}
@@ -143,7 +158,7 @@ export function SourcePicker({
         </button>
         <small>{selected.length} / 150</small>
       </div>
-      <div className="study-choices">
+      <div key={offset} className={"study-choices row-list " + pageTurn}>
         {filtered.map((r) => (
           <label
             key={r.id}
@@ -178,16 +193,13 @@ export function SourcePicker({
             ? t("Select up to 150 sources.", "最多选择 150 份资料。")
             : "")}
       </p>
-      {(offset > 0 || more) && (
-        <div className="study-row">
-          <button className="button" disabled={!offset} onClick={() => setOffset(offset - 100)}>
-            {t("Previous", "上一页")}
-          </button>
-          <button className="button" disabled={!more} onClick={() => setOffset(offset + 100)}>
-            {t("Next", "下一页")}
-          </button>
-        </div>
-      )}
+      <Pager
+        offset={offset}
+        limit={100}
+        more={more}
+        length={rows.length}
+        onMove={setOffset}
+      />
     </div>
   );
 }

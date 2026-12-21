@@ -1,5 +1,16 @@
 import type { ReactNode } from "react";
 import type { Course } from "../api";
+import { FullName } from "./FullName";
+
+export function PageHeader({
+  children,
+  className = "",
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return <header className={`page-heading ${className}`}>{children}</header>;
+}
 
 export function PageHeading({
   course,
@@ -14,21 +25,22 @@ export function PageHeading({
   subtitle?: ReactNode;
   action?: ReactNode;
 }) {
+  const identity =
+    course?.code && course.code !== course.name
+      ? [course.code, course.name].filter(Boolean).join(" · ")
+      : course?.name;
   return (
-    <div className={className ? `page-heading ${className}` : "page-heading"}>
+    <PageHeader className={className}>
       <div>
-        {course && (
-          <div className="eyebrow course-identity" title={course.name}>
-            {course.code || course.name}
-            {course.code && course.code !== course.name && (
-              <span className="mobile-course-name"> · {course.name}</span>
-            )}
+        {identity && (
+          <div className="eyebrow course-identity">
+            <FullName name={identity} />
           </div>
         )}
         <h1>{title}</h1>
         {typeof subtitle === "string" ? <p>{subtitle}</p> : subtitle}
       </div>
       {action}
-    </div>
+    </PageHeader>
   );
 }

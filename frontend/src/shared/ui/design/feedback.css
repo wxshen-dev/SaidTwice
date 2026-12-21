@@ -1,107 +1,110 @@
-/* Feedback is inline. Preserve role, retry action, live regions and measured rows. */
+/* Feedback is text beside the action. Leave interactive content and geometry
+   (reserved rows, progress regions and buttons) under the owning feature. */
+body :is(.feedback, .empty-view, [role="alert"], [role="status"]):not(button) {
+  overflow-wrap: anywhere;
+}
 body
   :is(
+    .feedback,
     .notice,
     .learning-notice,
     .form-error,
     .error-banner,
     .success-banner,
     .form-note,
-    .library-loading,
-    .library-empty,
-    .empty-state,
-    .live-empty,
-    .week-empty,
-    .loading,
-    [role="alert"],
-    [role="status"]
-  ):not(button) {
-  overflow-wrap: anywhere;
-}
-body
-  :is(
-    .notice,
-    .learning-notice,
-    .error-banner,
-    .form-error,
-    .success-banner,
     .error
   ) {
-  color: var(--muted);
-  font-size: var(--type-control);
-  line-height: var(--leading);
-}
-body :is(.form-error, .error, .error-banner, [role="alert"]) {
-  color: var(--error);
-}
-body .success-banner {
-  color: var(--success);
+  color: var(--feedback-ink);
+  font: var(--feedback-font);
 }
 body
   :is(
-    .empty-state,
-    .library-empty,
-    .week-empty,
-    .live-empty,
-    .loading,
-    .library-loading,
-    .learning-empty,
-    .exam-welcome,
-    .welcome
-  ) {
-  color: var(--muted);
-}
-body :is(.learning-empty, .exam-welcome, .welcome) :is(h2, h3) {
-  color: var(--ink);
-}
-body
-  :is(.learning-empty, .welcome, .exam-welcome)
-  :is(h2, h3, strong):first-child::before,
-body
-  :is(
-    .empty-state,
-    .library-empty,
-    .week-empty,
-    .live-empty,
-    .library-loading,
-    .loading,
+    .feedback[data-tone="error"],
+    .form-error,
+    .error,
     .error-banner,
-    .success-banner,
-    .form-error
-  ):not(:empty, :has(> svg))::before,
-body .content > p[role="status"]::before {
+    [role="alert"]
+  ) {
+  color: var(--feedback-error);
+}
+body .feedback[data-tone="warning"] {
+  color: var(--feedback-warning);
+}
+body :is(.feedback[data-tone="success"], .success-banner) {
+  color: var(--feedback-success);
+}
+body :is(span, small).feedback {
+  font: inherit;
+}
+body
+  .feedback[data-tone="loading"]:not(span, small):not(
+    :empty,
+    :has(> svg)
+  )::before {
+  content: "";
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  vertical-align: -0.2em;
+  margin-inline-end: var(--feedback-gap);
+  background: url("./art/pencil.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+body .empty-view {
+  color: var(--feedback-ink);
+}
+body .empty-view:not([data-empty="inline"]) {
+  --illustration: var(--empty-art);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: var(--space-6) var(--layer-pad);
+  gap: var(--empty-gap);
+}
+body .empty-view[data-empty="search"] {
+  --illustration: var(--empty-search-art);
+}
+body .empty-view:not([data-empty="inline"])::before {
+  content: "";
+  display: block;
+  flex: none;
+  width: min(100%, var(--empty-art-width));
+  aspect-ratio: 210 / 130;
+  background: var(--illustration) center / contain no-repeat;
+  pointer-events: none;
+}
+body .empty-view:not([data-empty="inline"]) > :is(h2, h3, strong) {
+  margin: 0;
+  color: var(--ink);
+  font: var(--empty-title);
+}
+body .empty-view > p {
+  margin: 0;
+}
+body
+  .empty-view[data-empty="inline"]:not(
+    :has(> svg, > h2, > h3),
+    :empty
+  )::before {
   content: "";
   display: inline-block;
   vertical-align: -0.24em;
   width: 1.35em;
   height: 1.35em;
   flex: none;
-  background: var(--state-art, url("./art/page.svg")) center/contain no-repeat;
-  margin-right: var(--space-2);
+  background: var(--state-art, url("./art/page.svg")) center / contain no-repeat;
+  margin-right: var(--feedback-gap);
   pointer-events: none;
-}
-.welcome,
-.learning-empty {
-  --state-art: url("./art/stack.svg");
-}
-.exam-welcome {
-  --state-art: url("./art/memo.svg");
-}
-.success-banner {
-  --state-art: url("./art/check.svg");
 }
 .live-empty {
   --state-art: url("./art/mic.svg");
 }
-.week-empty {
+.week-empty,
+.agenda-empty {
   --state-art: url("./art/calendar.svg");
 }
-.form-error,
-.error-banner {
-  --state-art: url("./art/attention.svg");
-}
-.library-loading,
-.loading,
-.content > p[role="status"] {
-  --state-art: url("./art/pencil.svg");
+.shelf-empty {
+  --state-art: url("./art/folder.svg");
 }

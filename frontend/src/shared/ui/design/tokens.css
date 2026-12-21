@@ -4,6 +4,28 @@
 @import "@fontsource/patrick-hand/latin-400.css";
 
 :root {
+  /* Shared lettering, pen widths and keyboard focus roles */
+  --weight-body: 400;
+  --weight-medium: 500;
+  --weight-accent: 550;
+  --weight-emphasis: 600;
+  --weight-strong: 650;
+  --weight-heading: 700;
+  --weight-brand: 800;
+  --stroke-fine: 1px;
+  --stroke-medium: 2px;
+  --stroke-heavy: 3px;
+  --focus-ring-fine: var(--stroke-fine) solid var(--focus);
+  --focus-ring-strong: var(--stroke-heavy) solid var(--focus);
+  --focus-ring-map: var(--stroke-medium) solid var(--ocean-ink);
+  --focus-ring-date: var(--stroke-fine) solid var(--line-pencil);
+  --focus-inset-tight: calc(-1 * var(--stroke-fine));
+  --focus-inset: calc(-1 * var(--stroke-medium));
+  --focus-inset-deep: calc(-1 * var(--stroke-heavy));
+  --focus-tight: var(--stroke-fine);
+  --focus-wide: var(--space-1);
+  --corner-circle: 50%;
+
   /* Surfaces & readable ink */
   --success-paper: #e6f2e9;
   --error-paper: #fbe6df;
@@ -101,18 +123,60 @@
     var(--font-cn);
   --font-display: "Caveat", var(--font-ui);
   --font-hand: "Patrick Hand", var(--font-ui);
-  --type-brand: 700 29px/21px var(--font-display);
-  --type-page: 700 45px/35px var(--font-display);
-  --type-section: 400 22px/1.18 var(--font-hand);
-  --type-folder-title: 400 clamp(22px, 1.82vw, 27px)/1.16 var(--font-hand);
-  --type-detail: 700 32px/1.15 var(--font-display);
-  --type-label: 400 19px/1.12 var(--font-hand);
-  --type-lane: 700 22px/22px var(--font-display);
+  --type-brand: var(--weight-heading) 29px/21px var(--font-display);
+  --type-page: var(--weight-heading) 45px/35px var(--font-display);
+  --type-section: var(--weight-body) var(--type-section-size)/1.18 var(--font-hand);
+  --type-folder-title: var(--weight-body) clamp(22px, 1.82vw, 27px)/1.16 var(--font-hand);
+  --type-detail: var(--weight-heading) 32px/1.15 var(--font-display);
+  --type-label: var(--weight-body) 19px/1.12 var(--font-hand);
+  --type-lane: var(--weight-heading) 22px/22px var(--font-display);
   --type-caption: 12px;
   --type-control: 13px;
   --type-body: 14px;
+  --type-micro: 11px;
+  --type-emphasis: 15px;
+  --type-reading: 16px;
+  --type-subheading: 18px;
+  --type-heading: 20px;
+  --type-section-size: 22px;
+  --type-small-page: 24px;
+  --type-dialog-title: 27px;
+  --type-score: 65px;
+  --type-score-compact: 46px;
+  --type-heading-leading: 1.25;
+  --type-reading-leading: 1.6;
+  --number-style: tabular-nums;
+
+  /* Optically aligned in-between steps for compact rows and inset controls. */
+  --space-half: 2px;
+  --space-1-5: 6px;
+  --space-2-5: 10px;
+  --space-3-5: 14px;
+  --space-4-5: 18px;
+  --space-5-5: 22px;
   --leading: 1.55;
+  --leading-single: 1;
+  --leading-display: 1.15;
+  --leading-subheading: 1.32;
+  --leading-label: 1.4;
+  --leading-copy: 1.5;
+  --leading-passage: 1.72;
+  --tracking-compact: -0.35px;
+  --tracking-folder: 0.02em;
+  --tracking-lane: -0.025em;
+  --heading-art-space: 1.28em;
+  --type-overhang: 0.15em;
+  --type-separator-gap: 0.35em;
+  --brand-line: 21px;
+  --brand-line-small: 19px;
+  --shell-top: var(--space-7);
+  --shell-inset: var(--space-6);
+  --sidebar-shadow: inset -5px 0 var(--paper-shade), inset -6px 0 var(--border);
+  --sidebar-lines: repeating-linear-gradient(transparent 0 29px, var(--rule-faint) 29px 30px);
   --tracking-page: -1.45px;
+  --tracking-title: -0.7px;
+  --tracking-label: 1.1px;
+  --tracking-caption: 0.7px;
 
   /* Geometry and elevation, independent of the feature grids. */
   --space-1: 4px;
@@ -121,6 +185,15 @@
   --space-4: 16px;
   --space-5: 20px;
   --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 36px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-hairline: 1px;
+  --shadow-active: inset 2px 0 var(--action);
+  --shadow-active-strong: inset 3px 0 var(--action);
+  --shadow-paper-edge: inset 0 0 0 2px var(--paper);
   --control-height: 36px;
   /* Actions on paper. Size and emphasis are independent. */
   --button-height: var(--control-height);
@@ -132,11 +205,19 @@
   --button-large-padding: var(--space-4);
   --button-gap: 6px;
   --button-group-gap: var(--space-2);
-  --button-icon: 17px;
-  --button-compact-icon: 15px;
-  --button-font: 400 17px/20px var(--font-hand);
-  --button-compact-font: 400 16px/18px var(--font-hand);
-  --button-text-font: 600 var(--type-control)/1.4 var(--font-ui);
+  --icon-fine: 12px;
+  --icon-inline: 15px;
+  --icon-tool: 17px;
+  --icon-prominent: 20px;
+  --icon-title: 23px;
+  --icon-illustration: 42px;
+  --icon-stroke: 1.85;
+  --icon-light-stroke: 1.5;
+  --button-icon: var(--icon-tool);
+  --button-compact-icon: var(--icon-inline);
+  --button-font: var(--weight-body) 17px/20px var(--font-hand);
+  --button-compact-font: var(--weight-body) 16px/18px var(--font-hand);
+  --button-text-font: var(--weight-emphasis) var(--type-control)/1.4 var(--font-ui);
   --button-ink: var(--action-hover);
   --button-face: var(--paper);
   --button-edge: color-mix(in srgb, var(--ink) 56%, var(--paper));
@@ -150,8 +231,108 @@
   --button-shadow: 1px 2px 0 var(--ink-rule);
   --button-pressed-shadow: inset 0 1px 2px var(--ink-rule);
   --button-selected-shadow: inset 0 -2px var(--line-pencil);
-  --button-focus-ring: 2px solid var(--focus);
+  --button-focus-ring: var(--stroke-medium) solid var(--focus);
   --button-focus-offset: 2px;
+
+  /* Hand-drawn fields, single and multiple choices, tabs and lists. */
+  --field-height: var(--control-height);
+  --field-compact-height: var(--button-compact-height);
+  --field-large-height: var(--button-large-height);
+  --field-space: var(--space-3);
+  --field-count-width: calc(2 * var(--field-space) + var(--space-5) + 5ch);
+  --field-icon: var(--button-icon);
+  --field-font: var(--weight-body) var(--type-body)/1.4 var(--font-ui);
+  --field-ink: var(--ink);
+  --field-placeholder: var(--muted);
+  --field-face: var(--paper);
+  --field-disabled: var(--paper-shade);
+  --field-hover: var(--paper-shade);
+  --field-radius: var(--button-radius);
+  --field-edge: color-mix(in srgb, var(--button-edge) 66%, var(--ink));
+  --field-hover-edge: var(--action);
+  --field-focus: var(--focus);
+  --field-focus-ring: var(--stroke-medium) solid var(--field-focus);
+  --field-compact-font: var(--weight-body) var(--type-control)/1.4 var(--font-ui);
+  --field-error: var(--error);
+  --field-line: 1.28px;
+  --field-line-hover: 1.48px;
+  --field-line-focus: 1.48px;
+  --field-line-error: 1.78px;
+  --field-paper-edge: var(--ink-rule);
+  --field-edge-weight: 1.76px;
+  --field-paper-offset: translate(0.85px, 1.48px);
+  --field-retrace: 0.93px;
+  --field-retrace-opacity: 0.59;
+  --field-chevron: url("./art/chevron.svg");
+  --field-search: url("./art/search.svg");
+  --field-rule: 26px;
+  --field-writing: var(--weight-body) var(--type-emphasis)/var(--field-rule) var(--font-ui);
+  --field-lines: repeating-linear-gradient(
+    transparent 0 calc(var(--field-rule) - 1px),
+    var(--accent-rule) calc(var(--field-rule) - 1px) var(--field-rule)
+  );
+  --field-rule-start: 5px;
+  --field-menu-width: 18rem;
+  --field-menu-height: min(45dvh, 20rem);
+  --field-menu-edge: var(--stroke-fine) solid var(--field-edge);
+  --field-menu-shadow: var(--button-shadow), var(--shadow-menu);
+  --control-disabled: var(--button-disabled);
+  --control-focus-ring: var(--button-focus-ring);
+  --control-focus-offset: var(--button-focus-offset);
+  --range-height: var(--field-compact-height);
+  --range-track: var(--space-1);
+  --range-rule: var(--muted);
+  --range-thumb: var(--choice-size);
+  --range-edge: var(--choice-edge);
+  --range-fill: var(--button-primary);
+  --range-hover: var(--button-primary-hover);
+  --range-down: var(--selected);
+  --range-curve: var(--choice-round);
+  --range-shadow: var(--button-shadow);
+  --choice-size: 19px;
+  --choice-edge: 1.5px solid var(--action);
+  --choice-ink: var(--action);
+  --choice-fill: var(--highlight-active);
+  --choice-dot: 10px;
+  --choice-round: 52% 49% 48% 51% / 49% 53% 48% 52%;
+  --choice-tick: polygon(
+    1% 48%,
+    10% 43%,
+    37% 68%,
+    87% 2%,
+    98% 6%,
+    40% 89%,
+    32% 88%
+  );
+  --choice-tick-offset: translate(2px, -1px);
+  --tab-height: var(--control-height);
+  --tab-font: var(--weight-emphasis) var(--type-body)/1.4 var(--font-ui);
+  --tab-compact-font: var(--weight-emphasis) var(--type-control)/1.35 var(--font-ui);
+  --tab-small-font: var(--weight-emphasis) var(--type-caption)/1.3 var(--font-ui);
+  --tab-ink: var(--muted);
+  --tab-active-ink: var(--action-hover);
+  --tab-highlight: var(--highlight-active);
+  --tab-hover: var(--hover);
+  --tab-stroke: var(--swipe);
+  --row-height: 64px;
+  --directory-item-height: 44px;
+  --directory-compact-height: 40px;
+  --directory-gap: 11px;
+  --directory-mobile-gap: 5px;
+  --directory-line-pad: 3px;
+  --directory-count-width: 32px;
+  --row-compact-height: var(--control-height);
+  --row-line: var(--stroke-fine) dashed var(--rule);
+  --row-radius: var(--corner-control);
+  --row-hover: var(--hover);
+  --row-selected: var(--note);
+  --row-mark: var(--core-ink);
+  --row-tick: url("./art/row-check.svg");
+  --row-highlight: linear-gradient(
+    transparent 54%,
+    var(--highlight-active) 54% 90%,
+    transparent 90%
+  );
   --form-width: 900px;
   --nav-height: 0px;
   --corner-control: 4px 6px 4px 5px / 6px 4px 5px 4px;
@@ -238,12 +419,248 @@
     0% 35%
   );
   --clip: url("./art/clip.svg");
+  /* Layers, headings, state indicators and language selection */
+  --surface-paper: var(--grain), var(--paper);
+  --surface-bound: var(--holes), var(--surface-paper);
+  --surface-loose: var(--holes), var(--margin), var(--surface-paper);
+  --surface-ruled: var(--ruling), var(--surface-paper);
+  --surface-note: var(--grain), var(--note);
+  --surface-muted: var(--grain), var(--paper-shade);
+  --corner-inset: 3px;
+  --corner-row: 5px;
+  --corner-panel: 8px;
+  --corner-bound: 10px;
+  --corner-pill: 999px;
+  --surface-divider: var(--stroke-fine) solid var(--border);
+  --surface-dashed: var(--stroke-fine) dashed var(--rule);
+  --layer-face: var(--surface-paper);
+  --layer-edge: var(--stroke-fine) solid var(--field-border);
+  --layer-outline: url("./art/paper-edge.svg") 10 / 10px / 1px stretch;
+  --layer-radius: var(--corner-page);
+  --layer-elevation: var(--shadow-modal);
+  --layer-veil: var(--backdrop);
+  --layer-pad: var(--space-5);
+  --layer-gap: var(--space-3);
+  --layer-rule: var(--stroke-fine) solid var(--border);
+  --layer-title: var(--type-section);
+  --layer-footer: var(--stroke-fine) dashed var(--rule);
+  --layer-height: 88dvh;
+  --layer-width: min(610px, 95vw);
+  --layer-confirm-width: min(446px, 94vw);
+  --layer-tape: var(--tape);
+  --layer-tape-width: 94px;
+  --layer-tape-height: 20px;
+  --layer-clip: url("./art/clip.svg") center / contain no-repeat;
+  --layer-clip-width: 24px;
+  --layer-clip-height: 42px;
+  --sheet-height: 100dvh;
+  --sheet-width: min(100%, 580px);
+  --sheet-motion: var(--motion-disclosure);
+  --menu-pad: var(--space-1);
+  --menu-face: var(--layer-face);
+  --menu-elevation: var(--button-shadow), var(--shadow-menu);
+  --menu-radius: var(--corner-control);
+  --menu-bound: min(420px, calc(100vw - 2 * var(--space-4)));
+  --menu-height: 55dvh;
+  --menu-row: var(--control-height);
+  --menu-hover: var(--row-hover);
+  --menu-selected: var(--row-selected);
+  --badge-font: var(--weight-emphasis) var(--type-caption)/1.35 var(--font-ui);
+  --badge-space: 3px var(--space-2);
+  --badge-mark: var(--swipe);
+  --badge-neutral: var(--border);
+  --badge-attention: var(--highlight-active);
+  --badge-success: var(--wash-mint);
+  --badge-error: #f4b7a9;
+  --badge-source: var(--wash-blue);
+  --badge-example: var(--wash-violet);
+  --badge-opacity: .68;
+  --tag-height: 32px;
+  --tag-fill: var(--highlight-active);
+  --tag-stroke: var(--swipe);
+  --tag-hover: var(--row-hover);
+  --tag-shadow: var(--button-selected-shadow);
+  --count-pen: 1.3px solid var(--ring-ink);
+  --count-curve: 49% 54% 57% 46%;
+  --count-retrace-opacity: 0.46;
+  --feedback-font: var(--weight-body) var(--type-control)/var(--leading) var(--font-ui);
+  --feedback-ink: var(--muted);
+  --feedback-warning: var(--warning);
+  --feedback-success: var(--success);
+  --feedback-error: var(--error);
+  --feedback-gap: var(--space-2);
+  --empty-art: url("./art/empty-folder.svg");
+  --empty-search-art: url("./art/empty-search.svg");
+  --empty-art-width: 164px;
+  --empty-title: var(--type-section);
+  --empty-gap: var(--space-3);
+  --heading-title: var(--type-page);
+  --heading-identity: var(--weight-medium) var(--type-control)/1.4 var(--font-ui);
+  --heading-ink: var(--action-hover);
+  --identity-height: var(--space-5);
+  --heading-context: var(--muted);
+  --heading-gap: var(--space-5);
+  --heading-after: var(--space-6);
+  --heading-rule: var(--line-pencil);
+  --language-width: 302px;
+  --language-compact: 252px;
+  --language-height: var(--field-compact-height);
+  --language-font: var(--tab-small-font);
+  --language-padding: var(--space-1);
+  --language-elevation: var(--shadow-paper);
+  --language-highlight: var(--tab-highlight);
+
+
+  /* Reading position, review priority and navigation */
+  --meter-width: 112px;
+  --meter-compact-width: 62px;
+  --meter-height: 12px;
+  --meter-compact-height: 8px;
+  --meter-track: var(--paper-shade);
+  --meter-edge: var(--stroke-fine) solid var(--field-border);
+  --meter-ink: repeating-linear-gradient(-54deg, #0066576b 0 1px, transparent 1px 5px), var(--wash-mint);
+  --meter-complete: var(--core-ink);
+  --meter-mark: var(--swipe);
+  --rating-size: var(--icon-inline);
+  --rating-fill: var(--highlight-active);
+  --rating-ink: var(--exam-ink);
+  --rating-muted: var(--field-border);
+  --rating-gap: var(--space-half);
+  --pager-height: var(--button-compact-height);
+  --pager-gap: var(--space-2);
+  --pager-font: var(--weight-medium) var(--type-control)/1.35 var(--font-ui);
+  --pager-ink: var(--muted);
+  --pager-mark: var(--count-pen);
+  --pager-curve: var(--count-curve);
+  --pager-wash: var(--row-hover);
+  --scroll-size: thin;
+  --scroll-thumb: color-mix(in srgb, var(--muted) 68%, transparent);
+  --scroll-track: transparent;
+
+  /* Scene stationery. A single drawing and pen edge can be reused at
+     different sizes without changing the text or the hit target. */
+  --art-campus: url("./art/campus.svg");
+  --art-library: url("./art/library.svg");
+  --art-open-book: url("./art/book-open.svg");
+  --art-pens: url("./art/pens.svg");
+  --art-book: url("./art/book-sketch.svg");
+  --art-desk: url("./art/desk.svg");
+  --art-clock: url("./art/clock.svg");
+  --scene-outline: var(--layer-outline);
+  --scene-stack: var(--shadow-sheet);
+  --scene-writing: var(--holes), var(--margin), var(--surface-ruled);
+  --scene-ring: var(--loop) center / 100% 100% no-repeat;
+  --scene-clip: var(--layer-clip);
+  --scene-rule: var(--surface-dashed);
+  --scene-gutter: 46px;
+  --scene-clock-digits: var(--number-style);
+  --scene-clock-tracking: 0.04em;
+  --scene-mark: var(--highlight-active);
+  --course-dot: var(--space-2-5);
+  --course-paper: color-mix(in srgb, var(--folder) 32%, var(--paper-shade));
+  --course-tab-cut: polygon(
+    0% 100%, 0% 16%, 1% 6%, 4% 1%, 78% 0%, 82% 2%, 85% 10%, 96% 86%, 100% 100%
+  );
+  --course-current-edge: var(--action);
+  --course-icon-stroke: var(--icon-light-stroke);
+  --agenda-paper: var(--surface-bound);
+  --agenda-date: var(--weight-heading) calc(3 * var(--type-body))/1.15 var(--font-display);
+  --agenda-day-rule: var(--stroke-fine) solid var(--rule);
+  --purpose-guide: var(--surface-divider);
+  --purpose-selected: var(--row-selected);
+  --purpose-title: var(--action);
+  --material-paper: var(--surface-ruled);
+  --map-card: var(--grain), var(--map-note);
+  --map-card-focus: var(--grain), var(--map-focus-paper);
+  --map-card-selected: 0 0 0 1px var(--action), var(--shadow-lift);
+  --map-fold-radius: 6px 0 6px 0;
+  --map-ring-width: 1.6px;
+  --map-tape: var(--tape);
+  --map-count-type: var(--weight-body) var(--type-reading)/21px var(--font-hand);
+  --map-count-curve: 48% 52% 55% 45%;
+  --map-translation: var(--weight-body) var(--type-caption)/17px var(--font-cn);
+  --map-reading: var(--holes), var(--margin), var(--ruling);
+  --desk-composer: var(--surface-paper);
+  --desk-draft: var(--surface-note);
+  --desk-answer: var(--scene-writing);
+  --class-preparation: var(--grain), linear-gradient(110deg, var(--note), var(--paper));
+  --class-clock-clearance: 125px;
+  --class-clock-type: var(--type-control);
+  --class-locator-size: var(--space-7);
+  --class-locator-line: var(--space-5);
+  --class-recap-line: var(--space-5-5);
+  --class-locator-align: -3px;
+  --class-selected: var(--row-selected);
+  --class-transcript: var(--ruling);
+  --class-target: var(--row-hover);
+  --quiz-sheet: var(--surface-loose);
+  --quiz-option-height: 52px;
+  --quiz-option-ring: var(--choice-edge);
+  --quiz-option-curve: 52% 46% 54% 48% / 48% 54% 46% 52%;
+  --quiz-choice: var(--note);
+  --quiz-correct: var(--success);
+  --quiz-incorrect: var(--error);
+  --exam-booklet: var(--surface-loose);
+  --exam-current: var(--scene-mark);
+  --exam-flag-ink: var(--warning);
+  --exam-flag-fill: var(--scene-mark);
+  --exam-clock-size: var(--type-body);
+  --exam-desk-pad: clamp(var(--space-6), 3vw, 44px) clamp(var(--space-6), 4vw, 58px) var(--space-6);
+  --exam-cover-pad: clamp(var(--space-8), 3.4vw, 49px) clamp(var(--space-5-5), 3vw, 44px)
+    clamp(30px, 3.2vw, 46px) clamp(42px, 4.1vw, 66px);
+  --exam-cover-gap: clamp(var(--space-7), 4.5vw, 76px);
+  --exam-cover-separation: clamp(34px, 3.5vw, 56px);
+  --exam-note-pad: var(--space-6) clamp(var(--space-5), 2.2vw, 34px);
+  --exam-writing-pad: var(--space-6) clamp(var(--space-6), 3vw, var(--space-12)) 34px clamp(44px, 4vw, 64px);
+  --exam-report-pad: var(--space-6) clamp(var(--space-5-5), 3vw, var(--space-12))
+    var(--space-5) clamp(var(--space-10), 4vw, 58px);
+  --exam-summary-gap: clamp(var(--space-6), 4vw, 60px);
+  --exam-compact-gutter: 42px;
+  --exam-score: var(--success);
+  --exam-score-pen: var(--stroke-medium) solid currentColor;
+  --exam-score-curve: 54% 46% 49% 51% / 56% 50% 50% 44%;
+  --exam-score-type: var(--weight-heading) var(--type-score)/1 var(--font-display);
+
+  --map-tool-size: 32px;
+  --map-route-inset: 59px;
+  --map-wire: 1.45;
+  --map-wire-bridge: 1.25;
+  --map-wire-light: 1.1;
+  --map-wire-active: 2;
+  --map-arrow-pen: 1.4;
+  --map-ring-pen: 2.75;
+  --map-detail-pen: 0.8;
+  --map-caption-line: var(--space-5);
   --motion-map-flow: 6s;
+  --motion-map-step: 450ms;
+  --motion-map-stagger: 550ms;
+  --motion-map-station: var(--space-2);
   --motion-map-camera: 360ms;
   --motion-feedback: 140ms;
   --motion-content: 210ms;
   --motion-navigation: 270ms;
+  --motion-disclosure: 280ms;
+  --motion-disclosure-ease: cubic-bezier(.26, .08, .18, 1);
+  --motion-disclosure-timing: var(--motion-disclosure) var(--motion-disclosure-ease);
+  --motion-pane-offset: calc(var(--motion-offstage) + var(--motion-sheet));
+  --motion-pane-transition: translate var(--motion-disclosure-timing);
+  --motion-menu-offset: 7px;
+  --motion-menu-transition:
+    translate var(--motion-disclosure-timing),
+    clip-path var(--motion-disclosure-timing),
+    display var(--motion-disclosure) allow-discrete,
+    overlay var(--motion-disclosure) allow-discrete;
+  --motion-page-offset: 18px;
+  --motion-offstage: 100%;
+  --motion-anchor-closed: inset(0 0 100%);
+  --motion-anchor-open: inset(-20% -18% -30%);
   --motion-exit: 150ms;
+  --motion-dialog-in:
+    translate var(--motion-navigation) var(--motion-enter),
+    opacity var(--motion-navigation) var(--motion-enter);
+  --motion-dialog-out:
+    translate var(--motion-exit) var(--motion-leave),
+    opacity var(--motion-exit) var(--motion-leave);
   --motion-ease: cubic-bezier(0.2, 0, 0.2, 1);
   --motion-enter: cubic-bezier(0.18, 0.76, 0.24, 1);
   --motion-leave: cubic-bezier(0.4, 0, 0.8, 0.5);
@@ -255,19 +672,47 @@
 }
 
 :root:lang(zh) {
-  --button-font: 600 var(--type-body)/20px var(--font-cn);
-  --button-compact-font: 600 var(--type-control)/18px var(--font-cn);
-  --type-section: 600 17px/1.45 var(--font-cn);
-  --type-page: 600 29px/35px var(--font-cn);
-  --type-detail: 600 23px/1.4 var(--font-cn);
-  --type-label: 500 15px/22px var(--font-cn);
-  --type-lane: 600 15px/21px var(--font-cn);
+  --button-font: var(--weight-emphasis) var(--type-body)/20px var(--font-cn);
+  --button-compact-font: var(--weight-emphasis) var(--type-control)/18px var(--font-cn);
+  --type-section: var(--weight-emphasis) 17px/1.45 var(--font-cn);
+  --type-page: var(--weight-emphasis) 29px/35px var(--font-cn);
+  --type-detail: var(--weight-emphasis) 23px/1.4 var(--font-cn);
+  --type-label: var(--weight-medium) 15px/22px var(--font-cn);
+  --type-lane: var(--weight-emphasis) 15px/21px var(--font-cn);
   --tracking-page: 0;
 }
 @media (max-width: 550px) {
   :root:lang(en) {
-    --type-page: 700 37px/35px var(--font-display);
+    --type-page: var(--weight-heading) 37px/35px var(--font-display);
   }
+}
+
+/* Mixed colors must resolve on the lane, not on the document root. */
+:where(.daylight .study-lane) {
+  --map-lane-face: linear-gradient(
+    color-mix(in srgb, var(--wash) 34%, transparent),
+    color-mix(in srgb, var(--wash) 12%, transparent)
+  );
+  --map-lane-label: var(--grain), color-mix(in srgb, var(--wash) 58%, transparent);
+}
+:where(.daylight .graph-node) {
+  --map-card-hover: 0 0 0 0.5px var(--tone), var(--shadow-lift);
+}
+
+/* Resolve shadows on the mark itself so lane and night colors stay local. */
+:where(.atlas-surface [data-emphasis]) {
+  --map-glow: color-mix(in srgb, var(--tone) 42%, transparent);
+  --shadow-reading: 0 0 0 2px var(--ocean);
+  --shadow-topic: var(--shadow-reading), 0 0 9px var(--map-glow);
+  --shadow-emphasis: var(--shadow-reading), 0 0 10px 1px var(--map-glow);
+  --shadow-exam:
+    inset 0 0 0 3px var(--ocean), var(--shadow-reading),
+    0 0 0 6px color-mix(in srgb, var(--exam) 14%, transparent),
+    0 0 19px 5px color-mix(in srgb, var(--exam) 40%, transparent);
+}
+:where(.concept-focus .focus-links button, .concept-focus .focus-anchor, .route-stop) {
+  --shadow-map-active: inset 0 0 0 1px var(--tone);
+  --shadow-map-stop: 0 0 0 5px color-mix(in srgb, var(--tone) 15%, transparent);
 }
 
 /* Dark overview uses the same role names with a palette scoped to that surface. */
@@ -283,6 +728,9 @@
   --reading: #a6b6ce;
   --stream: #e4fbff;
   --grid: #243041;
+  --tag-fill: var(--ocean-line);
+  --tag-hover: var(--ocean-line);
+  --tag-shadow: inset 0 -2px var(--ocean-ink);
   --swatch0: #94adff;
   --swatch1: #41dbc0;
   --swatch2: #ff967e;
@@ -304,4 +752,61 @@
   --night-field: #18273c;
   --night-frame: #34425a;
   --night-input: #ecf4ff;
+}
+.map-screen:has(.map-overview):not(.light-stage) .knowledge-toolbar,
+.atlas-surface:not(.daylight) .atlas-questions {
+  --field-face: var(--night-field, var(--ocean));
+  --field-ink: var(--night-input, var(--ocean-ink));
+  --field-placeholder: var(--night-text, var(--ocean-sub));
+  --field-edge: var(--night-text, var(--ocean-sub));
+  --field-hover-edge: var(--field-ink);
+  --field-hover: var(--night-rule, var(--ocean-line));
+  --field-focus: var(--night-active, var(--ocean-ink));
+  --field-disabled: var(--field-face);
+  --field-focus-ring: var(--stroke-medium) solid var(--field-focus);
+  --row-selected: var(--field-hover);
+  --row-hover: var(--field-hover);
+  --row-mark: var(--field-focus);
+  --tab-ink: var(--field-ink);
+  --tab-active-ink: var(--field-focus);
+  --tab-highlight: var(--field-hover);
+  --tab-hover: var(--field-hover);
+}
+/* Resolve the map palette at the actual surface, including night mode. */
+.daylight {
+  --swatch0: var(--lane-blue);
+  --swatch1: var(--lane-mint);
+  --swatch2: var(--lane-ochre);
+  --swatch3: var(--lane-rose);
+  --swatch4: var(--lane-violet);
+  --swatch5: var(--lane-teal);
+  --swatch6: var(--lane-olive);
+  --ocean: var(--board);
+  --ocean-ink: var(--ink);
+  --ocean-sub: var(--muted);
+  --ocean-line: var(--rule);
+  --exam: var(--line-pencil);
+  --reading: var(--muted);
+  --stream: var(--action);
+  --grid: var(--grid-dot);
+}
+
+:where(.atlas-surface, .concept-focus) {
+  --map-grid-paper:
+    radial-gradient(var(--grid) 0.82px, transparent 0.96px) 0 0 / 21px 21px,
+    var(--ocean);
+  --map-heading-shadow: 0 1px 4px var(--ocean);
+  --map-node-halo: 0 0 0 2px var(--ocean);
+  --map-text-halo: 0 2px 3px var(--ocean), 0 -2px 3px var(--ocean),
+    2px 0 2px var(--ocean), -2px 0 2px var(--ocean);
+}
+.button.map-tool {
+  --button-height: var(--map-tool-size);
+  --button-ink: var(--ocean-ink, var(--ink));
+  --button-hover: var(--ocean-line, var(--selected));
+  --button-pressed: var(--button-hover);
+  --button-focus-ring: var(--stroke-medium) solid var(--button-ink);
+  --button-font: var(--weight-medium) var(--type-control)/var(--leading-label) var(--font-ui);
+  --button-padding: var(--space-2);
+  --button-gap: var(--space-1-5);
 }

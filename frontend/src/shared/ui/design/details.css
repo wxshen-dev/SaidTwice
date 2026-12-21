@@ -1,0 +1,185 @@
+/* Physical detail shared by paper, controls and data views. */
+:where(svg.lucide) {
+  flex: none;
+}
+:where(svg.lucide[stroke-width="2"]) {
+  stroke-width: var(--icon-stroke);
+}
+:where(svg.lucide.icon-illustration) {
+  stroke-width: var(--icon-light-stroke);
+}
+:where(svg.lucide.icon-fine) {
+  width: var(--icon-fine);
+  height: var(--icon-fine);
+}
+:where(svg.lucide.icon-inline) {
+  width: var(--icon-inline);
+  height: var(--icon-inline);
+}
+:where(svg.lucide.icon-tool) {
+  width: var(--icon-tool);
+  height: var(--icon-tool);
+}
+:where(svg.lucide.icon-prominent) {
+  width: var(--icon-prominent);
+  height: var(--icon-prominent);
+}
+:where(svg.lucide.icon-title) {
+  width: var(--icon-title);
+  height: var(--icon-title);
+}
+:where(svg.lucide.icon-illustration) {
+  width: var(--icon-illustration);
+  height: var(--icon-illustration);
+}
+.button.large {
+  --button-icon: var(--icon-prominent);
+}
+:where(
+  :root,
+  main,
+  aside,
+  article,
+  section,
+  dialog,
+  nav,
+  ul,
+  ol,
+  div,
+  textarea,
+  [popover]
+) {
+  scrollbar-width: var(--scroll-size);
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+}
+:where(
+  input[type="number"],
+  time,
+  .score,
+  .time,
+  .paper-count,
+  .metric,
+  .check-meter,
+  .route-progress
+) {
+  font-variant-numeric: var(--number-style);
+}
+.ink-meter {
+  display: inline-block;
+  width: var(--meter-width);
+  max-width: 100%;
+  height: var(--meter-height);
+  padding: var(--space-hairline);
+  vertical-align: middle;
+  background: var(--meter-track);
+  border: var(--meter-edge);
+  border-radius: var(--corner-note);
+  overflow: hidden;
+}
+.ink-meter[data-compact] {
+  width: var(--meter-compact-width);
+  height: var(--meter-compact-height);
+}
+.ink-meter > span {
+  display: block;
+  height: 100%;
+  background: var(--meter-ink);
+  clip-path: var(--meter-mark);
+}
+.ink-meter[data-complete] > span {
+  background: var(--meter-complete);
+}
+.review-stars {
+  display: inline-flex;
+  vertical-align: middle;
+  justify-content: end;
+  gap: var(--rating-gap);
+  color: var(--rating-ink);
+}
+.review-stars svg {
+  width: var(--rating-size);
+  height: var(--rating-size);
+  flex: none;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: var(--icon-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.review-stars [data-filled] {
+  fill: var(--rating-fill);
+}
+.review-stars [data-empty] {
+  color: var(--rating-muted);
+}
+.page-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--pager-gap);
+  min-width: 0;
+  font: var(--pager-font);
+  color: var(--pager-ink);
+  font-variant-numeric: var(--number-style);
+}
+.page-controls > button {
+  flex: none;
+}
+.page-window {
+  flex: 1;
+  min-width: 0;
+  container-type: inline-size;
+  display: flex;
+  gap: var(--pager-gap);
+  align-items: center;
+  justify-content: center;
+}
+.page-window .range {
+  font-size: var(--type-caption);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.page-options {
+  display: none;
+}
+@container (min-width: 250px) {
+  .page-options {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+  }
+}
+.page-options button {
+  flex: none;
+  min-width: var(--pager-height);
+  height: var(--pager-height);
+  padding-inline: var(--space-half);
+  color: var(--ink);
+  position: relative;
+  isolation: isolate;
+  border-radius: var(--corner-control);
+}
+.page-options button:hover {
+  background: var(--pager-wash);
+}
+.page-options [aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-half) 0;
+  border: var(--pager-mark);
+  border-radius: var(--pager-curve);
+  transform: rotate(-7deg);
+  z-index: -1;
+  background: var(--pager-wash);
+}
+@media (forced-colors: active) {
+  .ink-meter > span,
+  .ink-meter[data-complete] > span {
+    background: Highlight;
+  }
+  .review-stars [data-filled] {
+    fill: CanvasText;
+  }
+}

@@ -1,3 +1,4 @@
+import { Tabs } from "./design/Tabs";
 import {
   createContext,
   useContext,
@@ -77,30 +78,42 @@ export function useLanguage() {
 export function StudyText({
   en,
   zh,
+  inlineClassName,
 }: {
   en?: string | null;
   zh?: string | null;
+  inlineClassName?: string;
 }) {
   const { language } = useLanguage();
   if (!en && !zh) return null;
-  if (language === "zh" && zh) return <span lang="zh-CN">{zh}</span>;
+  const text = (value: string) =>
+    inlineClassName ? <span className={inlineClassName}>{value}</span> : value;
+  if (language === "zh" && zh) return <span lang="zh-CN">{text(zh)}</span>;
   return (
     <>
-      {en && <span lang="en">{en}</span>}
+      {en && <span lang="en">{text(en)}</span>}
       {zh && (!en || language === "bilingual") && (
         <span lang="zh-CN" className="study-translation">
-          {zh}
+          {text(zh)}
         </span>
       )}
     </>
   );
 }
 
-export function LanguageModes() {
-  const { language, change, saving, t } = useLanguage();
+export function LanguageModes({
+  compact = false,
+  className = "",
+}: {
+  compact?: boolean;
+  className?: string;
+}) {
+  const { language, change, saving, error, t } = useLanguage();
   return (
-    <div
-      className="language-modes"
+    <Tabs
+      className={`language-modes ${className}`}
+      data-compact={compact || undefined}
+      aria-busy={saving}
       role="group"
       aria-label={t("Language", "语言")}
     >
@@ -115,11 +128,22 @@ export function LanguageModes() {
           key={value}
           aria-pressed={language === value}
           disabled={saving}
-          onClick={() => void change(value)}
+          onClick={async (event) => {
+            if (language === value && !error) return;
+            const button = event.currentTarget;
+            await change(value);
+            requestAnimationFrame(() => {
+              if (
+                button.isConnected &&
+                document.activeElement === document.body
+              )
+                button.focus({ preventScroll: true });
+            });
+          }}
         >
           {label}
         </button>
       ))}
-    </div>
+    </Tabs>
   );
 }

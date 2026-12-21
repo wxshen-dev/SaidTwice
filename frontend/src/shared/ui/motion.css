@@ -6,22 +6,13 @@
   from { opacity: 0; translate: 0 var(--motion-step); }
 }
 @keyframes saidtwice-slide {
-  from { opacity: 0; translate: var(--motion-slide) 0; }
-}
-@keyframes saidtwice-open {
-  from { opacity: 0; translate: 0 var(--motion-distance, var(--motion-slide)); }
-}
-@keyframes saidtwice-close {
-  to { opacity: 0; translate: 0 var(--motion-distance, var(--motion-slide)); }
-}
-@keyframes saidtwice-out {
-  to { opacity: 0; }
+  from { opacity: 0; translate: var(--page-shift, var(--motion-slide)) 0; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   :where(button, a, summary, select, input, textarea, [role="tab"], [role="button"],
-    .status-chip, .directory-link span, .library-search, .library-sort, tr, .graph-node) {
-    transition-property: color, background-color, border-color, box-shadow, opacity;
+    .status-chip, .directory-link span, .field-edge, .list-row, tr, .graph-node) {
+    transition-property: color, background-color, border-color, box-shadow, opacity, stroke, stroke-width;
     transition-duration: var(--motion-feedback);
     transition-timing-function: var(--motion-ease);
   }
@@ -36,45 +27,52 @@
   .live-review, .live-segment, .graph-learning-fields form, .candidate-form {
     animation: saidtwice-rise var(--motion-content) var(--motion-enter);
   }
-  .motion-slide, aside.material-inspector, .graph-inspector-body, .lens-inspector-body,
-  .practice-prompt, .mock-exam-question, .citation-list {
+  aside.material-inspector, .graph-inspector-body, .lens-inspector-body,
+  .practice-prompt, .mock-exam-question {
     animation: saidtwice-slide var(--motion-content) var(--motion-enter);
   }
-  #course-navigation:popover-open, .motion-fade, .course-grid, .library-empty, .passage-list,
+  .motion-fade, .course-grid, .library-empty,
   .graph-outline, .graph-viewport, .route-sequence, .study-explanations, .study-source-block,
   .exam-table-wrap, .practice-empty,
-  .exam-plan-items, .mock-exam-workspace, .lens-table-wrap, .candidate-list,
+  .exam-plan-items, .mock-exam-workspace, .lens-table-wrap,
   .live-history, .attachment-row .button, .panel:only-child {
     animation: saidtwice-fade var(--motion-content) var(--motion-ease);
   }
 
+  .ink-meter > span {
+    transition: width var(--motion-content) var(--motion-ease);
+  }
+  .motion-forward, .motion-back {
+    animation: saidtwice-slide var(--motion-content) var(--motion-enter);
+  }
+  .motion-forward { --page-shift: var(--motion-page-offset); }
+  .motion-back { --page-shift: calc(-1 * var(--motion-page-offset)); }
+
   .library-loading {
     animation: saidtwice-fade var(--motion-feedback) var(--motion-ease) var(--motion-feedback) backwards;
   }
-  details[open] > :not(summary) {
-    animation: saidtwice-rise var(--motion-content) var(--motion-enter);
-  }
-  @supports selector(details::details-content) {
-    details::details-content {
-      opacity: 0;
-      transition: opacity var(--motion-feedback) var(--motion-ease),
-        content-visibility var(--motion-feedback) allow-discrete;
-    }
-    details[open]::details-content { opacity: 1; }
-  }
-
   dialog.library-dialog { --motion-distance: var(--motion-sheet); }
-  dialog[open] {
-    animation: saidtwice-open var(--motion-navigation) var(--motion-enter);
+  dialog[open]:not([data-layer="sheet"]) {
+    transition: var(--motion-dialog-in);
   }
-  dialog[open]::backdrop {
-    animation: saidtwice-fade var(--motion-content) var(--motion-ease);
+  dialog[open]:not([data-layer="sheet"])::backdrop {
+    transition: opacity var(--motion-content) var(--motion-ease);
   }
-  dialog[open][data-closing] {
-    animation: saidtwice-close var(--motion-exit) var(--motion-leave) forwards;
+  dialog[open]:not([data-layer="sheet"])[data-closing] {
+    transition: var(--motion-dialog-out);
+    opacity: 0;
+    translate: 0 var(--motion-distance, var(--motion-slide));
   }
-  dialog[open][data-closing]::backdrop {
-    animation: saidtwice-out var(--motion-exit) var(--motion-leave) forwards;
+  dialog[open]:not([data-layer="sheet"])[data-closing]::backdrop {
+    transition: opacity var(--motion-exit) var(--motion-leave);
+    opacity: 0;
+  }
+  @starting-style {
+    dialog[open]:not([data-layer="sheet"]):not([data-closing]) {
+      opacity: 0;
+      translate: 0 var(--motion-distance, var(--motion-slide));
+    }
+    dialog[open]:not([data-layer="sheet"])::backdrop { opacity: 0; }
   }
 }
 
@@ -100,14 +98,11 @@
   .sidebar .nav-link.active::before,
   .page-heading h1::before,
   .week-reading h2::before,
-  .content .graph-tabs button.active::before,
-  .content .library-tabs button[aria-pressed=true]::before,
-  .language-modes button[aria-pressed=true]::before,
+  .control-tabs > button:is([aria-selected=true], [aria-pressed=true])::before,
   .class-row[data-picked=true] .class-topic::before {
     animation: saidtwice-mark var(--motion-pen) var(--motion-enter) both;
   }
-  .class-row[data-picked=true] .class-week::before,
-  .option-list button[aria-pressed=true] b::before {
+  .class-row[data-picked=true] .class-week::before {
     animation: saidtwice-mark var(--motion-navigation) var(--motion-enter) both;
   }
   .atlas-surface:not(.paused) .selection-ring path {
@@ -123,5 +118,119 @@
   .daylight:not(.paused) .graph-node:is(:hover, :focus-visible)::after {scale: 1.18}
   .library-loading::before, .loading::before {
     animation: saidtwice-writing var(--motion-draw) ease-in-out 3;
+  }
+}
+
+/* The height and the bottom edge share a single timeline. When the user
+   reverses direction the browser starts at the current interpolated height. */
+.slide-region {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: clip;
+  height: var(--region-height, 0px);
+}
+.slide-region > div { flex: none; display: flow-root; }
+.slide-region[inert] { height: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .slide-region {
+    transition: height var(--motion-disclosure-timing);
+  }
+  .field-select::after, .field-trigger::after {
+    transition: transform var(--motion-disclosure-timing);
+  }
+  .category-menu summary svg,
+  .directory-link[aria-expanded] svg:last-child {
+    transition: rotate var(--motion-disclosure-timing);
+  }
+  .category-menu::details-content {
+    transition: content-visibility var(--motion-disclosure) allow-discrete;
+  }
+  /* Retain the top layer during native light dismissal. No JS timers or
+     duplicate content, and closing a picker never shifts its neighbors. */
+  body :is([data-paper-menu], .name-popover, .category-menu > div, [data-slide-menu]) {
+    clip-path: var(--motion-anchor-closed);
+    translate: 0 calc(-1 * var(--motion-menu-offset));
+    transition: var(--motion-menu-transition);
+  }
+  body :is([data-paper-menu], .name-popover):popover-open,
+  body [data-slide-menu]:not([inert]),
+  body .category-menu[open] > div {
+    clip-path: var(--motion-anchor-open);
+    translate: none;
+  }
+  body :is([data-paper-menu], .name-popover):not(:popover-open),
+  .category-menu:not([open]) > div {
+    pointer-events: none;
+  }
+  @starting-style {
+    body :is([data-paper-menu], .name-popover):popover-open,
+    body [data-slide-menu]:not([inert]),
+    body .category-menu[open] > div {
+      clip-path: var(--motion-anchor-closed);
+      translate: 0 calc(-1 * var(--motion-menu-offset));
+    }
+  }
+
+  /* Keep the native picker selectors isolated. Browsers with platform
+     select menus must still be able to parse the popover transitions. */
+  @supports (appearance: base-select) {
+    .field-select > select::picker(select) {
+      clip-path: var(--motion-anchor-closed);
+      translate: 0 calc(-1 * var(--motion-menu-offset));
+      transition: var(--motion-menu-transition);
+    }
+    .field-select > select:open::picker(select) {
+      clip-path: var(--motion-anchor-open);
+      translate: none;
+    }
+    @starting-style {
+      .field-select > select:open::picker(select) {
+        clip-path: var(--motion-anchor-closed);
+        translate: 0 calc(-1 * var(--motion-menu-offset));
+      }
+    }
+  }
+
+  /* Local panes use the same travel as modal sheets. Layout may redirect
+     the travel to the bottom edge in a narrow container. */
+  [data-slide-pane] {
+    --pane-closed: var(--motion-pane-offset) 0;
+    transition: var(--motion-pane-transition);
+  }
+  [data-slide-pane="left"] {
+    --pane-closed: calc(-1 * var(--motion-pane-offset)) 0;
+  }
+  [data-slide-pane][inert] { translate: var(--pane-closed); }
+  @starting-style {
+    [data-slide-pane]:not([inert]) { translate: var(--pane-closed); }
+  }
+
+  #course-navigation[popover],
+  dialog.paper-layer[data-layer="sheet"][open] {
+    translate: var(--motion-pane-offset) 0;
+    transition:
+      var(--motion-pane-transition),
+      display var(--sheet-motion) allow-discrete,
+      overlay var(--sheet-motion) allow-discrete;
+  }
+  #course-navigation[popover]:popover-open,
+  dialog.paper-layer[data-layer="sheet"][open]:not([data-closing]) {
+    translate: none;
+  }
+  #course-navigation[popover]:not(:popover-open),
+  dialog.paper-layer[data-closing] { pointer-events: none; }
+  @starting-style {
+    #course-navigation[popover]:popover-open,
+    dialog.paper-layer[data-layer="sheet"][open]:not([data-closing]) {
+      translate: var(--motion-pane-offset) 0;
+    }
+  }
+  dialog.paper-layer[data-layer="sheet"]::backdrop {
+    transition: opacity var(--sheet-motion) var(--motion-ease);
+  }
+  dialog.paper-layer[data-layer="sheet"][data-closing]::backdrop { opacity: 0; }
+  @starting-style {
+    dialog.paper-layer[data-layer="sheet"][open]::backdrop { opacity: 0; }
   }
 }

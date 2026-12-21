@@ -1,3 +1,4 @@
+import { Feedback } from "./design/Information";
 import {
   createContext,
   useContext,
@@ -50,10 +51,10 @@ export function MapLanguage({
       }}
     >
       {failed && (
-        <div role="alert">
+        <Feedback tone="error">
           {t("Couldn’t load translations.", "译文加载失败。")}{" "}
           <button className="button" onClick={refresh}>{t("Retry", "重试")}</button>
-        </div>
+        </Feedback>
       )}
       {children}
     </MapContext.Provider>

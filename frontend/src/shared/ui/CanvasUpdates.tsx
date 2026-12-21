@@ -1,3 +1,6 @@
+import { LayerLink } from "./design/LayerLink";
+import { useLayerClose } from "./dismiss";
+import { Feedback } from "./design/Information";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { Bell, ArrowUpRight } from "lucide-react";
@@ -43,7 +46,7 @@ export function CanvasUpdates({
     <div className="canvas-updates">
       {!!(course ? affected : count) && (
         <button className="text-action" onClick={() => setOpen(true)}>
-          <Bell size={14} />
+          <Bell className="icon-inline" />
           {affected === "error"
             ? t("Retry checking sources", "重新检查引用资料")
             : course
@@ -128,6 +131,7 @@ function Recent({
       live = false;
     };
   }, [course, cursor, request]);
+  const layer = useLayerClose(close);
   async function read() {
     if (!page) return;
     fail(false);
@@ -142,8 +146,10 @@ function Recent({
         setCursor(undefined);
         reload((n) => n + 1);
       } else {
-        if (course) onEmpty();
-        close();
+        await layer.finish(() => {
+          if (course) onEmpty();
+          close();
+        });
       }
     } catch {
       fail(true);
@@ -153,6 +159,8 @@ function Recent({
   }
   return (
     <StudyDialog
+      ref={layer.ref}
+      busy={busy}
       title={
         course
           ? t("Changed sources", "引用资料变化")
@@ -172,15 +180,15 @@ function Recent({
             )}
       </p>
       {!page && !failed && (
-        <p role="status">{t("Loading changes…", "正在读取变化…")}</p>
+        <Feedback as="p" tone="loading">{t("Loading changes…", "正在读取变化…")}</Feedback>
       )}
       {failed && (
-        <p role="alert">
+        <Feedback as="p" tone="error">
           {t("Couldn’t update the list.", "无法更新列表。")}{" "}
           <button className="button" onClick={() => reload((n) => n + 1)}>
             {t("Retry", "重试")}
           </button>
-        </p>
+        </Feedback>
       )}
       {page && (
         <>
@@ -224,13 +232,13 @@ function Recent({
                       </div>
                     )}
                   </div>
-                  <a
-                    href={"/materials?" + target}
+                  <LayerLink
+                    to={"/materials?" + target}
                     aria-label={t("Open material", "打开资料") + " · " + title}
                   >
                     {t("Open", "查看")}
-                    <ArrowUpRight size={14} />
-                  </a>
+                    <ArrowUpRight className="icon-inline" />
+                  </LayerLink>
                 </article>
               );
             })}

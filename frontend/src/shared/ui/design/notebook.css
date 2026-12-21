@@ -6,14 +6,12 @@ body {
   color: var(--ink);
 }
 body .sidebar,
-#course-navigation:popover-open {
+#course-navigation[popover] {
   background:
     var(--grain),
-    repeating-linear-gradient(transparent 0 29px, var(--rule-faint) 29px 30px),
+    var(--sidebar-lines),
     var(--sidebar);
-  box-shadow:
-    inset -5px 0 var(--paper-shade),
-    inset -6px 0 var(--border);
+  box-shadow: var(--sidebar-shadow);
 }
 .brand-mark {
   transform: rotate(-3deg);
@@ -23,7 +21,7 @@ body .sidebar,
   color: var(--action);
 }
 .sidebar .nav-course strong {
-  font: 600 var(--type-control)/var(--leading) var(--font-ui);
+  font: var(--weight-emphasis) var(--type-control)/var(--leading) var(--font-ui);
 }
 /* Reserve only spare space below navigation, including when the nav wraps. */
 @media (min-width: 901px) and (min-height: 760px) {
@@ -32,8 +30,8 @@ body .sidebar,
     flex: 1;
     min-height: 0;
     max-height: 155px;
-    margin: auto 14px var(--space-2);
-    background: url("./art/book-sketch.svg") center/contain no-repeat;
+    margin: auto var(--space-3-5) var(--space-2);
+    background: var(--art-book) center/contain no-repeat;
     transform: rotate(-4deg);
     pointer-events: none;
   }
@@ -41,20 +39,14 @@ body .sidebar,
 .nav-link:hover {
   background: var(--paper-shade);
 }
-.sidebar .nav-link.active,
-.graph-tabs button.active,
-.content .library-tabs button[aria-pressed="true"],
-.language-modes button[aria-pressed="true"] {
+.sidebar .nav-link.active {
   position: relative;
   isolation: isolate;
   background: transparent;
   color: var(--action-hover);
   box-shadow: none;
 }
-.sidebar .nav-link.active::before,
-.content .graph-tabs button.active::before,
-.content .library-tabs button[aria-pressed="true"]::before,
-.language-modes button[aria-pressed="true"]::before {
+.sidebar .nav-link.active::before {
   content: "";
   position: absolute;
   inset: 4px 0;
@@ -72,12 +64,6 @@ body .sidebar,
   flex: none;
   background: url("./art/spark.svg") center/contain no-repeat;
   transform: rotate(10deg);
-}
-.content .knowledge-toolbar .graph-tabs button.active::before {
-  inset-inline: 12px;
-}
-.map-screen:not(.light-stage) .graph-tabs button.active::before {
-  display: none;
 }
 .content[data-page="live"] {
   --page-art: url("./art/calendar.svg");
@@ -113,10 +99,10 @@ body .sidebar,
   width: fit-content;
   max-width: 100%;
   position: relative;
-  font: var(--type-page);
+  font: var(--heading-title);
   color: var(--action-hover);
   letter-spacing: var(--tracking-page);
-  padding-inline-end: 1.28em;
+  padding-inline-end: var(--heading-art-space);
   overflow-wrap: anywhere;
 }
 .content .page-heading h1::after {
@@ -136,7 +122,7 @@ body .sidebar,
   position: absolute;
   inset: auto 1.3em -8px 0;
   height: 6px;
-  background: var(--line-pencil);
+  background: var(--heading-rule);
   clip-path: polygon(
     0% 47%,
     65% 0,
@@ -161,8 +147,7 @@ body .sidebar,
   .library-group,
   .detail-head,
   .week-sheet header,
-  .graph-tools,
-  .library-search
+  .graph-tools
 ) {
   & > .lucide-house {
     background: url("./art/house.svg") center/contain no-repeat;
@@ -254,9 +239,7 @@ body .sidebar,
 .graph-tabs .lucide,
 .library-group .lucide-folder,
 .detail-head .lucide-file-text,
-.schedule-line .lucide-calendar,
-.graph-tools .lucide-search,
-.library-search .lucide-search {
+.schedule-line .lucide-calendar {
   transform: scale(1.2) rotate(-4deg);
 }
 .content .panel,
@@ -288,72 +271,6 @@ body .study-dialog > header h2 {
 }
 body
   :is(
-    dialog[open],
-    [popover]:popover-open:not(#course-navigation)
-  ) {
-  background: var(--grain), var(--paper);
-  border-color: var(--field-border);
-  border-radius: var(--corner-page);
-  box-shadow: var(--shadow-modal);
-  color: var(--ink);
-}
-body dialog::backdrop {
-  background: var(--backdrop);
-}
-body dialog header:first-child {
-  background-color: var(--paper-shade);
-}
-body
-  :is(.content, dialog, .dialog)
-  :is(
-    select,
-    textarea,
-    input:not(
-      [type="checkbox"],
-      [type="radio"],
-      [type="range"],
-      [type="file"],
-      [type="hidden"]
-    )
-  ) {
-  color: var(--ink);
-  background-color: var(--paper);
-  border-color: var(--field-border);
-  border-radius: var(--corner-control);
-  min-width: 0;
-  max-width: 100%;
-  text-overflow: ellipsis;
-}
-body :is(.content, dialog, .dialog) :is(.graph-tools, .library-search) input {
-  background: transparent;
-}
-.content .map-screen:not(.light-stage):has(.map-overview) .graph-tools input {
-  color: var(--night-input);
-  background: var(--night-field);
-}
-body :is(input, select, textarea) {
-  accent-color: var(--action);
-}
-body :is(input, textarea)::placeholder {
-  color: var(--muted);
-}
-body .content :is(.library-search, .graph-tools):focus-within {
-  border-color: var(--focus);
-  box-shadow: 0 0 0 1px var(--focus);
-}
-body :is(.recall-form, .practice-workspace) textarea {
-  background-image:
-    var(--grain),
-    repeating-linear-gradient(transparent 0 25px, var(--accent-rule) 25px 26px);
-  background-position:
-    0 0,
-    0 5px;
-  background-attachment: local;
-  line-height: 26px;
-  caret-color: var(--core-ink);
-}
-body
-  :is(
     .session-setup,
     .recall-form,
     .lens-inspector,
@@ -381,7 +298,7 @@ body
   right: 6%;
 }
 .source-details .detail-head {
-  padding-inline-end: 32px;
+  padding-inline-end: var(--space-8);
 }
 @media (max-width: 1080px) {
   .session-setup::after {
@@ -421,7 +338,7 @@ body
   letter-spacing: normal;
 }
 .content .panel :is(.exam-route, .lens-route-list) strong .study-translation {
-  font: 400 var(--type-body)/var(--leading) var(--font-cn);
+  font: var(--weight-body) var(--type-body)/var(--leading) var(--font-cn);
 }
 body :is(.inventory-row, .directory-link, .practice-author-tools) {
   & > .lucide-clipboard-check {
@@ -440,17 +357,6 @@ body :is(.inventory-row, .directory-link, .practice-author-tools) {
     background: url("./art/folder.svg") center/contain no-repeat;
     stroke: transparent;
   }
-}
-.content .library-tabs button[aria-pressed="true"] {
-  border-color: transparent;
-}
-.content
-  :is(.graph-tabs, .library-tabs)
-  button[aria-pressed="true"]:focus-visible {
-  outline-offset: -2px;
-}
-body :is(.live-grid, .study-layout, .practice-layout) textarea {
-  font-family: var(--font-ui);
 }
 .week-brand strong:first-child {
   font: var(--type-brand);

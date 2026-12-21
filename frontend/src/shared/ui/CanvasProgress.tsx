@@ -1,3 +1,5 @@
+import { ProgressMeter } from "./design/Reading";
+import { Feedback } from "./design/Information";
 import { useEffect, useState } from "react";
 import { api, type SyncProgress } from "../api";
 import { useLanguage } from "./Language";
@@ -41,9 +43,20 @@ export function CanvasProgress({
     };
   }, [id, onIdle]);
   return (
-    <span role="status">
+    <Feedback as="span">
       {state ? labels[state.stage] : t("Syncing…", "同步中…")}
-      {state?.total ? " " + state.done + "/" + state.total : ""}
-    </span>
+      {state?.total ? (
+        <>
+          {" "}
+          {state.done}/{state.total}{" "}
+          <ProgressMeter
+            compact
+            value={state.done}
+            total={state.total}
+            label={labels[state.stage]}
+          />
+        </>
+      ) : null}
+    </Feedback>
   );
 }

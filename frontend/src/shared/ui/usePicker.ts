@@ -1,39 +1,62 @@
-import { useRef, type HTMLAttributes } from "react";
+import { afterPopoverExit } from "./dismiss";
+import { useRef, type HTMLAttributes, type KeyboardEvent } from "react";
 
-// Both agenda and term filters are native popovers with a single selected button.
+export function moveMenuFocus(event: KeyboardEvent<HTMLElement>) {
+  const { key, currentTarget, target } = event;
+  if (
+    event.nativeEvent.isComposing ||
+    !["Home", "End", "ArrowDown", "ArrowUp"].includes(key)
+  )
+    return;
+  if ((key === "Home" || key === "End") && target instanceof HTMLInputElement)
+    return;
+  const buttons = Array.from(
+    currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled"),
+  );
+  if (!buttons.length) return;
+  event.preventDefault();
+  const index = buttons.findIndex((button) => button === target);
+  const next =
+    key === "Home"
+      ? 0
+      : key === "End"
+        ? buttons.length - 1
+        : key === "ArrowDown"
+          ? index + 1
+          : Math.max(0, index) - 1;
+  buttons.at(next % buttons.length)?.focus();
+}
+
+// Native popovers provide light dismissal. A selection restores its trigger.
 export function usePicker(id: string, onClosed?: () => void) {
   const trigger = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  function close() {
-    panel.current?.hidePopover();
+  function close(select?: () => void) {
+    const menu = panel.current;
+    if (!menu?.matches(":popover-open")) return;
+    menu.hidePopover();
+    if (select) afterPopoverExit(menu, select);
     trigger.current?.focus({ preventScroll: true });
   }
   const navigation: HTMLAttributes<HTMLDivElement> = {
     onToggle(event) {
       if (event.newState === "closed") {
-        onClosed?.();
+        if (onClosed) afterPopoverExit(event.currentTarget, onClosed);
         return;
       }
-      event.currentTarget
-        .querySelector<HTMLElement>("input,button[aria-pressed=true]")
-        ?.focus();
+      const menu = event.currentTarget;
+      (
+        menu.querySelector<HTMLElement>("input,button[aria-pressed=true]") ??
+        menu.querySelector<HTMLButtonElement>("button:enabled")
+      )?.focus();
     },
     onKeyDown(event) {
       if (event.nativeEvent.isComposing) return;
       if (event.key === "Escape") {
         event.preventDefault();
+        event.stopPropagation();
         close();
-        return;
-      }
-      if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-      event.preventDefault();
-      const buttons = Array.from(
-        event.currentTarget.querySelectorAll("button"),
-      );
-      const index = buttons.findIndex((button) => button === event.target);
-      const next =
-        event.key === "ArrowDown" ? index + 1 : Math.max(index, 0) - 1;
-      buttons.at(next % buttons.length)?.focus();
+      } else moveMenuFocus(event);
     },
   };
   return {
@@ -41,7 +64,6 @@ export function usePicker(id: string, onClosed?: () => void) {
     panel: {
       ref: panel,
       id,
-      popover: "auto" as const,
       role: "group",
       ...navigation,
     },

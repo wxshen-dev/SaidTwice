@@ -1,0 +1,119 @@
+/* Decorative ink studies. Reserve space before the SVG is loaded. */
+.scene-art {
+  display: block;
+  flex: none;
+  max-width: 100%;
+  margin-inline: auto;
+  pointer-events: none;
+  background: var(--drawing) center / contain no-repeat;
+}
+.scene-art[data-art="campus"] {
+  --drawing: var(--art-campus);
+  aspect-ratio: 304 / 172;
+}
+.scene-art[data-art="library"] {
+  --drawing: var(--art-library);
+  aspect-ratio: 256 / 130;
+}
+.scene-art[data-art="book"] {
+  --drawing: var(--art-book);
+  aspect-ratio: 2;
+}
+.scene-art[data-art="desk"] {
+  --drawing: var(--art-desk);
+  aspect-ratio: 312 / 123;
+}
+.scene-art[data-art="clock"] {
+  --drawing: var(--art-clock);
+  aspect-ratio: 172 / 145;
+}
+
+/* Printed edges preserve layout, focus outlines and scrolling contents. */
+:is(
+  .content .agenda.panel,
+  .file-page,
+  .oh-box,
+  .check-paper,
+  .examdesk .sheet,
+  .week-sheet,
+  .week-schedule.panel
+) {
+  border-image: var(--scene-outline);
+}
+:is(.agenda-details, .file-summary) > .scene-art {
+  width: min(69%, 260px);
+  max-height: 22dvh;
+  margin-block: var(--space-2) var(--space-4);
+}
+:where(.agenda-dot, .file-tab i) {
+  flex: none;
+  width: var(--course-dot);
+  aspect-ratio: 1;
+  border-radius: var(--corner-pill);
+}
+.agenda-day [aria-current] b::before,
+.agenda-strip [aria-current] b::after,
+.agenda-month [aria-current] .agenda-number b::after,
+.class-row[data-picked="true"] .class-week::before {
+  content: "";
+  position: absolute;
+  inset: var(--date-inset, 0);
+  background: var(--scene-ring);
+  pointer-events: none;
+}
+@media (max-height: 480px) {
+  :is(.agenda-details, .file-summary) > .scene-art {
+    display: none;
+  }
+}
+
+/* Instant answers submit through a button. Guided exercises keep their
+   native radio inputs. Both mark the chosen row separately from grading. */
+.check-paper .check-options {
+  gap: 0;
+}
+.check-options button {
+  position: relative;
+  border: 0;
+  border-bottom: var(--scene-rule);
+  border-radius: var(--row-radius);
+  padding: var(--space-2) var(--space-9) var(--space-2) var(--space-2);
+  color: var(--ink);
+  font-family: var(--font-ui);
+}
+.check-options button:enabled:hover {
+  background: var(--row-hover);
+}
+.check-options button::before {
+  content: "";
+  flex: none;
+  width: var(--choice-size);
+  aspect-ratio: 1;
+  border: var(--quiz-option-ring);
+  border-radius: var(--quiz-option-curve);
+  rotate: -5deg;
+}
+.check-options button[aria-pressed="true"],
+.option-list .list-row:has(input:checked) {
+  background: var(--quiz-choice);
+}
+.check-options button[aria-pressed="true"]::before {
+  background: radial-gradient(
+    circle,
+    var(--choice-ink) 42%,
+    var(--choice-fill) 46%
+  );
+}
+.check-options .answer-letter {
+  flex: none;
+  font: var(--type-label);
+}
+.check-options button b {
+  position: absolute;
+  inset-inline-end: var(--space-2);
+  font-size: var(--type-heading);
+}
+.check-options button:focus-visible {
+  outline: var(--control-focus-ring);
+  outline-offset: var(--control-focus-offset);
+}

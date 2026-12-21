@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 130" fill="none" stroke="#233e60" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+  <circle cx="171" cy="52" r="41" fill="#ffe486" stroke="none"/>
+  <path stroke="#de9a28" d="M167 4V1m23 8 4-7m12 18 6-5m2 19 9-3M148 10l-3-5"/>
+  <path stroke="#5980a4" d="M15 55q8-7 13-2c1-10 14-16 22-5q9-2 12 6zM101 17q3-5 8-1 2-9 12-5 3 2 4 5 7-3 11 2z"/>
+  <path d="M21 108q-14-6-5-13-1-8 9-8 3-10 12-5 2-4 8-2l5 26m160-17q9-12 16 0 15-3 10 9 16 8-2 10" fill="#b6e2cf"/>
+  <path d="m39 71 26-12 23 2 115-3 17 10-2 41-178-1z" fill="#bed7eb"/>
+  <path d="m37 71 36-2M192 67l32 1M41 75l31-2m121-2 25 1M45 82l11-1v15l-10 1zM59 80l11-.3v16l-10 1zM198 78h6v17l-7-.6zm11 1h6v16h-6zM43 102l31-.8m120 0 25 1"/>
+  <path fill="#fcfaef" d="m70 57 122-1-1 48-122 1z"/>
+  <path fill="#f8edcf" d="m59 59 70-37 71 34-1 6-140 1z"/>
+  <path d="m66 56 63-28 60 27zM60 59q108-2 138-2m-127 8 119-1-2 5-116 1z"/>
+  <circle cx="129" cy="44" r="8.3" fill="#fff"/>
+  <path d="m129 38-.5 6 5 2m-53 8 20-9m50-4 27 12"/>
+  <path fill="#fffef4" d="M75 70h14l-2 4v25l2 4h-14l2-4V74z"/>
+  <path d="M79 76v22m4-23 .3 23m2-25h-9m0 27h9"/>
+  <path fill="#fffef4" d="M99 70h14l-2 4v25l2 4h-14l2-4V74z"/>
+  <path d="M103 76v22m4-23 .3 23m2-25h-9m0 27h9"/>
+  <path fill="#fffef4" d="M145 70h14l-2 4v25l2 4h-14l2-4V74z"/>
+  <path d="M149 76v22m4-23 .3 23m2-25h-9m0 27h9"/>
+  <path fill="#fffef4" d="M169 70h14l-2 4v25l2 4h-14l2-4V74z"/>
+  <path d="M173 76v22m4-23 .3 23m2-25h-9m0 27h9"/>
+  <path d="m117 103 .6-19c1-16 22-14 23 0v19z" fill="#84abc6"/>
+  <path d="M118 85h22m-11-.3v18M120 81l4-5m-.3 5 5-6m4 7 3-3"/>
+  <path fill="#fff" d="m69 104 123-1 1 4 6 1v4l5 1v3-1l-148 1 1-4h6v-4l5-1z"/>
+  <path d="M9 110q19 2 54-1m135-1 50 1m-185 2 126-1m-120-3 118-.8m-142 11q45-3 172-.7M16 119l28-1m31 4 117-2m25-7 17 .5M32 125l95-1m50 3 38-2"/>
+  <path stroke="#446486" stroke-width="1" d="m47 87 6-4m-6 9 7-5m7 1 6-6m-6 11 7-6m24-9 5-4m-6 11 6-6m-6 13 6-6m-6 13 6-7m65-14 5-6m-6 12 5-5m-5 11 6-5m-6 12 5-5m-145 9 6-6m-2 10 9-9m-4 10 6-6m184 3 6-6m-1 8 5-5"/>
+</svg>

@@ -1,3 +1,6 @@
+import { usePageTurn } from "./usePageTurn";
+import { Tabs } from "./design/Tabs";
+import { Select } from "./design/Fields";
 import { useMapText } from "./MapLanguage";
 import { useState } from "react";
 import type { Concept } from "../api";
@@ -16,6 +19,7 @@ export function StudyExplanation({
   const [position, setPosition] = useState(0);
   const parts = concept.explanation_parts ?? [];
   const index = Math.min(position, Math.max(parts.length - 1, 0));
+  const pageTurn = usePageTurn(index);
   const part = parts[index];
   const english = part?.english || (!part && concept.english_text);
   const what = part?.what ?? concept.what_text;
@@ -26,7 +30,7 @@ export function StudyExplanation({
   return (
     <section className="study-explanation">
       {part && tabs && parts.length > 1 && (
-        <div
+        <Tabs
           className="part-tabs"
           role="group"
           aria-label={t("Choose a topic", "选择分项")}
@@ -42,12 +46,12 @@ export function StudyExplanation({
               {prose(entry.title)}
             </button>
           ))}
-        </div>
+        </Tabs>
       )}
       {part && (!tabs || parts.length === 1) && (
         <header>
           {parts.length > 1 ? (
-            <select
+            <Select
               className="study-parts"
               aria-label={t("Choose a topic", "选择分项")}
               title={label(part.title)}
@@ -59,7 +63,7 @@ export function StudyExplanation({
                   {label(entry.title)}
                 </option>
               ))}
-            </select>
+            </Select>
           ) : (
             <strong>{label(part.title)}</strong>
           )}
@@ -72,7 +76,7 @@ export function StudyExplanation({
                 disabled={!index}
                 onClick={() => setPosition(index - 1)}
               >
-                <ChevronLeft size={16} />
+                <ChevronLeft className="icon-tool" />
               </button>
               <small>
                 {index + 1} / {parts.length}
@@ -84,13 +88,13 @@ export function StudyExplanation({
                 disabled={index === parts.length - 1}
                 onClick={() => setPosition(index + 1)}
               >
-                <ChevronRight size={16} />
+                <ChevronRight className="icon-tool" />
               </button>
             </div>
           )}
         </header>
       )}
-      <div key={index} className="motion-fade" aria-live="polite">
+      <div key={index} className={pageTurn} aria-live="polite">
         {parts.length > 1 && (!tabs || label(part.title).length > 24) && (
           <strong className="study-part-full">{label(part.title)}</strong>
         )}

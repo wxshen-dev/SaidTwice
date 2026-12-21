@@ -1,7 +1,7 @@
 .check-levels {
   margin: var(--space-3) 0;
   padding: var(--space-2) 0;
-  border-block: 1px dashed var(--field-border);
+  border-block: var(--stroke-fine) dashed var(--field-border);
 }
 .check-levels div {
   display: flex;
@@ -13,6 +13,6 @@
 }
 .check-levels dd {
   margin: 0;
-  font-weight: 700;
+  font-weight: var(--weight-heading);
   text-align: end;
 }

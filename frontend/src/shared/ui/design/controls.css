@@ -1,0 +1,513 @@
+/* Writing and filtering. The frame owns layout, native controls own focus,
+   selection, validation, keyboard, form values and their scroll surfaces. */
+.ink-field,
+.field-trigger {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
+  vertical-align: middle;
+  border-radius: var(--field-radius);
+  --pen-color: var(--field-edge);
+  --pen-width: var(--field-line);
+}
+.ink-field > :is(input, select, textarea),
+.field-trigger {
+  box-sizing: border-box;
+  margin: 0;
+  min-width: 0;
+  height: var(--field-height);
+  padding: 0 var(--field-space);
+  font: var(--field-font);
+  color: var(--field-ink);
+  background: var(--grain), var(--field-face);
+  border: var(--stroke-fine) solid transparent;
+  border-radius: var(--field-radius);
+  text-overflow: ellipsis;
+}
+.ink-field > :is(input, select, textarea) {
+  display: block;
+  width: 100%;
+}
+.ink-field > :is(input, textarea)::placeholder {
+  color: var(--field-placeholder);
+  opacity: 1;
+}
+.ink-field > input:focus {
+  text-overflow: clip;
+}
+.ink-field > textarea {
+  resize: vertical;
+  height: auto;
+  min-height: var(--field-height);
+  padding-block: var(--space-2);
+  font: var(--field-writing);
+  caret-color: var(--core-ink);
+  background:
+    var(--field-lines) 0 var(--field-rule-start) local,
+    var(--grain),
+    var(--field-face);
+  text-overflow: clip;
+}
+.field-search > input {
+  padding-inline-start: calc(
+    var(--field-space) + var(--field-icon) + var(--space-2)
+  );
+  padding-inline-end: var(--space-2);
+}
+.field-search::before,
+.field-select::after,
+.field-trigger::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  width: var(--field-icon);
+  height: var(--field-icon);
+  top: 50%;
+  transform: translateY(-50%);
+}
+.field-search::before {
+  inset-inline-start: var(--field-space);
+  background: var(--field-search) center/contain no-repeat;
+}
+.field-trigger {
+  display: inline-flex;
+  border-width: 0;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+.field-select > select,
+.field-trigger {
+  appearance: none;
+  cursor: pointer;
+  padding-inline-end: calc(
+    var(--field-space) + var(--field-icon) + var(--space-2)
+  );
+  white-space: nowrap;
+}
+.field-select::after,
+.field-trigger::after {
+  inset-inline-end: var(--field-space);
+  background: var(--field-ink);
+  mask: var(--field-chevron) center/contain no-repeat;
+}
+.field-select:has(select:open)::after,
+.field-trigger[aria-expanded="true"]::after,
+.field-trigger:has(+ :popover-open)::after {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+/* Enhanced native popups retain option values, typeahead, and platform fallback. */
+@supports (appearance: base-select) {
+  .field-select > select,
+  .field-select > select::picker(select) {
+    appearance: base-select;
+  }
+  .field-select > select {
+    display: block;
+    overflow: hidden;
+    line-height: calc(var(--field-height) - 2 * var(--stroke-fine));
+    padding-inline-end: 0;
+    border-inline-end-width: calc(
+      var(--field-space) + var(--field-icon) + var(--space-1)
+    );
+  }
+  .field-select > select::picker-icon {
+    display: none;
+  }
+  .field-select > select::picker(select) {
+    margin-block: var(--space-2);
+    max-height: var(--field-menu-height);
+    max-width: calc(100vw - var(--space-6));
+    width: max(var(--field-menu-width), anchor-size(width));
+    padding: var(--space-1);
+    border-radius: var(--field-radius);
+    border: var(--field-menu-edge);
+    color: var(--field-ink);
+    font: var(--field-font);
+    background: var(--grain), var(--field-face);
+    box-shadow: var(--field-menu-shadow);
+  }
+  @media (max-width: 480px) {
+    dialog .field-select > select::picker(select) {
+      width: max(min(52vw, var(--field-menu-width)), anchor-size(width));
+    }
+  }
+  .field-select option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    line-height: var(--leading);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding: var(--space-2) var(--space-3);
+    min-height: var(--row-compact-height);
+    border-radius: var(--row-radius);
+  }
+  .field-select option::checkmark {
+    order: 1;
+    margin-inline-start: auto;
+    color: var(--row-mark);
+  }
+  .field-select option:checked {
+    background-color: var(--row-selected);
+  }
+  .field-select option:enabled:hover {
+    background-color: var(--row-hover);
+  }
+  .field-select option:focus-visible {
+    outline: var(--control-focus-ring);
+    outline-offset: var(--focus-inset);
+  }
+  .field-select option:disabled {
+    opacity: var(--control-disabled);
+  }
+}
+:is(.ink-field, .field-trigger) > svg.field-edge {
+  position: absolute;
+  pointer-events: none;
+  inset: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  overflow: visible;
+  fill: none;
+  stroke: var(--pen-color);
+  stroke-width: var(--pen-width);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.field-edge > .field-shadow {
+  stroke: var(--field-paper-edge);
+  stroke-width: var(--field-edge-weight);
+  transform: var(--field-paper-offset);
+}
+.field-edge > .field-trace {
+  stroke-width: var(--field-retrace);
+  opacity: var(--field-retrace-opacity);
+}
+@media (hover: hover) {
+  :is(.ink-field:has(> :enabled:hover), .field-trigger:enabled:hover) {
+    --pen-color: var(--field-hover-edge);
+    --pen-width: var(--field-line-hover);
+  }
+  .ink-field > :enabled:hover,
+  .field-trigger:enabled:hover {
+    background-color: var(--field-hover);
+  }
+}
+:is(
+  .ink-field:focus-within,
+  .field-trigger:focus-visible,
+  .field-trigger[aria-expanded="true"],
+  .field-trigger:has(+ :popover-open),
+  .ink-field:has(> select:open)
+) {
+  --pen-color: var(--field-focus);
+  --pen-width: var(--field-line-focus);
+}
+.ink-field:has(
+  > :is(input, textarea, select):is([aria-invalid="true"], :user-invalid)
+) {
+  --pen-color: var(--field-error);
+  --pen-width: var(--field-line-error);
+}
+.ink-field:has(> :disabled) {
+  opacity: var(--control-disabled);
+}
+.ink-field > :disabled,
+.field-trigger:disabled {
+  cursor: not-allowed;
+  background-color: var(--field-disabled);
+}
+.ink-field > :focus-visible,
+.field-trigger:focus-visible {
+  outline: var(--field-focus-ring);
+  outline-offset: var(--control-focus-offset);
+}
+
+/* Native choices preserve label activation, arrow keys, and form submission. */
+input:is([type="checkbox"], [type="radio"]) {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  vertical-align: middle;
+  flex: none;
+  width: var(--choice-size);
+  height: var(--choice-size);
+  margin: 0;
+  border: var(--choice-edge);
+  border-radius: var(--corner-control);
+  background: var(--paper);
+  cursor: pointer;
+}
+input[type="radio"] {
+  border-radius: var(--choice-round);
+}
+input:is([type="checkbox"], [type="radio"]):checked,
+input[type="checkbox"]:indeterminate {
+  background-color: var(--choice-fill);
+}
+input:is([type="checkbox"], [type="radio"]):checked::before,
+input[type="checkbox"]:indeterminate::before {
+  content: "";
+  width: var(--choice-size);
+  height: var(--choice-size);
+  background: var(--choice-ink);
+  transform: var(--choice-tick-offset);
+  clip-path: var(--choice-tick);
+}
+input[type="radio"]:checked::before {
+  width: var(--choice-dot);
+  height: var(--choice-dot);
+  border-radius: var(--choice-round);
+  transform: none;
+  clip-path: none;
+}
+input[type="checkbox"]:indeterminate::before {
+  width: var(--space-3);
+  height: var(--space-1);
+  clip-path: var(--swipe);
+  transform: none;
+}
+input:is([type="checkbox"], [type="radio"]):enabled:hover {
+  border-color: var(--focus);
+}
+input:is([type="checkbox"], [type="radio"]):disabled {
+  opacity: var(--control-disabled);
+  cursor: not-allowed;
+}
+input:is([type="checkbox"], [type="radio"]):is(
+    [aria-invalid="true"],
+    :user-invalid
+  ) {
+  border-color: var(--field-error);
+}
+input[type="range"] {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: var(--range-height);
+  margin: 0;
+  accent-color: var(--action);
+}
+@media (forced-colors: none) {
+  input[type="range"] {
+    --thumb-face: var(--range-fill);
+    appearance: none;
+    border: 0;
+    border-radius: var(--corner-control);
+    cursor: pointer;
+    background: linear-gradient(var(--range-rule), var(--range-rule))
+      center / 100% var(--range-track) no-repeat;
+  }
+  input[type="range"]:enabled:hover { --thumb-face: var(--range-hover); }
+  input[type="range"]:enabled:active { --thumb-face: var(--range-down); }
+  input[type="range"]:disabled {
+    opacity: var(--control-disabled);
+    cursor: not-allowed;
+  }
+  /* Browsers discard the entire selector list if a vendor pseudo is unknown. */
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    box-sizing: border-box;
+    width: var(--range-thumb);
+    height: var(--range-thumb);
+    background: var(--grain), var(--thumb-face);
+    border: var(--range-edge);
+    border-radius: var(--range-curve);
+    box-shadow: var(--range-shadow);
+  }
+  input[type="range"]::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--range-thumb);
+    height: var(--range-thumb);
+    background: var(--grain), var(--thumb-face);
+    border: var(--range-edge);
+    border-radius: var(--range-curve);
+    box-shadow: var(--range-shadow);
+  }
+}
+
+@media (forced-colors: active) {
+  .ink-field > :is(input, textarea, select),
+  .field-trigger {
+    border: var(--stroke-fine) solid ButtonText;
+  }
+  :is(.ink-field, .field-trigger) > svg.field-edge,
+  .field-select::after {
+    display: none;
+  }
+  input:is([type="checkbox"], [type="radio"]),
+  .field-select > select {
+    appearance: auto;
+  }
+  .field-select > select::picker(select) {
+    appearance: auto;
+  }
+  input:is([type="checkbox"], [type="radio"])::before {
+    display: none;
+  }
+}
+
+.ink-field.field-note {
+  display: grid;
+  width: 100%;
+}
+.field-trigger:disabled {
+  opacity: var(--control-disabled);
+}
+.field-trigger > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.field-trigger > :not(.field-edge):is(svg, img) {
+  flex: none;
+}
+.control-tabs {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+.control-tabs:is(
+  .editor-tabs,
+  .recap-tabs,
+  .library-tabs,
+  .part-tabs,
+  .week-nav
+) {
+  --tab-height: var(--field-compact-height);
+  --tab-font: var(--tab-compact-font);
+}
+.control-tabs.agenda-scales > button[aria-pressed] {
+  padding-inline: 0;
+  white-space: nowrap;
+}
+.control-tabs.library-tabs > button[aria-pressed] {
+  padding-inline: var(--space-2);
+  white-space: nowrap;
+}
+.control-tabs.editor-tabs > button[aria-pressed] {
+  padding-inline: var(--space-1);
+  white-space: nowrap;
+}
+.control-tabs > button:is([aria-pressed], [role="tab"]) {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 0;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: var(--tab-height);
+  border: none;
+  border-radius: var(--corner-control);
+  padding: var(--space-1);
+  font: var(--tab-font);
+  background: transparent;
+  color: var(--tab-ink);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.control-tabs > button:is([aria-selected="true"], [aria-pressed="true"]) {
+  color: var(--tab-active-ink);
+}
+.control-tabs
+  > button:is([aria-selected="true"], [aria-pressed="true"])::before {
+  content: "";
+  position: absolute;
+  inset: var(--space-1) 6%;
+  pointer-events: none;
+  background: var(--tab-highlight);
+  z-index: -1;
+  clip-path: var(--tab-stroke);
+  transform-origin: left;
+}
+.control-tabs > button:focus-visible,
+:is(.list-row, .row-list > button):focus-visible {
+  outline: var(--control-focus-ring);
+  outline-offset: calc(-1 * var(--control-focus-offset));
+}
+@media (hover: hover) {
+  .control-tabs
+    > button:enabled:is([aria-selected="false"], [aria-pressed="false"]):hover {
+    color: var(--tab-active-ink);
+    background: var(--tab-hover);
+  }
+}
+
+/* Rows keep the grid and height required by their metadata. */
+:is(.list-row, .row-list > :is(button:not(.text-action), label)) {
+  min-width: 0;
+  min-height: var(--row-compact-height);
+  text-align: start;
+  border-radius: var(--row-radius);
+  color: var(--ink);
+  background: transparent;
+  border: none;
+  border-bottom: var(--row-line);
+}
+:is(label.list-row, .row-list > label):has(input:enabled) {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  :is(.list-row, .row-list > :is(button:not(.text-action), label)):not(
+      :disabled
+    ):hover {
+    background-color: var(--row-hover);
+  }
+}
+:is(.list-row, .row-list > :is(button:not(.text-action), label)):is(
+  [aria-pressed="true"],
+  [aria-selected="true"],
+  [aria-current="true"],
+  [data-picked="true"],
+  .selected,
+  :has(input:checked)
+) {
+  background-color: var(--row-selected);
+}
+.row-marked {
+  position: relative;
+}
+.list-row.row-marked[aria-pressed],
+.list-row.row-marked[aria-current] {
+  padding-inline-end: calc(var(--field-icon) + var(--space-4));
+}
+.row-marked:is([aria-pressed="true"], [aria-current="true"])::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset-inline-end: var(--space-2);
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--field-icon);
+  height: var(--field-icon);
+  background: var(--row-mark);
+  mask: var(--row-tick) center/contain no-repeat;
+}
+:is(.list-row, .row-list > button):is(
+    [aria-pressed="true"],
+    [aria-current="true"],
+    .selected
+  )
+  .row-title {
+  background: var(--row-highlight);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+@media (forced-colors: active) {
+  .control-tabs > button:is([aria-selected="true"], [aria-pressed="true"]),
+  :is(.list-row, .row-list > button):is(
+    [aria-pressed="true"],
+    [aria-current="true"],
+    .selected
+  ) {
+    outline: var(--stroke-medium) solid Highlight;
+    outline-offset: var(--focus-inset);
+  }
+}
