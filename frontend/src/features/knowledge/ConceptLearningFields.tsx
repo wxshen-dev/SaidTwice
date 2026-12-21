@@ -1,3 +1,6 @@
+import { StudyDialog } from "../../shared/ui/StudyInputs";
+import { Feedback } from "../../shared/ui/design/Information";
+import { TextArea } from "../../shared/ui/design/Fields";
 import { GuideLesson } from "./StudyGuide";
 import { useMapText } from "../../shared/ui/MapLanguage";
 import { StudyExplanation } from "../../shared/ui/StudyExplanation";
@@ -118,53 +121,64 @@ export function ConceptLearningFields({
       <div className="concept-title">
         <h2>{label(concept.title)}</h2>
         {sources}
-        <button className="button compact" onClick={() => setEditor(!editor)}>
-          {editor ? t("Done", "完成") : t("Edit", "编辑")}
+        <button
+          className="button compact"
+          aria-haspopup="dialog"
+          onClick={() => setEditor(true)}
+        >
+          {t("Edit", "编辑")}
         </button>
       </div>
       {children}
       <div className="graph-learning-fields">
-        {!editor && <StudyExplanation key={concept.id} concept={concept} />}
-        {!editor && concept.study_guide && (
+        <StudyExplanation key={concept.id} concept={concept} />
+        {concept.study_guide && (
           <GuideLesson key={concept.id} guide={concept.study_guide} />
         )}
         {editor && (
-          <form onSubmit={(event) => void save(event)}>
-            <label>
-              {t("WHY THIS MATTERS", "为什么重要")}
-              <textarea
-                rows={3}
-                maxLength={5000}
-                value={whyMatters}
-                onChange={(event) => setWhyMatters(event.target.value)}
-              />
-            </label>
-            {fields.map(([key, label]) => (
-              <label key={key}>
-                {t(label, names[key])}
-                <textarea
+          <StudyDialog
+            kind="sheet"
+            title={t("Edit study notes", "编辑学习内容")}
+            busy={busy}
+            onClose={() => setEditor(false)}
+          >
+            <form onSubmit={(event) => void save(event)}>
+              <label>
+                {t("WHY THIS MATTERS", "为什么重要")}
+                <TextArea
                   rows={3}
                   maxLength={5000}
-                  value={values[key]}
-                  onChange={(event) =>
-                    setValues((current) => ({
-                      ...current,
-                      [key]: event.target.value,
-                    }))
-                  }
+                  value={whyMatters}
+                  onChange={(event) => setWhyMatters(event.target.value)}
                 />
               </label>
-            ))}
-            <div className="graph-section-title">
-              {t("EXPLANATION PARTS", "分项解释")}
-            </div>
-            {parts.map((part, index) => (
-              <fieldset key={index}>
-                <legend>
-                  {t("Part", "第")} {index + 1}
-                </legend>
-                {(["title", "what", "why", "example", "english"] as const).map(
-                  (key) => (
+              {fields.map(([key, label]) => (
+                <label key={key}>
+                  {t(label, names[key])}
+                  <TextArea
+                    rows={3}
+                    maxLength={5000}
+                    value={values[key]}
+                    onChange={(event) =>
+                      setValues((current) => ({
+                        ...current,
+                        [key]: event.target.value,
+                      }))
+                    }
+                  />
+                </label>
+              ))}
+              <div className="graph-section-title">
+                {t("EXPLANATION PARTS", "分项解释")}
+              </div>
+              {parts.map((part, index) => (
+                <fieldset key={index}>
+                  <legend>
+                    {t("Part", "第")} {index + 1}
+                  </legend>
+                  {(
+                    ["title", "what", "why", "example", "english"] as const
+                  ).map((key) => (
                     <label key={key}>
                       {t(
                         key.toUpperCase(),
@@ -176,7 +190,7 @@ export function ConceptLearningFields({
                           english: "英语表达",
                         }[key],
                       )}
-                      <textarea
+                      <TextArea
                         rows={key === "title" ? 1 : 2}
                         maxLength={key === "title" ? 240 : 5000}
                         value={part[key]}
@@ -185,45 +199,43 @@ export function ConceptLearningFields({
                         }
                       />
                     </label>
-                  ),
-                )}
+                  ))}
+                  <button
+                    className="button compact"
+                    type="button"
+                    onClick={() =>
+                      setParts((current) =>
+                        current.filter((_, position) => position !== index),
+                      )
+                    }
+                  >
+                    {t("Remove part", "移除本项")}
+                  </button>
+                </fieldset>
+              ))}
+              <div className="graph-learning-actions">
                 <button
-                  className="button compact"
+                  className="button"
                   type="button"
+                  disabled={parts.length >= 10}
                   onClick={() =>
-                    setParts((current) =>
-                      current.filter((_, position) => position !== index),
-                    )
+                    setParts((current) => [...current, blankPart()])
                   }
                 >
-                  {t("Remove part", "移除本项")}
+                  {t("Add explanation part", "添加分项解释")}
                 </button>
-              </fieldset>
-            ))}
-            <div className="graph-learning-actions">
-              <button
-                className="button"
-                type="button"
-                disabled={parts.length >= 10}
-                onClick={() => setParts((current) => [...current, blankPart()])}
-              >
-                {t("Add explanation part", "添加分项解释")}
-              </button>
-              <button className="button primary" disabled={busy}>
-                {t("Save study fields", "保存学习内容")}
-              </button>
-            </div>
-          </form>
-        )}
-        {error && (
-          <div className="form-error" role="alert">
-            {error}
-          </div>
-        )}
-        {notice && (
-          <div className="notice" role="status">
-            {notice}
-          </div>
+                <button className="button primary" disabled={busy}>
+                  {t("Save study fields", "保存学习内容")}
+                </button>
+              </div>
+            </form>
+            {error && (
+              <Feedback tone="error" className="form-error">
+                {error}
+              </Feedback>
+            )}
+            {notice && <Feedback className="notice">{notice}</Feedback>}
+          </StudyDialog>
         )}
       </div>
     </>

@@ -1,3 +1,9 @@
+import { useTranscriptPosition } from "./useTranscriptPosition";
+import { SlideRegion } from "../../shared/ui/design/SlideRegion";
+import { usePageTurn } from "../../shared/ui/usePageTurn";
+import { EmptyState, Feedback } from "../../shared/ui/design/Information";
+import { Tabs } from "../../shared/ui/design/Tabs";
+import { Input, Select, TextArea } from "../../shared/ui/design/Fields";
 import { PageHeading } from "../../shared/ui/PageHeading";
 import { useMapText } from "../../shared/ui/MapLanguage";
 import { ClassroomSchedule, ClassSetup, type SetupProps } from "./ClassSetup";
@@ -7,7 +13,13 @@ import { useCaptions } from "./useCaptions";
 import { studyAI } from "../../shared/api/studyAI";
 import { DiscussionPanel } from "./DiscussionPanel";
 import { useLanguage } from "../../shared/ui/Language";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { Link } from "react-router";
 import {
   api,
@@ -160,23 +172,26 @@ function ClassroomSession({
     };
   }, [session?.id, session?.status === "ended"]);
   const [offset, setOffset] = useState(0);
+  const pageTurn = usePageTurn(-offset);
   const [total, setTotal] = useState(0);
-  const transcriptRef = useRef<HTMLDivElement>(null);
-  const follow = useRef(true);
-  useEffect(() => {
-    const el = transcriptRef.current;
-    if (el && follow.current) el.scrollTop = el.scrollHeight;
-  }, [segments, partial]);
+  const { transcriptRef, follow } = useTranscriptPosition(segments, partial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [now, setNow] = useState(Date.now());
   const capture = useRef<Capture | null>(null);
 
-  useEffect(() => {
-    document.body.classList.toggle("live-focus", focusMode);
-    return () => document.body.classList.remove("live-focus");
-  }, [focusMode]);
+  useLayoutEffect(() => {
+    if (!focusMode || settingUp || !session) return;
+    const rail = document.querySelector<HTMLElement>(".app > .sidebar");
+    if (!rail) return;
+    rail.inert = true;
+    document.body.classList.add("live-focus");
+    return () => {
+      rail.inert = false;
+      document.body.classList.remove("live-focus");
+    };
+  }, [focusMode, settingUp, session?.id]);
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
@@ -605,7 +620,11 @@ function ClassroomSession({
       ))
     : 0;
   if (course && !inference && !error)
-    return <p role="status">{t("Loading classroom…", "正在载入课堂…")}</p>;
+    return (
+      <Feedback as="p" tone="loading">
+        {t("Loading classroom…", "正在载入课堂…")}
+      </Feedback>
+    );
   return (
     <>
       <PageHeading
@@ -619,7 +638,7 @@ function ClassroomSession({
               !settingUp && (
                 <label className="live-history">
                   {t("Saved sessions", "课堂记录")}
-                  <select
+                  <Select
                     disabled={busy || (!!session && session.status !== "ended")}
                     value={session?.id ?? ""}
                     onChange={(event) => {
@@ -649,10 +668,11 @@ function ClassroomSession({
                             running: "进行中",
                           }[item.status],
                         )}
-                        {item.origin === "fixture" && t(" · Fixture", " · 测试")}
+                        {item.origin === "fixture" &&
+                          t(" · Fixture", " · 测试")}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
               )}
             {session && !settingUp && (
@@ -666,7 +686,11 @@ function ClassroomSession({
               </span>
             )}
             {session && !settingUp && (
-              <button className="button" onClick={() => setFocusMode((value) => !value)}>
+              <button
+                className="button"
+                aria-pressed={focusMode}
+                onClick={() => setFocusMode((value) => !value)}
+              >
                 {focusMode
                   ? t("Exit focus mode", "退出专注")
                   : t("Focus mode", "专注模式")}
@@ -693,11 +717,19 @@ function ClassroomSession({
             {session?.status === "running" && (
               <>
                 {session.origin !== "manual" && (
-                  <button className="button" disabled={busy} onClick={() => void pause()}>
+                  <button
+                    className="button"
+                    disabled={busy}
+                    onClick={() => void pause()}
+                  >
                     {t("Pause", "暂停")}
                   </button>
                 )}
-                <button className="button danger" disabled={busy} onClick={() => void end()}>
+                <button
+                  className="button danger"
+                  disabled={busy}
+                  onClick={() => void end()}
+                >
                   {t("End class", "结束课堂")}
                 </button>
               </>
@@ -711,7 +743,11 @@ function ClassroomSession({
                 >
                   {t("Resume", "继续")}
                 </button>
-                <button className="button danger" disabled={busy} onClick={() => void end()}>
+                <button
+                  className="button danger"
+                  disabled={busy}
+                  onClick={() => void end()}
+                >
                   {t("End class", "结束课堂")}
                 </button>
               </>
@@ -720,22 +756,18 @@ function ClassroomSession({
         }
       />
       {!course ? (
-        <section className="panel learning-empty">
+        <EmptyState className="panel learning-empty">
           <h2>{t("Choose a course first", "请先选择课程")}</h2>
           <Link to="/courses">{t("Open Courses", "打开课程")}</Link>
-        </section>
+        </EmptyState>
       ) : (
         <>
           {error && (
-            <div className="error-banner" role="alert">
+            <Feedback tone="error" className="error-banner">
               {error}
-            </div>
+            </Feedback>
           )}
-          {notice && (
-            <div className="notice" role="status">
-              {notice}
-            </div>
-          )}
+          {notice && <Feedback className="notice">{notice}</Feedback>}
           {(!session || settingUp) && (
             <div className="live-preparation">
               <ClassSetup
@@ -750,7 +782,7 @@ function ClassroomSession({
                 <div className="live-controls">
                   <label>
                     {t("Mode", "模式")}
-                    <select
+                    <Select
                       value={mode}
                       onChange={(event) => {
                         setMode(event.target.value as Lecture["mode"]);
@@ -764,12 +796,12 @@ function ClassroomSession({
                       <option value="discussion_support">
                         {t("Discussion support", "讨论辅助")}
                       </option>
-                    </select>
+                    </Select>
                   </label>
                   {mode === "discussion_support" && (
                     <label>
                       {t("Provider", "模型工具")}
-                      <select
+                      <Select
                         value={provider}
                         onChange={(event) =>
                           setProvider(event.target.value as typeof provider)
@@ -777,13 +809,13 @@ function ClassroomSession({
                       >
                         <option value="codex_cli">Codex CLI</option>
                         <option value="claude_cli">Claude CLI</option>
-                      </select>
+                      </Select>
                     </label>
                   )}
                   {(showFixtures || mode === "discussion_support") && (
                     <label>
                       {t("Input", "输入")}
-                      <select
+                      <Select
                         value={origin}
                         onChange={(event) => {
                           setOrigin(event.target.value as Lecture["origin"]);
@@ -803,7 +835,7 @@ function ClassroomSession({
                             {t("Labeled fixture text", "测试文本")}
                           </option>
                         )}
-                      </select>
+                      </Select>
                     </label>
                   )}
                 </div>
@@ -945,15 +977,13 @@ function ClassroomSession({
                       </span>
                     </header>
                     <div
-                      className="live-transcript-body"
+                      key={offset}
+                      className={"live-transcript-body " + pageTurn}
                       ref={transcriptRef}
-                      onScroll={(event) => {
-                        const el = event.currentTarget;
-                        follow.current =
-                          el.scrollHeight - el.clientHeight - el.scrollTop < 36;
-                      }}
                     >
-                      {captions.issue && <p role="status">{captions.issue}</p>}{" "}
+                      {captions.issue && (
+                        <Feedback as="p">{captions.issue}</Feedback>
+                      )}{" "}
                       {segments.length ? (
                         segments.map((item) => (
                           <div
@@ -975,15 +1005,26 @@ function ClassroomSession({
                               </small>
                             </div>
                             <p>{item.text}</p>
-                            {captions.translations[item.id] && (
-                              <p lang="zh" className="live-translation">
-                                {captions.translations[item.id]}
-                              </p>
-                            )}
+                            <SlideRegion
+                              open={
+                                captions.enabled &&
+                                !!captions.translations[item.id]
+                              }
+                            >
+                              {captions.translations[item.id] && (
+                                <p lang="zh" className="live-translation">
+                                  {captions.translations[item.id]}
+                                </p>
+                              )}
+                            </SlideRegion>
                           </div>
                         ))
                       ) : (
-                        <div className="live-empty">
+                        <EmptyState
+                          as="div"
+                          variant="inline"
+                          className="live-empty"
+                        >
                           {session?.status === "running"
                             ? t(
                                 "Listening for finalized speech…",
@@ -998,7 +1039,7 @@ function ClassroomSession({
                                   "Start an authorized local session.",
                                   "获得许可后开始本地转写。",
                                 )}
-                        </div>
+                        </EmptyState>
                       )}
                       {partial && (
                         <div className="live-partial">
@@ -1039,7 +1080,7 @@ function ClassroomSession({
                           <form onSubmit={(event) => void addFixture(event)}>
                             <label>
                               {t("Fixture utterance", "测试发言")}
-                              <textarea
+                              <TextArea
                                 required
                                 rows={2}
                                 value={fixtureText}
@@ -1054,7 +1095,7 @@ function ClassroomSession({
                             </label>
                             <label>
                               {t("Seconds", "秒")}
-                              <input
+                              <Input
                                 type="number"
                                 min={1}
                                 max={60}
@@ -1086,7 +1127,8 @@ function ClassroomSession({
                   >
                     {ended && (
                       <>
-                        <nav
+                        <Tabs
+                          as="nav"
                           className="review-tabs"
                           aria-label={t("After class", "课后复习")}
                         >
@@ -1107,7 +1149,7 @@ function ClassroomSession({
                               {name}
                             </button>
                           ))}
-                        </nav>
+                        </Tabs>
                         <div
                           hidden={reviewTab !== "recap"}
                           className="recap-host"
@@ -1156,7 +1198,7 @@ function ClassroomSession({
                             </h3>
                             <label>
                               {t("Finalized excerpt", "已完成的转写")}
-                              <select
+                              <Select
                                 required
                                 value={reviewSegment}
                                 onChange={(event) =>
@@ -1172,11 +1214,11 @@ function ClassroomSession({
                                     {item.text.slice(0, 90)}
                                   </option>
                                 ))}
-                              </select>
+                              </Select>
                             </label>
                             <label>
                               {t("Related concept", "关联概念")}
-                              <select
+                              <Select
                                 required
                                 value={reviewConcept}
                                 onChange={(event) =>
@@ -1191,11 +1233,11 @@ function ClassroomSession({
                                     {label(node.title)}
                                   </option>
                                 ))}
-                              </select>
+                              </Select>
                             </label>
                             <label>
                               {t("Interpretation type", "解读类型")}
-                              <select
+                              <Select
                                 value={reviewType}
                                 onChange={(event) =>
                                   setReviewType(
@@ -1219,11 +1261,11 @@ function ClassroomSession({
                                 <option value="reading_based">
                                   {t("Reading based", "阅读内容")}
                                 </option>
-                              </select>
+                              </Select>
                             </label>
                             <label>
                               {t("Short title", "标题")}
-                              <input
+                              <Input
                                 required
                                 maxLength={240}
                                 value={reviewTitle}
@@ -1234,7 +1276,7 @@ function ClassroomSession({
                             </label>
                             <label>
                               {t("Why this excerpt matters", "为什么重要")}
-                              <textarea
+                              <TextArea
                                 required
                                 maxLength={5000}
                                 rows={3}

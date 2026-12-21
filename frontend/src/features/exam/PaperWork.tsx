@@ -1,3 +1,8 @@
+import { dismiss } from "../../shared/ui/dismiss";
+import { usePageTurn } from "../../shared/ui/usePageTurn";
+import { ProgressMeter } from "../../shared/ui/design/Reading";
+import { Feedback } from "../../shared/ui/design/Information";
+import { Input, Select, TextArea } from "../../shared/ui/design/Fields";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -66,6 +71,7 @@ export function Citations({
       </button>
       {open && (
         <Dialog
+          kind="sheet"
           wide
           title={t("Evidence at generation", "出卷时的原文依据")}
           close={() => toggle(false)}
@@ -93,7 +99,7 @@ export function Citations({
                     }
                   >
                     {t("Course materials", "课程资料")}
-                    <ArrowUpRight size={15} />
+                    <ArrowUpRight className="icon-inline" />
                   </a>
                 </section>
               );
@@ -156,7 +162,7 @@ function Clock({ deadline, reload }: { deadline: number; reload: () => void }) {
       role="timer"
       aria-label={t("Remaining", "剩余时间")}
     >
-      <Timer size={18} />
+      <Timer className="icon-tool" />
       {clock(left)}
     </span>
   );
@@ -290,7 +296,7 @@ export function PaperWork({
     commit("expire");
   };
   const status = issue ? (
-    <span className="warn" role="alert">
+    <Feedback as="span" tone="error">
       {issue}{" "}
       <button
         className="text-action"
@@ -301,14 +307,19 @@ export function PaperWork({
       <button className="text-action" onClick={() => location.reload()}>
         {t("Reload saved version", "重载已保存版本")}
       </button>
-    </span>
+    </Feedback>
   ) : (
-    <span className="sub saved" role="status">
-      {!saving && <Check size={15} />}
+    <Feedback
+      as="span"
+      className="sub saved"
+      tone={saving ? "loading" : "success"}
+    >
+      {!saving && <Check className="icon-inline" />}
       {saving ? t("Saving…", "保存中…") : t("Saved locally", "已保存到本机")}
-    </span>
+    </Feedback>
   );
   const go = (position: number) => modify({ position });
+  const pageTurn = usePageTurn(i);
   const name = review ? t("Review", "逐题复盘") : t("Answer sheet", "答题卡");
   return (
     <div className="reading">
@@ -316,7 +327,7 @@ export function PaperWork({
         <div className="frame">
           {review ? (
             <button className="text-action" onClick={back}>
-              <ArrowLeft size={16} />
+              <ArrowLeft className="icon-tool" />
               {t("Marking report", "批改结果")}
             </button>
           ) : (
@@ -325,7 +336,7 @@ export function PaperWork({
               disabled={busy || expired}
               onClick={() => commit("pause")}
             >
-              <Pause size={17} />
+              <Pause className="icon-tool" />
               {t("Pause", "暂停考试")}
             </button>
           )}
@@ -391,11 +402,11 @@ export function PaperWork({
                     <span className="rail-name cut">
                       {questionName(word(x.title), n)}
                     </span>
-                    {flagged && <Flag size={14} className="flag-icon" />}
+                    {flagged && <Flag className="flag-icon icon-inline" />}
                     {review ? (
                       <small className="mini-grade">{s}</small>
                     ) : done ? (
-                      <Check className="ok tick" size={16} />
+                      <Check className="ok tick icon-tool" />
                     ) : (
                       <span className="tick">
                         {missing[n] === x.parts.length ? "○" : "◐"}
@@ -418,7 +429,7 @@ export function PaperWork({
           </p>
         </aside>
         <div className="paper-body" key={i}>
-          <article className="sheet writing motion-slide">
+          <article className={"sheet writing " + pageTurn}>
             <header className="spread">
               <div className="sub">
                 {t("Question ", "第 ")}
@@ -443,7 +454,7 @@ export function PaperWork({
                     })
                   }
                 >
-                  <Flag size={16} />
+                  <Flag className="icon-tool" />
                   {flag
                     ? t("Flagged", "已标记")
                     : t("Flag for review", "标记待查")}
@@ -531,7 +542,7 @@ export function PaperWork({
                       </div>
                     </>
                   ) : p.kind === "write" ? (
-                    <textarea
+                    <TextArea
                       {...field}
                       maxLength={24000}
                       rows={4}
@@ -543,7 +554,7 @@ export function PaperWork({
                     />
                   ) : p.kind === "number" ? (
                     <div className="number">
-                      <input
+                      <Input
                         {...field}
                         maxLength={100}
                         onChange={(e) => write(e.target.value)}
@@ -551,7 +562,7 @@ export function PaperWork({
                       />
                     </div>
                   ) : (
-                    <select {...field} onChange={(e) => write(e.target.value)}>
+                    <Select {...field} onChange={(e) => write(e.target.value)}>
                       <option value="">
                         {t("Select an option", "请选择")}
                       </option>
@@ -560,7 +571,7 @@ export function PaperWork({
                           {n + 1}. {word(c)}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   )}
                 </section>
               );
@@ -585,9 +596,9 @@ export function PaperWork({
                         q.concept_id
                       }
                     >
-                      <Network size={16} />
+                      <Network className="icon-tool" />
                       {t("Knowledge Map", "知识地图")}
-                      <ArrowUpRight size={15} />
+                      <ArrowUpRight className="icon-inline" />
                     </a>
                   )}
                 </div>
@@ -600,7 +611,7 @@ export function PaperWork({
               disabled={i === 0}
               onClick={() => go(i - 1)}
             >
-              <ArrowLeft size={16} />
+              <ArrowLeft className="icon-tool" />
               {t("Previous", "上一题")}
             </button>
             <span className="sub desktop-only">
@@ -609,7 +620,7 @@ export function PaperWork({
             {i < N - 1 ? (
               <button className="button primary" onClick={() => go(i + 1)}>
                 {t("Next question", "下一题")}
-                <ArrowRight size={16} />
+                <ArrowRight className="icon-tool" />
               </button>
             ) : (
               <span className="sub">
@@ -627,10 +638,17 @@ export function PaperWork({
       </div>
       {confirm && (
         <Dialog
+          kind="confirm"
           title={t("Ready to submit?", "确认交卷？")}
           close={() => ask(false)}
         >
           <p>
+            <ProgressMeter
+              compact
+              value={N - left}
+              total={N}
+              label={t("Completed", "已答完")}
+            />{" "}
             {t("Completed ", "已答完 ")}
             {N - left} / {N}　·　{t("Flagged ", "已标记 ")}
             {draft.flags.length}
@@ -649,18 +667,20 @@ export function PaperWork({
               <button
                 key={k}
                 className="button"
-                onClick={() => {
-                  ask(false);
-                  go(k);
-                }}
+                onClick={(e) =>
+                  dismiss(e.currentTarget.closest("dialog"), () => {
+                    ask(false);
+                    go(k);
+                  })
+                }
               >
                 {k + 1}
                 {draft.flags.includes(k) ? (
-                  <Flag size={14} />
+                  <Flag className="icon-inline" />
                 ) : n ? (
                   "○"
                 ) : (
-                  <Check size={14} />
+                  <Check className="icon-inline" />
                 )}
               </button>
             ))}
@@ -670,10 +690,12 @@ export function PaperWork({
           <div className="actions">
             <button
               className="button"
-              onClick={() => {
-                ask(false);
-                if (left) go(missing.findIndex(Boolean));
-              }}
+              onClick={(e) =>
+                dismiss(e.currentTarget.closest("dialog"), () => {
+                  ask(false);
+                  if (left) go(missing.findIndex(Boolean));
+                })
+              }
             >
               {left
                 ? t("Go to blanks", "返回未答题")
@@ -681,10 +703,12 @@ export function PaperWork({
             </button>
             <button
               className="button primary"
-              onClick={() => {
-                ask(false);
-                commit("submit");
-              }}
+              onClick={(e) =>
+                dismiss(e.currentTarget.closest("dialog"), () => {
+                  ask(false);
+                  commit("submit");
+                })
+              }
             >
               {ai
                 ? t("Submit & authorize grading", "交卷并授权批改")

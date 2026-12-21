@@ -42,7 +42,7 @@ export function WeekNavigator({
         disabled={offset <= -5200}
         onClick={() => move(offset - 1)}
       >
-        <ChevronLeft size={17} />
+        <ChevronLeft className="icon-tool" />
       </button>
       <strong aria-live="polite" aria-atomic="true">
         <span key={start} className="motion-fade">
@@ -56,7 +56,7 @@ export function WeekNavigator({
         disabled={offset >= 5200}
         onClick={() => move(offset + 1)}
       >
-        <ChevronRight size={17} />
+        <ChevronRight className="icon-tool" />
       </button>
       <button
         className="button week-today"

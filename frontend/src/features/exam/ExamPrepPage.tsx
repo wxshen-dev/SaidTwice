@@ -1,3 +1,7 @@
+import { dismiss } from "../../shared/ui/dismiss";
+import { Badge, Feedback } from "../../shared/ui/design/Information";
+import { PageHeader } from "../../shared/ui/PageHeading";
+import { Select } from "../../shared/ui/design/Fields";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import {
@@ -22,7 +26,6 @@ import { useLanguage, LanguageModes } from "../../shared/ui/Language";
 import { FullName } from "../../shared/ui/FullName";
 import { CourseNeeded } from "../learning/components";
 import { ExamPlan } from "./ExamPlan";
-import { Alarm } from "./Alarm";
 import { Citations, copy, GradeNotice, PaperWork } from "./PaperWork";
 import { clock, max, written, questionName } from "./paper";
 import { courseLabels } from "../../shared/ui/courseLabels";
@@ -63,7 +66,7 @@ function Exams({ course }: { course: Course }) {
   }, [course.id, reload]);
   if (issue)
     return (
-      <p role="alert">
+      <Feedback as="p" tone="error">
         {issue}{" "}
         <button
           className="button"
@@ -74,10 +77,14 @@ function Exams({ course }: { course: Course }) {
         >
           {t("Retry", "重试")}
         </button>
-      </p>
+      </Feedback>
     );
   if (!items)
-    return <p role="status">{t("Loading exams…", "正在读取考试…")}</p>;
+    return (
+      <Feedback as="p" tone="loading">
+        {t("Loading exams…", "正在读取考试…")}
+      </Feedback>
+    );
   const exam =
     items.find((e) => e.id === Number(params.get("assessment"))) ??
     items.find((e) => e.due_at && Date.parse(e.due_at) >= Date.now()) ??
@@ -85,17 +92,17 @@ function Exams({ course }: { course: Course }) {
   if (!exam)
     return (
       <div className="examdesk">
-        <div className="page-heading">
+        <PageHeader>
           <h1>{t("Exam Prep", "考试准备")}</h1>
-        </div>
+        </PageHeader>
         <section className="sheet cover">
-          <div>
+          <div className="cover-text">
             <h2>{t("No exam yet", "还没有考试")}</h2>
             <Link className="button" to="/exam?plan=1">
               {t("Add an assessment", "添加考试")}
             </Link>
           </div>
-          <Alarm />
+          <span className="alarm scene-art" data-art="clock" aria-hidden />
         </section>
       </div>
     );
@@ -108,7 +115,7 @@ function Exams({ course }: { course: Course }) {
       id={id}
       select={
         items.length > 1 ? (
-          <select
+          <Select
             aria-label={t("Assessment", "考核")}
             value={exam.id}
             onChange={(e) =>
@@ -123,7 +130,7 @@ function Exams({ course }: { course: Course }) {
                   : x.title}
               </option>
             ))}
-          </select>
+          </Select>
         ) : null
       }
     />
@@ -258,9 +265,9 @@ function Workspace({
     );
   }
   const pending = busy && (
-    <p className="paper-working" role="status">
+    <Feedback as="p" tone="loading" className="paper-working">
       {busy}
-    </p>
+    </Feedback>
   );
   const plan = "/exam?plan=1&assessment=" + exam.id;
   const code = courseLabels([course]).get(course.id)!;
@@ -334,17 +341,18 @@ function Workspace({
     );
   return (
     <div className="examdesk">
-      <header className="page-heading">
+      <PageHeader>
         <div>
           {report ? (
             <button className="text-action" onClick={() => cover()}>
-              <ArrowLeft size={16} />
+              <ArrowLeft className="icon-tool" />
               {t("Exam Prep", "考试准备")}
             </button>
           ) : (
             <div className="course-identity">
-              {code}
-              {course.term ? " · " + course.term : ""}
+              <FullName
+                name={[code, course.term].filter(Boolean).join(" · ")}
+              />
             </div>
           )}
           <h1>
@@ -355,11 +363,11 @@ function Workspace({
         </div>
         <div className="row paper-options">
           {!report && select}
-          <LanguageModes />
+          <LanguageModes compact />
         </div>
-      </header>
+      </PageHeader>
       {issue && (
-        <p role="alert">
+        <Feedback as="p" tone="error">
           {issue}{" "}
           <button className="text-action" onClick={() => retry((v) => v + 1)}>
             {t("Reload saved papers", "重新读取记录")}
@@ -369,10 +377,14 @@ function Workspace({
               {t("Back", "返回")}
             </button>
           )}
-        </p>
+        </Feedback>
       )}
       {pending}
-      {!desk && !issue && <p role="status">{t("Loading…", "正在读取…")}</p>}
+      {!desk && !issue && (
+        <Feedback as="p" tone="loading">
+          {t("Loading…", "正在读取…")}
+        </Feedback>
+      )}
       {desk && (
         <>
           {report ? (
@@ -392,7 +404,7 @@ function Workspace({
                   onClick={() => cover(true)}
                 >
                   {t("Review mistakes", "查看错题集")}
-                  <ArrowRight size={16} />
+                  <ArrowRight className="icon-tool" />
                 </button>
               )}
             </>
@@ -401,12 +413,12 @@ function Workspace({
               <section className="sheet cover">
                 <div className="cover-text">
                   <div className="overline">
-                    <span className="marker">
+                    <Badge className="marker" tone="attention">
                       {p?.gap_id
                         ? t("Retest", "变式复测")
                         : t("Practice paper", "模拟卷")}
                       {p ? " #" + p.id : ""}
-                    </span>
+                    </Badge>
                     <FullName name={course.name} />
                   </div>
                   <h2>
@@ -477,7 +489,7 @@ function Workspace({
                             : p.gap_id
                               ? t("Start retest", "开始复测")
                               : t("Start mock exam", "开始模拟考试")}
-                        <ArrowRight size={17} />
+                        <ArrowRight className="icon-tool" />
                       </button>
                     )}
                     <button
@@ -485,7 +497,7 @@ function Workspace({
                       className={"button large " + (!p ? "primary" : "")}
                       onClick={() => generate()}
                     >
-                      <Plus size={17} />
+                      <Plus className="icon-tool" />
                       {p
                         ? t("New mock", "再生成一套")
                         : t("Generate mock exam", "生成模拟卷")}
@@ -508,12 +520,16 @@ function Workspace({
                           )}
                   </p>
                 </div>
-                <Alarm />
+                <span
+                  className="alarm scene-art"
+                  data-art="clock"
+                  aria-hidden
+                />
               </section>
               <div className="cover-lower">
                 <section className="outline">
                   <h2>
-                    <ListChecks size={20} />
+                    <ListChecks className="icon-prominent" />
                     {p
                       ? t("On this paper", "本卷练习内容")
                       : t("Exam sources", "出卷依据")}
@@ -627,11 +643,17 @@ function Workspace({
           )}
           {modal?.kind === "grade" && p && (
             <Dialog
+              kind="confirm"
               title={t("Grade this submission?", "批改这份答卷？")}
               close={() => show(undefined)}
             >
               <GradeNotice ai={written(p, p.draft)} />
-              <button className="button primary" onClick={() => grade(p)}>
+              <button
+                className="button primary"
+                onClick={(e) =>
+                  dismiss(e.currentTarget.closest("dialog"), () => grade(p))
+                }
+              >
                 {written(p, p.draft)
                   ? t("Authorize grading", "授权批改")
                   : t("Check locally", "本机核对")}

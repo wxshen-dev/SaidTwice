@@ -3,72 +3,71 @@
   flex: 1;
   min-height: 0;
   flex-direction: column;
-  border-top: 1px solid var(--border);
+  border-top: var(--surface-divider);
   container-type: inline-size;
 }
 .ref-row,
 .ref-buttons {
   display: flex;
   align-items: center;
-  gap: 6px 10px;
+  gap: var(--space-1-5) var(--space-2-5);
   flex-wrap: wrap;
 }
 .ref-row {
   justify-content: space-between;
 }
 .ref-top {
-  padding: 13px 22px;
-  border-bottom: 1px solid var(--border);
+  padding: var(--space-3-5) var(--space-5-5);
+  border-bottom: var(--surface-divider);
 }
 .ref-top h3 {
-  font-size: 15px;
+  font-size: var(--type-emphasis);
   margin: 0;
 }
 .ref-list {
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
+  scrollbar-width: var(--scroll-size);
   min-height: 0;
   flex: 1;
-  padding: 0 22px 14px;
-  font-size: 14px;
-  line-height: 1.5;
+  padding: 0 var(--space-5-5) var(--space-3-5);
+  font-size: var(--type-body);
+  line-height: var(--leading-copy);
 }
 .ref-item {
   display: grid;
   grid-template-columns: 19px minmax(0, 1fr);
-  gap: 10px;
+  gap: var(--space-2-5);
   align-items: start;
-  padding: 13px 0;
-  border-bottom: 1px solid var(--border);
+  padding: var(--space-3-5) 0;
+  border-bottom: var(--surface-divider);
 }
 .ref-item > svg {
   color: var(--action);
-  margin-top: 6px;
+  margin-top: var(--space-1-5);
 }
 .ref-item strong {
   flex: 1 1 170px;
-  font-size: 14px;
-  line-height: 1.4;
+  font-size: var(--type-body);
+  line-height: var(--leading-label);
 }
 .ref-item p {
-  font-size: 13px;
-  margin: 3px 0 0;
+  font-size: var(--type-control);
+  margin: var(--space-1) 0 0;
   color: var(--muted);
 }
 .ref-item p span {
   color: var(--action);
-  font-weight: 600;
+  font-weight: var(--weight-emphasis);
 }
 .ref-item .ref-pages {
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
+  font-size: var(--type-caption);
+  font-variant-numeric: var(--number-style);
 }
 .ref-list [role="alert"] {
   color: var(--error);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .reference-pane,
   .ref-list {
     animation: saidtwice-slide var(--motion-content) var(--motion-ease);
   }
@@ -76,7 +75,7 @@
 @container (max-width:500px) {
   .ref-top,
   .ref-list {
-    padding-inline: 13px;
+    padding-inline: var(--space-3-5);
   }
   .ref-item {
     grid-template-columns: 1fr;
@@ -85,7 +84,7 @@
     display: none;
   }
   .ref-buttons {
-    gap: 5px;
+    gap: var(--space-1-5);
   }
   .ref-item strong {
     flex-basis: 140px;

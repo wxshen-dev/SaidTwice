@@ -1,3 +1,6 @@
+import { useLayerClose } from "../../shared/ui/dismiss";
+import { Feedback } from "../../shared/ui/design/Information";
+import { Select } from "../../shared/ui/design/Fields";
 import { useEffect, useState } from "react";
 import { api, type AutoPolicy, type AutoPreferences } from "../../shared/api";
 import { useCanvasActivity } from "../../shared/ui/CanvasActivity";
@@ -52,7 +55,7 @@ export function AutoSync() {
               : t("Set up", "设置自动同步")}
         </button>
       </div>
-      <p role="status">
+      <Feedback as="p">
         {paused
           ? t(
               "Paused. Check the Canvas connection before authorizing again.",
@@ -78,14 +81,14 @@ export function AutoSync() {
               hour: "numeric",
               minute: "2-digit",
             })}
-      </p>
+      </Feedback>
       {!!activity?.failed && (
-        <p role="status">
+        <Feedback as="p">
           {t("Some courses are waiting to retry.", "部分课程正在等待重试。")}
-        </p>
+        </Feedback>
       )}
       {(offline || failed) && (
-        <p role="alert">
+        <Feedback as="p" tone="error">
           {t("Couldn’t verify auto-sync settings.", "无法确认自动同步设置。")}{" "}
           <button
             className="button"
@@ -96,7 +99,7 @@ export function AutoSync() {
           >
             {t("Refresh", "刷新")}
           </button>
-        </p>
+        </Feedback>
       )}
       {open && <Policies enabled={enabled} close={() => setOpen(false)} />}
     </section>
@@ -137,13 +140,16 @@ function Policies({ enabled, close }: { enabled: boolean; close: () => void }) {
   }, [attempt]);
   const items = prefs?.items ?? [];
   const labels = courseLabels(items);
+  const layer = useLayerClose(close);
   async function save() {
     setBusy(true);
     setError(false);
     try {
       await api.autoConfigure(true, policies, records);
-      refresh();
-      close();
+      await layer.finish(() => {
+        refresh();
+        close();
+      });
     } catch {
       setBusy(false);
       setError(true);
@@ -152,9 +158,9 @@ function Policies({ enabled, close }: { enabled: boolean; close: () => void }) {
   return (
     <StudyDialog
       title={t("Canvas auto-sync", "Canvas 自动同步")}
-      onClose={() => {
-        if (!busy) close();
-      }}
+      ref={layer.ref}
+      busy={busy}
+      onClose={close}
     >
       <div className="sync-policy">
         <p>
@@ -176,7 +182,9 @@ function Policies({ enabled, close }: { enabled: boolean; close: () => void }) {
           )}
         </p>
         {!prefs && !error && (
-          <p role="status">{t("Loading courses…", "读取课程中…")}</p>
+          <Feedback as="p" tone="loading">
+            {t("Loading courses…", "读取课程中…")}
+          </Feedback>
         )}
         {prefs && !items.length && (
           <p>{t("Link a Canvas course first.", "请先关联 Canvas 课程。")}</p>
@@ -199,7 +207,7 @@ function Policies({ enabled, close }: { enabled: boolean; close: () => void }) {
                     {c.retry_at && t(" · Retry pending", " · 等待重试")}
                   </small>
                 </div>
-                <select
+                <Select
                   disabled={busy}
                   aria-label={label}
                   value={policy}
@@ -213,7 +221,7 @@ function Policies({ enabled, close }: { enabled: boolean; close: () => void }) {
                   <option value="term">{t("By term", "按学期")}</option>
                   <option value="always">{t("Always", "始终同步")}</option>
                   <option value="off">{t("Off", "不同步")}</option>
-                </select>
+                </Select>
                 <div className="record-option">
                   <label>
                     <input
@@ -251,7 +259,7 @@ function Policies({ enabled, close }: { enabled: boolean; close: () => void }) {
           })}
         </div>
         {error && (
-          <p role="alert">
+          <Feedback as="p" tone="error">
             {t(
               "Couldn’t load or save settings. Try again.",
               "无法读取或保存设置，请重试。",
@@ -261,7 +269,7 @@ function Policies({ enabled, close }: { enabled: boolean; close: () => void }) {
                 {t("Retry", "重试")}
               </button>
             )}
-          </p>
+          </Feedback>
         )}
         <footer className="auto-row">
           <button className="button" disabled={busy} onClick={close}>

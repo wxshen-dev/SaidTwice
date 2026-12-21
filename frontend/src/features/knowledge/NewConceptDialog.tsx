@@ -1,12 +1,12 @@
+import { LayerLink } from "../../shared/ui/design/LayerLink";
+import { usePageTurn } from "../../shared/ui/usePageTurn";
+import { Pager } from "../../shared/ui/design/Reading";
+import { X } from "lucide-react";
+import { Feedback } from "../../shared/ui/design/Information";
+import { PaperLayer } from "../../shared/ui/design/PaperLayer";
+import { Input, SearchField, TextArea } from "../../shared/ui/design/Fields";
 import { useLanguage } from "../../shared/ui/Language";
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type FormEvent,
-} from "react";
-import { Link } from "react-router";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { api, type MaterialPage, type PassagePage } from "../../shared/api";
 import { Locator } from "../../shared/ui/Locator";
 import { dismiss } from "../../shared/ui/dismiss";
@@ -34,11 +34,6 @@ export function NewConceptDialog({ courseId, onClose, onSaved }: Props) {
   const [summary, setSummary] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  useLayoutEffect(() => {
-    const el = dialog.current!;
-    el.showModal();
-    return () => el.close();
-  }, []);
   useEffect(() => {
     let live = true;
     setError("");
@@ -105,22 +100,33 @@ export function NewConceptDialog({ courseId, onClose, onSaved }: Props) {
   }
   const file = files?.items.find((x) => x.id === material);
   const current = material ? page : files;
+  const pageTurn = usePageTurn(material ? part : offset);
   return (
-    <dialog
+    <PaperLayer
       className="new-concept panel"
       aria-labelledby="new-title"
       ref={dialog}
-      onCancel={(e) => {
-        e.preventDefault();
+      onDismiss={() => {
         if (!saving) dismiss(dialog.current, onClose);
       }}
     >
       <form onSubmit={save}>
-        <h2 id="new-title">{t("Add concept", "添加概念")}</h2>
+        <header>
+          <h2 id="new-title">{t("Add concept", "添加概念")}</h2>
+          <button
+            type="button"
+            className="button compact quiet icon-only"
+            aria-label={t("Close", "关闭")}
+            disabled={saving}
+            onClick={() => dismiss(dialog.current, onClose)}
+          >
+            <X aria-hidden />
+          </button>
+        </header>
         <fieldset disabled={saving}>
           <label>
             {t("Concept name", "概念名称")}
-            <input
+            <Input
               required
               maxLength={240}
               value={title}
@@ -129,7 +135,7 @@ export function NewConceptDialog({ courseId, onClose, onSaved }: Props) {
           </label>
           <label>
             {t("In your own words", "用自己的话描述")}
-            <textarea
+            <TextArea
               required
               rows={3}
               maxLength={4000}
@@ -147,7 +153,7 @@ export function NewConceptDialog({ courseId, onClose, onSaved }: Props) {
           ) : (
             <label>
               {t("Find a course material", "查找课程资料")}
-              <input
+              <SearchField
                 placeholder={t("Search by title or module", "搜索标题或模块")}
                 value={search}
                 onChange={(e) => {
@@ -159,18 +165,20 @@ export function NewConceptDialog({ courseId, onClose, onSaved }: Props) {
           )}
           {file && <p>{t("Supporting passage", "引用段落")}</p>}
           <div
-            className="citation-list"
+            className={"citation-list row-list " + pageTurn}
             key={material ? material + "-" + part : "files-" + offset}
           >
             {!current && !error && (
-              <p role="status">{t("Loading…", "加载中…")}</p>
+              <Feedback as="p" tone="loading">
+                {t("Loading…", "加载中…")}
+              </Feedback>
             )}
             {!material &&
               files?.items.map((f) => (
                 <button
                   type="button"
                   key={f.id}
-                  className="citation-file"
+                  className="citation-file list-row"
                   title={f.title}
                   onClick={() => setMaterial(f.id)}
                 >
@@ -201,9 +209,9 @@ export function NewConceptDialog({ courseId, onClose, onSaved }: Props) {
                 ) : (
                   <>
                     {t("Add a readable file in ", "请先到")}
-                    <Link className="text-action" to="/materials">
+                    <LayerLink className="text-action" to="/materials">
                       {t("Materials", "课程资料")}
-                    </Link>
+                    </LayerLink>
                     {t(" first.", "添加可阅读的文件。")}
                   </>
                 )}
@@ -211,39 +219,20 @@ export function NewConceptDialog({ courseId, onClose, onSaved }: Props) {
             )}
           </div>
           {current && current.total > current.limit && (
-            <div className="citation-pages">
-              <button
-                className="button compact"
-                type="button"
-                disabled={!current.offset}
-                onClick={() =>
-                  material
-                    ? setPart(part - current.limit)
-                    : setOffset(offset - current.limit)
-                }
-              >
-                {t("Previous", "上一页")}
-              </button>
-              <span>
-                {current.offset + 1}–{current.offset + current.items.length} of{" "}
-                {current.total}
-              </span>
-              <button
-                className="button compact"
-                type="button"
-                disabled={current.offset + current.limit >= current.total}
-                onClick={() =>
-                  material
-                    ? setPart(part + current.limit)
-                    : setOffset(offset + current.limit)
-                }
-              >
-                {t("Next", "下一页")}
-              </button>
-            </div>
+            <Pager
+              className="citation-pages"
+              offset={current.offset}
+              limit={current.limit}
+              total={current.total}
+              onMove={material ? setPart : setOffset}
+            />
           )}
         </fieldset>
-        {error && <p role="alert">{error}</p>}
+        {error && (
+          <Feedback as="p" tone="error">
+            {error}
+          </Feedback>
+        )}
         <div className="dialog-actions">
           <button
             className="button"
@@ -261,6 +250,6 @@ export function NewConceptDialog({ courseId, onClose, onSaved }: Props) {
           </button>
         </div>
       </form>
-    </dialog>
+    </PaperLayer>
   );
 }

@@ -1,3 +1,6 @@
+import { Feedback } from "../../shared/ui/design/Information";
+import { PaperLayer } from "../../shared/ui/design/PaperLayer";
+import { Tabs } from "../../shared/ui/design/Tabs";
 import { useRef, useState, type ReactNode } from "react";
 import { Pencil, X } from "lucide-react";
 import { useLanguage } from "../../shared/ui/Language";
@@ -22,11 +25,7 @@ export function MapTools({
     null,
   );
   function close() {
-    dismiss(modal.current, () => {
-      modal.current?.close();
-      modal.current?.removeAttribute("data-closing");
-      setTab(null);
-    });
+    dismiss(modal.current, () => setTab(null));
   }
   return (
     <>
@@ -34,61 +33,62 @@ export function MapTools({
         className="button"
         onClick={() => {
           setTab("connections");
-          modal.current?.showModal();
         }}
       >
         <Pencil aria-hidden />
         {t("Edit map", "编辑地图")}
       </button>
-      <dialog
-        ref={modal}
-        aria-label={t("Edit map", "编辑地图")}
-        className="panel graph-editor map-tools"
-        onCancel={(e) => {
-          e.preventDefault();
-          close();
-        }}
-      >
-        <header>
-          <button
-            className="button compact"
-            aria-pressed={tab === "connections"}
-            onClick={() => setTab("connections")}
-          >
-            {t("Add links", "新增关联")}
-          </button>
-          {metadata && (
+      {tab && (
+        <PaperLayer
+          ref={modal}
+          aria-label={t("Edit map", "编辑地图")}
+          className="panel graph-editor map-tools"
+          onDismiss={close}
+        >
+          <Tabs as="header" className="editor-tabs">
             <button
-              className="button compact"
-              aria-pressed={tab === "metadata"}
-              onClick={() => setTab("metadata")}
+              aria-pressed={tab === "connections"}
+              onClick={() => setTab("connections")}
             >
-              {t("Edit labels", "编辑标签")}
+              {t("Add links", "新增关联")}
             </button>
-          )}
-          {routes && (
+            {metadata && (
+              <button
+                aria-pressed={tab === "metadata"}
+                onClick={() => setTab("metadata")}
+              >
+                {t("Edit labels", "编辑标签")}
+              </button>
+            )}
+            {routes && (
+              <button
+                aria-pressed={tab === "routes"}
+                onClick={() => setTab("routes")}
+              >
+                {t("Routes", "推理路线")}
+              </button>
+            )}
             <button
-              className="button compact"
-              aria-pressed={tab === "routes"}
-              onClick={() => setTab("routes")}
+              className="button compact icon-only quiet"
+              aria-label={t("Close", "关闭")}
+              onClick={close}
             >
-              {t("Routes", "推理路线")}
+              <X className="icon-tool" />
             </button>
+          </Tabs>
+          {error && (
+            <Feedback as="p" tone="error">
+              {error}
+            </Feedback>
           )}
-          <button className="button compact icon-only quiet" aria-label={t("Close", "关闭")} onClick={close}>
-            <X size={16} />
-          </button>
-        </header>
-        {error && <p role="alert">{error}</p>}
-        {notice && <p role="status">{notice}</p>}
-        {tab && (
+          {notice && <Feedback as="p">{notice}</Feedback>}
           <div className="map-tools-content">
             <div hidden={tab !== "connections"}>{children}</div>
             <div hidden={tab !== "metadata"}>{metadata}</div>
             <div hidden={tab !== "routes"}>{routes}</div>
           </div>
-        )}
-      </dialog>
+        </PaperLayer>
+      )}
     </>
   );
 }

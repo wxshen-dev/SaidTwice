@@ -1,5 +1,9 @@
+import { PaperPopover } from "../../shared/ui/design/PaperPopover";
+import { usePicker } from "../../shared/ui/usePicker";
+import { Tabs } from "../../shared/ui/design/Tabs";
+import { FieldEdge } from "../../shared/ui/design/FieldEdge";
 import {
-  useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -128,9 +132,12 @@ export function WeekNav({ value }: { value: WeekControls }) {
     list.scrollBy({ left: direction * Math.max(70, list.clientWidth - 60) });
   }
   return (
-    <nav className="week-nav" aria-label={t("Review by week", "按周复习")}>
+    <Tabs
+      as="nav"
+      className="week-nav"
+      aria-label={t("Review by week", "按周复习")}
+    >
       <button
-        className="button compact"
         aria-pressed={value.day === value.primary}
         onClick={() => value.choose(value.primary)}
       >
@@ -142,13 +149,12 @@ export function WeekNav({ value }: { value: WeekControls }) {
           aria-label={t("Earlier weeks", "前面的周次")}
           onClick={() => move(-1)}
         >
-          <ChevronLeft size={15} />
+          <ChevronLeft className="icon-inline" />
         </button>
       )}
-      <div ref={row}>
+      <div ref={row} className="control-tabs">
         {value.reviewCount > 0 && value.primary !== "overview" && (
           <button
-            className="button compact"
             aria-pressed={value.day === "overview"}
             onClick={() => value.choose("overview")}
           >
@@ -160,7 +166,7 @@ export function WeekNav({ value }: { value: WeekControls }) {
           .map((w) => (
             <button
               key={w.day}
-              className="button compact week-date"
+              className="week-date"
               title={w.day}
               aria-pressed={w.day === value.day}
               onClick={() => value.choose(w.day)}
@@ -175,10 +181,10 @@ export function WeekNav({ value }: { value: WeekControls }) {
           aria-label={t("Later weeks", "后面的周次")}
           onClick={() => move(1)}
         >
-          <ChevronRight size={15} />
+          <ChevronRight className="icon-inline" />
         </button>
       )}
-    </nav>
+    </Tabs>
   );
 }
 
@@ -195,59 +201,35 @@ export function QuestionPicker({
 }) {
   const { label } = useMapText(),
     { t } = useLanguage();
-  const [open, setOpen] = useState(false);
-  const anchor = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    function dismiss(e: PointerEvent) {
-      if (!anchor.current?.contains(e.target as Node)) setOpen(false);
-    }
-    document.addEventListener("pointerdown", dismiss);
-    return () => document.removeEventListener("pointerdown", dismiss);
-  }, [open]);
+  const picker = usePicker(useId());
   if (!routes.length) return null;
   return (
-    <div
-      ref={anchor}
-      className="week-questions"
-      onKeyDown={(e) => {
-        if (e.key === "Escape" && open) {
-          e.stopPropagation();
-          setOpen(false);
-          anchor.current?.querySelector("button")?.focus();
-        }
-      }}
-    >
-      <button
-        aria-expanded={open}
-        className="button compact question-trigger"
-        onClick={() => setOpen(!open)}
-      >
-        <Route size={16} />
-        {t("Review by question", "按问题复习")} <span aria-hidden>⌄</span>
+    <div className="week-questions">
+      <button className="field-trigger question-trigger" {...picker.trigger}>
+        <Route className="icon-tool" />
+        {t("Review by question", "按问题复习")} <FieldEdge shape="select" />
       </button>
-      {open && (
-        <div className="question-options motion-fade">
-          {routes.map((r, i) => (
-            <button
-              key={r.id}
-              aria-pressed={r.id === route}
-              onClick={() => {
-                setOpen(false);
-                choose(r);
-              }}
-            >
-              <b>{i + 1}</b>
-              <span>
-                {!local.includes(r) && (
-                  <small>{t("Across weeks", "跨周")} · </small>
-                )}
-                {label(r.question || r.title)}
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
+      <PaperPopover
+        className="question-options row-list"
+        {...picker.panel}
+        aria-label={t("Review by question", "按问题复习")}
+      >
+        {routes.map((r, i) => (
+          <button
+            key={r.id}
+            aria-pressed={r.id === route}
+            onClick={() => picker.close(() => choose(r))}
+          >
+            <b>{i + 1}</b>
+            <span>
+              {!local.includes(r) && (
+                <small>{t("Across weeks", "跨周")} · </small>
+              )}
+              {label(r.question || r.title)}
+            </span>
+          </button>
+        ))}
+      </PaperPopover>
     </div>
   );
 }

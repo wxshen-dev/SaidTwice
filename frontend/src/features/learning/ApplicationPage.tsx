@@ -1,4 +1,7 @@
-import {useMapText} from "../../shared/ui/MapLanguage";
+import { ProgressMeter } from "../../shared/ui/design/Reading";
+import { EmptyState, Feedback } from "../../shared/ui/design/Information";
+import { Select, TextArea } from "../../shared/ui/design/Fields";
+import { useMapText } from "../../shared/ui/MapLanguage";
 import { ClipboardCheck } from "lucide-react";
 import { useLanguage } from "../../shared/ui/Language";
 import { useEffect, useState, type FormEvent } from "react";
@@ -29,7 +32,7 @@ function summary(result: PracticeResult): PracticeResultSummary {
 
 export function ApplicationPage({ course }: { course: Course | null }) {
   const { t } = useLanguage();
-  const {label,prose}=useMapText();
+  const { label, prose } = useMapText();
 
   const [params, setParams] = useSearchParams();
   const [loaded, setLoaded] = useState(false);
@@ -155,10 +158,7 @@ export function ApplicationPage({ course }: { course: Course | null }) {
         old.map((row) => (row.id === saved.id ? summary(saved) : row)),
       );
       setNotice(
-        t(
-          "Self-check saved. Mastery unchanged.",
-          "已保存自查。掌握度不变。",
-        ),
+        t("Self-check saved. Mastery unchanged.", "已保存自查。掌握度不变。"),
       );
     } catch (issue) {
       setError((issue as Error).message);
@@ -192,31 +192,33 @@ export function ApplicationPage({ course }: { course: Course | null }) {
       <Heading
         course={course}
         title={t("Exam Prep · Application", "考试准备 · 灵活应用")}
-        action={<Link className="button" to="/exam">Exam Prep</Link>}
+        action={
+          <Link className="button" to="/exam">
+            {t("Exam Prep", "考试准备")}
+          </Link>
+        }
       />
       {!course ? (
         <CourseNeeded />
       ) : (
         <>
           {error && (
-            <div className="error-banner" role="alert">
+            <Feedback tone="error" className="error-banner">
               {error}
-            </div>
+            </Feedback>
           )}
-          {notice && (
-            <div className="learning-notice" role="status">
-              {notice}
-            </div>
-          )}
+          {notice && <Feedback className="learning-notice">{notice}</Feedback>}
           {!loaded && !error && (
-            <p role="status">{t("Loading questions…", "正在加载题目…")}</p>
+            <Feedback as="p" tone="loading">
+              {t("Loading questions…", "正在加载题目…")}
+            </Feedback>
           )}
           {loaded && (
             <div className="practice-layout">
               {hasQuestions && (
                 <section className="panel practice-workspace">
                   <label className="practice-route-picker">
-                    <select
+                    <Select
                       aria-label={t(
                         "Select a route or question",
                         "选择路线或题目",
@@ -239,7 +241,7 @@ export function ApplicationPage({ course }: { course: Course | null }) {
                           {item.question_type}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </label>
                   {!manualQuestionId &&
                     activeRoute?.provenance === "reference_fixture" && (
@@ -251,7 +253,11 @@ export function ApplicationPage({ course }: { course: Course | null }) {
                       </p>
                     )}
                   {!question ? (
-                    <div className="practice-empty">
+                    <EmptyState
+                      as="div"
+                      variant="inline"
+                      className="practice-empty"
+                    >
                       <button
                         className="button primary"
                         type="button"
@@ -260,16 +266,21 @@ export function ApplicationPage({ course }: { course: Course | null }) {
                       >
                         {t("Prepare question", "准备练习")}
                       </button>
-                    </div>
+                    </EmptyState>
                   ) : (
                     <>
                       <div className="eyebrow practice-kind">
                         {question.question_type === "route"
                           ? t("ROUTE / REASONING APPLICATION", "推理应用")
-                          : t(`${question.question_type.toUpperCase()} / STUDENT-AUTHORED`,"学生自拟")}
+                          : t(
+                              `${question.question_type.toUpperCase()} / STUDENT-AUTHORED`,
+                              "学生自拟",
+                            )}
                       </div>
                       <p className="practice-prompt" key={question.id}>
-                        {question.question_type==="route"?prose(question.prompt):question.prompt}
+                        {question.question_type === "route"
+                          ? prose(question.prompt)
+                          : question.prompt}
                       </p>
                       <form onSubmit={(event) => void submit(event)}>
                         <label
@@ -278,7 +289,7 @@ export function ApplicationPage({ course }: { course: Course | null }) {
                         >
                           {t("Your answer", "你的回答")}
                         </label>
-                        <textarea
+                        <TextArea
                           id="practice-answer"
                           rows={7}
                           maxLength={10000}
@@ -289,7 +300,7 @@ export function ApplicationPage({ course }: { course: Course | null }) {
                         <div className="practice-actions">
                           <label>
                             {t("Confidence", "把握程度")}{" "}
-                            <select
+                            <Select
                               value={confidence}
                               onChange={(event) =>
                                 setConfidence(
@@ -307,7 +318,7 @@ export function ApplicationPage({ course }: { course: Course | null }) {
                               <option value="confident">
                                 {t("Confident", "有把握")}
                               </option>
-                            </select>
+                            </Select>
                           </label>
                           <button
                             className="button primary"
@@ -390,7 +401,7 @@ export function ApplicationPage({ course }: { course: Course | null }) {
                               "Missing reasoning or misconception",
                               "遗漏或理解偏差",
                             )}
-                            <textarea
+                            <TextArea
                               rows={3}
                               maxLength={4000}
                               value={mistake}
@@ -405,8 +416,14 @@ export function ApplicationPage({ course }: { course: Course | null }) {
                           </label>
                           <div className="practice-review-actions">
                             <strong>
+                              <ProgressMeter
+                                compact
+                                value={checked.length}
+                                total={result.rubric.length}
+                                label={t("Self-check", "自查进度")}
+                              />{" "}
                               {checked.length} / {result.rubric.length}{" "}
-                              self-checked
+                              {t("self-checked", "已自查")}
                             </strong>
                             <button
                               className="button primary"
@@ -463,8 +480,13 @@ export function ApplicationPage({ course }: { course: Course | null }) {
                 >
                   {!hasQuestions && (
                     <>
-                      <ClipboardCheck size={21} aria-hidden="true" />
-                      <strong>{t("No application questions yet", "还没有应用练习题")}</strong>
+                      <ClipboardCheck
+                        className="icon-prominent"
+                        aria-hidden="true"
+                      />
+                      <strong>
+                        {t("No application questions yet", "还没有应用练习题")}
+                      </strong>
                       <Link className="button" to="/knowledge">
                         {t("Open map", "知识地图")}
                       </Link>

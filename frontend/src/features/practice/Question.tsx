@@ -1,3 +1,5 @@
+import { ProgressMeter } from "../../shared/ui/design/Reading";
+import { Badge } from "../../shared/ui/design/Information";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import type { Card, Move, Pair, Feedback } from "../../shared/api/checks";
@@ -191,18 +193,11 @@ export function Question(props: Props) {
     <>
       <div className="check-row check-top">
         <div className="check-meter">
-          {Array.from({ length: card.size }, (_, i) => (
-            <i
-              key={i}
-              data-step={
-                i + 1 < card.position
-                  ? "done"
-                  : i + 1 === card.position
-                    ? "current"
-                    : undefined
-              }
-            />
-          ))}{" "}
+          <ProgressMeter
+            value={card.position}
+            total={card.size}
+            label={t("Question", "题目进度")}
+          />
           <small>
             {card.position} / {card.size}
           </small>
@@ -216,12 +211,12 @@ export function Question(props: Props) {
         </button>
       </div>
       <div className="check-row">
-        <b className="check-tag">
+        <Badge tone="success" className="check-tag">
           {date} · {mode[card.mode]} ·{" "}
           {card.level === "definition"
             ? t("Definition", "基础定义")
             : t("Distinction", "概念区分")}
-        </b>
+        </Badge>
         <small>{kind[card.kind]}</small>
       </div>
       <h2 ref={title} tabIndex={-1} className="check-prompt">
@@ -238,12 +233,20 @@ export function Question(props: Props) {
               <button
                 key={i}
                 className={right ? "check-right" : wrong ? "check-wrong" : ""}
+                aria-pressed={f?.answer === i}
                 disabled={!!f || busy}
                 onClick={() => send({ action: "answer", answer: i })}
               >
-                <span>{letter(i)}</span>
+                <span className="answer-letter">{letter(i)}.</span>
                 <span>{read(x)}</span>
-                <b>{right ? "✓" : wrong ? "×" : ""}</b>
+                {right || wrong ? (
+                  <b
+                    role="img"
+                    aria-label={right ? t("Correct", "正确") : t("Incorrect", "错误")}
+                  >
+                    {right ? "✓" : "×"}
+                  </b>
+                ) : null}
               </button>
             );
           })}

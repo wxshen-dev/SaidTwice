@@ -1,6 +1,11 @@
+import { usePageTurn } from "../../shared/ui/usePageTurn";
+import { Pager } from "../../shared/ui/design/Reading";
+import { Badge, Feedback } from "../../shared/ui/design/Information";
+import { materialTone } from "./materialTone";
+import { PaperLayer } from "../../shared/ui/design/PaperLayer";
 import { useMaterialLabel } from "./materialLanguage";
 import { useLanguage } from "../../shared/ui/Language";
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type RefObject } from "react";
 import {
   ExternalLink,
   Tag,
@@ -30,6 +35,7 @@ import { SubmissionDetails } from "./SubmissionDetails";
 import { safeExternalUrl } from "./externalUrl";
 
 type Props = {
+  dialog: RefObject<HTMLDialogElement | null>;
   courseId: number;
   source: LibrarySource;
   visibleModule?: string;
@@ -61,6 +67,7 @@ function PreviewText({ text, ends }: { text: string; ends: number[] }) {
 }
 
 export function MaterialInspector({
+  dialog,
   courseId,
   source,
   visibleModule,
@@ -76,12 +83,18 @@ export function MaterialInspector({
   const passages = page?.items ?? [];
   const total = page?.total ?? 0;
   const offset = page?.offset ?? 0;
-  const [requestedOffset, setOffset] = useState<number | null>(null);
+  const pageTurn = usePageTurn(page?.offset);
+  // Returning to the list clears the deep link, not the reader's page.
+  const [location, setLocation] = useState<{
+    anchor: number | null;
+    offset: number | null;
+  }>({ anchor, offset: null });
+  if (anchor && anchor !== location.anchor)
+    setLocation({ anchor, offset: null });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [revision, setRevision] = useState(0);
   const [references, setReferences] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const url = safeExternalUrl(source.html_url);
   const related = safeExternalUrl(source.related_url);
@@ -98,12 +111,17 @@ export function MaterialInspector({
       }
     >
       {source.related_locked && (
-        <LockKeyhole size={13} aria-label={t("Restricted", "访问受限")} />
+        <LockKeyhole
+          className="icon-fine"
+          aria-label={t("Restricted", "访问受限")}
+        />
       )}
       {source.activity_kind === "quiz"
         ? t("Quiz", "测验")
         : t("Discussion", "讨论")}
-      {!source.related_locked && <ExternalLink size={13} aria-hidden />}
+      {!source.related_locked && (
+        <ExternalLink className="icon-fine" aria-hidden />
+      )}
     </a>
   );
   const material = source.material_id;
@@ -120,12 +138,6 @@ export function MaterialInspector({
     !source.submission_locked &&
     !source.related_locked &&
     (source.activity_kind === "assignment" || !source.activity_kind);
-  useLayoutEffect(() => {
-    if (!compact) return;
-    const el = dialog.current!;
-    el.showModal();
-    return () => el.close();
-  }, [compact]);
   useEffect(() => {
     if (!material || !readable) return;
     let live = true;
@@ -137,8 +149,8 @@ export function MaterialInspector({
       .passages(
         courseId,
         material,
-        requestedOffset ?? 0,
-        requestedOffset === null ? anchor : null,
+        location.offset ?? 0,
+        location.offset === null ? location.anchor : null,
       )
       .then((result) => {
         if (!live) return;
@@ -151,7 +163,7 @@ export function MaterialInspector({
     return () => {
       live = false;
     };
-  }, [courseId, material, readable, requestedOffset, anchor, revision]);
+  }, [courseId, material, readable, location, revision]);
   useEffect(() => {
     if (!anchor || !page?.items.some((p) => p.id === anchor)) return;
     const el = panel.current?.querySelector<HTMLElement>(
@@ -175,6 +187,23 @@ export function MaterialInspector({
     .filter((value) => value !== source.title)
     .join(" \u00b7 ");
   const closeSheet = () => dismiss(dialog.current, onClose);
+  useEffect(() => {
+    if (!focused) return;
+    function back(event: KeyboardEvent) {
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        document.querySelector("dialog[open], :popover-open") ||
+        (event.target instanceof HTMLSelectElement &&
+          CSS.supports("selector(:open)") &&
+          event.target.matches(":open"))
+      )
+        return;
+      onClose();
+    }
+    document.addEventListener("keydown", back);
+    return () => document.removeEventListener("keydown", back);
+  }, [focused, onClose]);
   function renderImage(image: CanvasImage, index: number) {
     return image.available ? (
       <img
@@ -238,7 +267,11 @@ export function MaterialInspector({
         t(" · Change category", " · 修改分类")
       }
     >
-      {source.purpose_locked ? <Lock size={15} /> : <Tag size={15} />}
+      {source.purpose_locked ? (
+        <Lock className="icon-inline" />
+      ) : (
+        <Tag className="icon-inline" />
+      )}
       <span>
         {source.purpose ??
           (source.family_label ? local(source.family_label) : null) ??
@@ -263,11 +296,11 @@ export function MaterialInspector({
           aria-label={t("Close details", "关闭详情")}
           onClick={closeSheet}
         >
-          <X size={18} />
+          <X className="icon-tool" />
         </button>
       )}
-      <Icon size={42} strokeWidth={1.5} aria-hidden />
-      <h2>{source.title}</h2>
+      <span className="scene-art" data-art="library" aria-hidden />
+      <FullName as="h2" compact name={source.title} />
       <SubmissionDetails source={source} />
       {context && (
         <div className="source-meta">
@@ -275,7 +308,9 @@ export function MaterialInspector({
         </div>
       )}
       {source.error ? (
-        <p role="alert">{source.error}</p>
+        <Feedback as="p" tone="error">
+          {source.error}
+        </Feedback>
       ) : source.locked || source.status === "needs_access" ? (
         <p>{t("Restricted by Canvas", "Canvas 限制访问")}</p>
       ) : !url ? (
@@ -292,7 +327,7 @@ export function MaterialInspector({
             rel="noreferrer"
           >
             {t("Open in Canvas", "在 Canvas 打开")}{" "}
-            <ExternalLink size={14} aria-hidden />
+            <ExternalLink className="icon-inline" aria-hidden />
           </a>
         )}
       </div>
@@ -301,15 +336,15 @@ export function MaterialInspector({
     <div className="inspector-body" ref={panel}>
       <section className="panel source-details">
         <div className="detail-head">
-          <Icon size={19} aria-hidden />
-          <h2>{source.title}</h2>
+          <Icon className="icon-prominent" aria-hidden />
+          <FullName as="h2" compact name={source.title} />
           {compact && (
             <button
               className="button icon-only quiet"
               aria-label={t("Close details", "关闭详情")}
               onClick={closeSheet}
             >
-              <X size={18} />
+              <X className="icon-tool" />
             </button>
           )}
         </div>
@@ -326,7 +361,7 @@ export function MaterialInspector({
                 aria-label={t("Return to library", "返回资料库")}
                 onClick={onClose}
               >
-                <ArrowLeft size={14} /> {t("Library", "资料库")}
+                <ArrowLeft className="icon-inline" /> {t("Library", "资料库")}
               </button>
             )}
             {canFind && (
@@ -335,7 +370,11 @@ export function MaterialInspector({
                 className={"button" + (references ? "" : " primary")}
                 onClick={() => setReferences(!references)}
               >
-                {references ? <ArrowLeft size={14} /> : <Sparkles size={14} />}
+                {references ? (
+                  <ArrowLeft className="icon-inline" />
+                ) : (
+                  <Sparkles className="icon-inline" />
+                )}
                 {references
                   ? t("Instructions", "作业要求")
                   : t("Find references", "查找参考资料")}
@@ -351,7 +390,7 @@ export function MaterialInspector({
                 target="_blank"
                 rel="noreferrer"
               >
-                <FileText size={14} /> {t("Original", "原件")}
+                <FileText className="icon-inline" /> {t("Original", "原件")}
               </a>
             )}
             {url && (
@@ -362,21 +401,24 @@ export function MaterialInspector({
                 target="_blank"
                 rel="noreferrer"
               >
-                Canvas <ExternalLink size={13} />
+                Canvas <ExternalLink className="icon-fine" />
               </a>
             )}
           </div>
         </div>
         <SubmissionDetails source={source} />
         {!readable && (
-          <span className={"status-chip " + source.status}>
+          <Badge
+            tone={materialTone(source.status)}
+            className={"status-chip " + source.status}
+          >
             {local(statuses[source.status])}
-          </span>
+          </Badge>
         )}
         {source.error && (
-          <p role="alert" className="form-error">
+          <Feedback as="p" tone="error" className="form-error">
             {source.error}
-          </p>
+          </Feedback>
         )}
         {source.locked && !source.related_locked && (
           <p>
@@ -387,130 +429,117 @@ export function MaterialInspector({
           </p>
         )}
       </section>
-      {canFind && references ? (
+      {canFind && references && (
         <References
           course={courseId}
           material={material}
           title={source.title}
         />
-      ) : (
-        readable && (
-          <section className="panel passage-panel">
-            {error && (
-              <p role="alert">
-                {error}{" "}
-                <button className="button" onClick={() => setRevision((n) => n + 1)}>
-                  {t("Retry", "重试")}
-                </button>
-              </p>
-            )}
-            {loading ? (
-              <p role="status">{t("Loading preview…", "加载预览中…")}</p>
-            ) : (
-              <>
-                {!error && !passages.length && !page?.images.length && (
-                  <p>{t("No preview is available.", "暂无预览。")}</p>
-                )}
-                <div
-                  className="passage-list"
-                  tabIndex={0}
-                  aria-label={t("Document preview", "文件预览")}
-                  role="region"
-                  key={offset}
-                >
-                  {page?.unavailable_links.map((label, i) => (
-                    <small className="canvas-image-missing" key={i}>
-                      {label}{" "}
-                      {t("· Unavailable in Canvas", "· Canvas 中不可用")}
-                    </small>
-                  ))}
-                  {page?.images.map(renderImage)}
-                  {page?.attachments?.length ? (
-                    <div className="passage-row">
-                      {page.attachments.map(renderFile)}
-                    </div>
-                  ) : null}
-                  {passages.map((p) => {
-                    const quoted = anchor === p.id;
-                    const linked = [...p.pdfs, ...p.files];
-                    const onlyFiles =
-                      linked.length > 0 &&
-                      linked.map((file) => file.name).join(" ") === p.text;
-                    return (
-                      <div
-                        key={p.id}
-                        className={"passage-row" + (quoted ? " selected" : "")}
-                      >
-                        {quoted && (
-                          <Locator
-                            kind={p.locator_kind}
-                            index={p.locator_index}
-                          />
-                        )}
-                        {(!onlyFiles ||
-                          quoted ||
-                          p.unavailable_after.length > 0) && (
-                          <PreviewText
-                            text={p.text}
-                            ends={p.unavailable_after}
-                          />
-                        )}
-                        {p.images.map(renderImage)}
-                        {linked.map(renderFile)}
-                      </div>
-                    );
-                  })}
-                </div>
-                {total > 20 && (
-                  <div
-                    className="library-pages"
-                    aria-label={t("Reading pages", "阅读页")}
-                  >
-                    <button
-                      className="button compact"
-                      disabled={!offset}
-                      onClick={() => setOffset(offset - 20)}
-                    >
-                      {t("Previous", "上一页")}
-                    </button>
-                    <span>
-                      {offset / 20 + 1} / {Math.ceil(total / 20)}
-                    </span>
-                    <button
-                      className="button compact"
-                      disabled={offset + passages.length >= total}
-                      onClick={() => setOffset(offset + 20)}
-                    >
-                      {t("Next", "下一页")}
-                    </button>
+      )}
+      {readable && (
+        <section
+          hidden={canFind && references}
+          className="panel passage-panel motion-back"
+        >
+          {error && (
+            <Feedback as="p" tone="error">
+              {error}{" "}
+              <button
+                className="button"
+                onClick={() => setRevision((n) => n + 1)}
+              >
+                {t("Retry", "重试")}
+              </button>
+            </Feedback>
+          )}
+          {loading ? (
+            <Feedback as="p" tone="loading">
+              {t("Loading preview…", "加载预览中…")}
+            </Feedback>
+          ) : (
+            <>
+              {!error && !passages.length && !page?.images.length && (
+                <p>{t("No preview is available.", "暂无预览。")}</p>
+              )}
+              <div
+                className={"passage-list " + pageTurn}
+                tabIndex={0}
+                aria-label={t("Document preview", "文件预览")}
+                role="region"
+                key={offset}
+              >
+                {page?.unavailable_links.map((label, i) => (
+                  <small className="canvas-image-missing" key={i}>
+                    {label} {t("· Unavailable in Canvas", "· Canvas 中不可用")}
+                  </small>
+                ))}
+                {page?.images.map(renderImage)}
+                {page?.attachments?.length ? (
+                  <div className="passage-row">
+                    {page.attachments.map(renderFile)}
                   </div>
-                )}
-              </>
-            )}
-          </section>
-        )
+                ) : null}
+                {passages.map((p) => {
+                  const quoted = anchor === p.id;
+                  const linked = [...p.pdfs, ...p.files];
+                  const onlyFiles =
+                    linked.length > 0 &&
+                    linked.map((file) => file.name).join(" ") === p.text;
+                  return (
+                    <div
+                      key={p.id}
+                      className={
+                        "passage-row list-row" + (quoted ? " selected" : "")
+                      }
+                    >
+                      {quoted && (
+                        <Locator
+                          kind={p.locator_kind}
+                          index={p.locator_index}
+                        />
+                      )}
+                      {(!onlyFiles ||
+                        quoted ||
+                        p.unavailable_after.length > 0) && (
+                        <PreviewText text={p.text} ends={p.unavailable_after} />
+                      )}
+                      {p.images.map(renderImage)}
+                      {linked.map(renderFile)}
+                    </div>
+                  );
+                })}
+              </div>
+              {total > 20 && (
+                <Pager
+                  className="library-pages"
+                  offset={offset}
+                  total={total}
+                  limit={20}
+                  onMove={(offset) => setLocation({ ...location, offset })}
+                  showPages
+                  label={t("Reading pages", "阅读页")}
+                />
+              )}
+            </>
+          )}
+        </section>
       )}
     </div>
   );
   return compact ? (
-    <dialog
+    <PaperLayer
+      kind="sheet"
       className="material-inspector library-dialog"
       ref={dialog}
       aria-label={t("Material details", "资料详情")}
-      onCancel={(event) => {
-        event.preventDefault();
-        closeSheet();
-      }}
+      onDismiss={closeSheet}
     >
       {contents}
-    </dialog>
+    </PaperLayer>
   ) : (
     <aside
       className={"material-inspector" + (focused ? " reading-mode" : "")}
       aria-label={t("Material details", "资料详情")}
-      onKeyDown={(e) => {
-        if (focused && e.key === "Escape") onClose();
-      }}
     >
       {contents}
     </aside>

@@ -1,3 +1,6 @@
+import { PaperPopover } from "../../shared/ui/design/PaperPopover";
+import { Badge } from "../../shared/ui/design/Information";
+import { materialTone } from "./materialTone";
 import { useMaterialLabel } from "./materialLanguage";
 import { useLanguage } from "../../shared/ui/Language";
 import { useId } from "react";
@@ -141,9 +144,12 @@ export function SubmissionBadge({
   const local = useMaterialLabel();
   const label = stateLabel(source);
   return label && label !== group ? (
-    <span className={"submission-badge " + source.submission_state}>
+    <Badge
+      tone={materialTone(source.submission_state)}
+      className={"submission-badge " + source.submission_state}
+    >
       {local(label)}
-    </span>
+    </Badge>
   ) : null;
 }
 
@@ -177,20 +183,26 @@ function InstructionSource({ quote }: { quote: string }) {
         popoverTarget={id}
         title={t("View course instructions", "查看课程要求")}
       >
-        <Info size={14} />
+        <Info className="icon-inline" />
       </button>
-      <div popover="auto" className="name-popover instruction-quote" id={id}>
+      <PaperPopover
+        variant="name"
+        className="instruction-quote"
+        role="group"
+        aria-label={t("Canvas instructions", "Canvas 要求")}
+        id={id}
+      >
         <button
           className="button compact icon-only quiet"
           popoverTarget={id}
           popoverTargetAction="hide"
           aria-label={t("Close course instructions", "关闭课程要求")}
         >
-          <X size={16} />
+          <X className="icon-tool" />
         </button>
         <strong>{t("Canvas instructions", "Canvas 要求")}</strong>
         <blockquote>{quote}</blockquote>
-      </div>
+      </PaperPopover>
     </>
   );
 }
@@ -239,9 +251,9 @@ export function SubmissionDetails({ source }: { source: LibrarySource }) {
         </strong>
       )}
       {submitted && source.submitted_at ? (
-        <span className="submission-badge submitted">
+        <Badge tone="success" className="submission-badge submitted">
           <Stamp label={t("Submitted", "已提交")} value={source.submitted_at} />
-        </span>
+        </Badge>
       ) : (
         <SubmissionBadge source={source} />
       )}

@@ -17,7 +17,7 @@
   background: var(--selected);
   padding: var(--space-1) var(--space-3);
   clip-path: var(--swipe);
-  font-weight: 600;
+  font-weight: var(--weight-emphasis);
 }
 .student-book [data-state="meets"] {
   color: var(--success);
@@ -46,7 +46,7 @@
 }
 .student-book .insight-page .study-row {
   padding-top: var(--space-3);
-  border-top: 1px dashed var(--rule);
+  border-top: var(--surface-dashed);
 }
 .student-picker {
   margin: auto;
@@ -64,7 +64,7 @@ dialog.study-dialog:has(> .student-book .student-picker) {
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
   background: var(--paper);
-  border-block: 1px solid var(--border);
+  border-block: var(--surface-divider);
   padding-inline: var(--space-2);
   overflow-wrap: anywhere;
 }
@@ -72,7 +72,7 @@ dialog.study-dialog:has(> .student-book .student-picker) {
   justify-content: space-between;
   margin-block: var(--space-3);
 }
-.student-find input {
+.student-find .field-search {
   width: min(340px, 70%);
 }
 .student-choice {
@@ -82,9 +82,8 @@ dialog.study-dialog:has(> .student-book .student-picker) {
   align-items: center;
   gap: var(--space-3);
   height: 48px;
-  border-bottom: 1px solid var(--ink-rule);
   padding-inline: var(--space-2);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--number-style);
 }
 .student-choice > span {
   color: var(--muted);
@@ -92,17 +91,6 @@ dialog.study-dialog:has(> .student-book .student-picker) {
 }
 .student-choice > strong {
   text-align: end;
-}
-.student-choice input,
-.student-grant input {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  accent-color: var(--action);
-  cursor: pointer;
-}
-.student-choice:has(input:checked) {
-  background: var(--selected);
 }
 .student-choice .full-name {
   min-width: 0;
@@ -120,7 +108,7 @@ dialog.study-dialog:has(> .student-book .student-picker) {
   margin-top: var(--space-2);
 }
 .student-choice .full-name strong {
-  font-weight: 500;
+  font-weight: var(--weight-medium);
 }
 .student-grant {
   margin-top: var(--space-3);
@@ -131,7 +119,7 @@ dialog.study-dialog:has(> .student-book .student-picker) {
   font: inherit;
 }
 .student-scroll section {
-  border-bottom: 1px dashed var(--rule);
+  border-bottom: var(--surface-dashed);
   padding-block: var(--space-3);
 }
 .student-scroll :is(h4, h5, p) {
@@ -184,7 +172,7 @@ dialog.study-dialog:has(> .student-book .student-picker) {
   .student-book .student-layout nav {
     display: block;
   }
-  .student-book .student-layout .insight-mobile {
+  .student-book .student-layout .field-select:has(> .insight-mobile) {
     width: 100%;
   }
   .student-scroll {

@@ -1,3 +1,6 @@
+import { StudyDialog } from "../../shared/ui/StudyInputs";
+import { Feedback } from "../../shared/ui/design/Information";
+import { Input, Select, TextArea } from "../../shared/ui/design/Fields";
 import { useLanguage } from "../../shared/ui/Language";
 import { useEffect, useState, type FormEvent } from "react";
 import {
@@ -36,6 +39,7 @@ export function SignalEvidenceEditor({
   const [level, setLevel] = useState<ProfessorSignal["evidence_level"]>(
     signal.evidence_level,
   );
+  const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -107,180 +111,200 @@ export function SignalEvidenceEditor({
       setBusy(false);
     }
   }
+  const editorTitle = t("Edit evidence and interpretation", "编辑证据和解读");
   return (
-    <details className="lens-signal-editor">
-      <summary>
-        {t("Edit evidence and interpretation", "编辑证据和解读")}
-      </summary>
-      <form onSubmit={(event) => void saveEvidence(event)}>
-        <h3>{t("Evidence record", "证据记录")}</h3>
-        <label>
-          {t("Claim type", "陈述类型")}
-          <select
-            value={claimKind}
-            onChange={(event) =>
-              setClaimKind(event.target.value as EvidenceRecord["claim_kind"])
-            }
-          >
-            <option value="rubric">{t("Rubric", "评分标准")}</option>
-            <option value="instructor_statement">
-              {t("Instructor statement", "教授陈述")}
-            </option>
-            <option value="source_excerpt">
-              {t("Source excerpt", "原文节选")}
-            </option>
-            <option value="reference_analysis">
-              {t("Reference analysis", "参考分析")}
-            </option>
-            <option value="student_note">
-              {t("Student note", "学生笔记")}
-            </option>
-          </select>
-        </label>
-        <label>
-          {t("Claim or excerpt", "陈述或节选")}
-          <textarea
-            required
-            rows={4}
-            maxLength={5000}
-            value={claim}
-            onChange={(event) => setClaim(event.target.value)}
-          />
-        </label>
-        <label>
-          {t("Speaker, if identified", "说话人（如已确认）")}
-          <input
-            maxLength={160}
-            value={speaker}
-            onChange={(event) => setSpeaker(event.target.value)}
-          />
-        </label>
-        <label>
-          {t("Source note", "出处说明")}
-          <input
-            maxLength={400}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-          />
-        </label>
-        <label>
-          {t("Verification", "核实情况")}
-          <select
-            value={verification}
-            onChange={(event) =>
-              setVerification(
-                event.target.value as EvidenceRecord["verification"],
-              )
-            }
-          >
-            <option value="unverified">{t("Unverified", "未核实")}</option>
-            <option value="conflicted">{t("Conflicted", "存在冲突")}</option>
-            <option value="verified" disabled={fixture}>
-              {t("Verified against original", "已核对原文")}
-            </option>
-          </select>
-        </label>
-        {verification === "verified" && (
-          <label className="lens-check">
-            <input
-              type="checkbox"
-              checked={checked}
-              onChange={(event) => setChecked(event.target.checked)}
-            />{" "}
-            {t(
-              "I checked the original source and attribution.",
-              "已核对原始资料和归属。",
+    <>
+      <button
+        className="button compact"
+        aria-haspopup="dialog"
+        onClick={() => setEditing(true)}
+      >
+        {editorTitle}
+      </button>
+      {editing && (
+        <StudyDialog
+          kind="sheet"
+          title={editorTitle}
+          onClose={() => setEditing(false)}
+          busy={busy}
+        >
+          <div className="lens-signal-editor">
+            <form onSubmit={(event) => void saveEvidence(event)}>
+              <h3>{t("Evidence record", "证据记录")}</h3>
+              <label>
+                {t("Claim type", "陈述类型")}
+                <Select
+                  value={claimKind}
+                  onChange={(event) =>
+                    setClaimKind(
+                      event.target.value as EvidenceRecord["claim_kind"],
+                    )
+                  }
+                >
+                  <option value="rubric">{t("Rubric", "评分标准")}</option>
+                  <option value="instructor_statement">
+                    {t("Instructor statement", "教授陈述")}
+                  </option>
+                  <option value="source_excerpt">
+                    {t("Source excerpt", "原文节选")}
+                  </option>
+                  <option value="reference_analysis">
+                    {t("Reference analysis", "参考分析")}
+                  </option>
+                  <option value="student_note">
+                    {t("Student note", "学生笔记")}
+                  </option>
+                </Select>
+              </label>
+              <label>
+                {t("Claim or excerpt", "陈述或节选")}
+                <TextArea
+                  required
+                  rows={4}
+                  maxLength={5000}
+                  value={claim}
+                  onChange={(event) => setClaim(event.target.value)}
+                />
+              </label>
+              <label>
+                {t("Speaker, if identified", "说话人（如已确认）")}
+                <Input
+                  maxLength={160}
+                  value={speaker}
+                  onChange={(event) => setSpeaker(event.target.value)}
+                />
+              </label>
+              <label>
+                {t("Source note", "出处说明")}
+                <Input
+                  maxLength={400}
+                  value={note}
+                  onChange={(event) => setNote(event.target.value)}
+                />
+              </label>
+              <label>
+                {t("Verification", "核实情况")}
+                <Select
+                  value={verification}
+                  onChange={(event) =>
+                    setVerification(
+                      event.target.value as EvidenceRecord["verification"],
+                    )
+                  }
+                >
+                  <option value="unverified">
+                    {t("Unverified", "未核实")}
+                  </option>
+                  <option value="conflicted">
+                    {t("Conflicted", "存在冲突")}
+                  </option>
+                  <option value="verified" disabled={fixture}>
+                    {t("Verified against original", "已核对原文")}
+                  </option>
+                </Select>
+              </label>
+              {verification === "verified" && (
+                <label className="lens-check">
+                  <input
+                    type="checkbox"
+                    checked={checked}
+                    onChange={(event) => setChecked(event.target.checked)}
+                  />{" "}
+                  {t(
+                    "I checked the original source and attribution.",
+                    "已核对原始资料和归属。",
+                  )}
+                </label>
+              )}
+              {fixture && (
+                <p>
+                  {t(
+                    "Reference fixture claims cannot be marked verified from the imported map alone.",
+                    "仅凭导入地图不能确认陈述。",
+                  )}
+                </p>
+              )}
+              <button className="button primary" disabled={busy}>
+                {t("Save evidence", "保存证据")}
+              </button>
+            </form>
+            <form onSubmit={(event) => void saveSignal(event)}>
+              <h3>{t("Interpretation", "解读")}</h3>
+              <label>
+                {t("Title", "标题")}
+                <Input
+                  required
+                  maxLength={240}
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                />
+              </label>
+              <label>
+                {t("Rationale", "理由")}
+                <TextArea
+                  required
+                  rows={4}
+                  maxLength={5000}
+                  value={rationale}
+                  onChange={(event) => setRationale(event.target.value)}
+                />
+              </label>
+              <label>
+                {t("Signal type", "重点类型")}
+                <Select
+                  value={signalType}
+                  onChange={(event) =>
+                    setSignalType(
+                      event.target.value as ProfessorSignal["signal_type"],
+                    )
+                  }
+                >
+                  <option value="exam_related">
+                    {t("Exam related", "考试相关")}
+                  </option>
+                  <option value="lecture_emphasis">
+                    {t("Lecture emphasis", "课堂强调")}
+                  </option>
+                  <option value="reading_based">
+                    {t("Reading based", "阅读内容")}
+                  </option>
+                  <option value="reasoning_pattern">
+                    {t("Reasoning pattern", "推理方式")}
+                  </option>
+                  <option value="answer_expectation">
+                    {t("Answer expectation", "作答要求")}
+                  </option>
+                </Select>
+              </label>
+              <label>
+                {t("Evidence level", "证据等级")}
+                <Select
+                  value={level}
+                  onChange={(event) =>
+                    setLevel(
+                      event.target.value as ProfessorSignal["evidence_level"],
+                    )
+                  }
+                >
+                  <option value="E0">E0</option>
+                  <option value="E1">E1</option>
+                  <option value="E2">E2</option>
+                  <option value="E3">E3</option>
+                </Select>
+              </label>
+              <button className="button primary" disabled={busy}>
+                {t("Save interpretation", "保存解读")}
+              </button>
+            </form>
+            {error && (
+              <Feedback tone="error" className="form-error">
+                {error}
+              </Feedback>
             )}
-          </label>
-        )}
-        {fixture && (
-          <p>
-            {t(
-              "Reference fixture claims cannot be marked verified from the imported map alone.",
-              "仅凭导入地图不能确认陈述。",
-            )}
-          </p>
-        )}
-        <button className="button primary" disabled={busy}>
-          {t("Save evidence", "保存证据")}
-        </button>
-      </form>
-      <form onSubmit={(event) => void saveSignal(event)}>
-        <h3>{t("Interpretation", "解读")}</h3>
-        <label>
-          {t("Title", "标题")}
-          <input
-            required
-            maxLength={240}
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-          />
-        </label>
-        <label>
-          {t("Rationale", "理由")}
-          <textarea
-            required
-            rows={4}
-            maxLength={5000}
-            value={rationale}
-            onChange={(event) => setRationale(event.target.value)}
-          />
-        </label>
-        <label>
-          {t("Signal type", "重点类型")}
-          <select
-            value={signalType}
-            onChange={(event) =>
-              setSignalType(
-                event.target.value as ProfessorSignal["signal_type"],
-              )
-            }
-          >
-            <option value="exam_related">
-              {t("Exam related", "考试相关")}
-            </option>
-            <option value="lecture_emphasis">
-              {t("Lecture emphasis", "课堂强调")}
-            </option>
-            <option value="reading_based">
-              {t("Reading based", "阅读内容")}
-            </option>
-            <option value="reasoning_pattern">
-              {t("Reasoning pattern", "推理方式")}
-            </option>
-            <option value="answer_expectation">
-              {t("Answer expectation", "作答要求")}
-            </option>
-          </select>
-        </label>
-        <label>
-          {t("Evidence level", "证据等级")}
-          <select
-            value={level}
-            onChange={(event) =>
-              setLevel(event.target.value as ProfessorSignal["evidence_level"])
-            }
-          >
-            <option value="E0">E0</option>
-            <option value="E1">E1</option>
-            <option value="E2">E2</option>
-            <option value="E3">E3</option>
-          </select>
-        </label>
-        <button className="button primary" disabled={busy}>
-          {t("Save interpretation", "保存解读")}
-        </button>
-      </form>
-      {error && (
-        <div className="form-error" role="alert">
-          {error}
-        </div>
+            {notice && <Feedback className="notice">{notice}</Feedback>}
+          </div>
+        </StudyDialog>
       )}
-      {notice && (
-        <div className="notice" role="status">
-          {notice}
-        </div>
-      )}
-    </details>
+    </>
   );
 }

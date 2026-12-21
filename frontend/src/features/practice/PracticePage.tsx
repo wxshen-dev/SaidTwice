@@ -1,9 +1,10 @@
+import { EmptyState, Feedback } from "../../shared/ui/design/Information";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { ChartNoAxesGantt } from "lucide-react";
 import { LessonHome, LessonShelf } from "./Lessons";
 import { useLessonText } from "./useLessonText";
-import type { Course, DisplayLanguage } from "../../shared/api";
+import type { Course } from "../../shared/api";
 import {
   checks,
   type Bank,
@@ -14,7 +15,7 @@ import {
 import type { Passage } from "../../shared/api/officeHours";
 import { practiceInterest } from "../../shared/studyInterest";
 import { PageHeading } from "../../shared/ui/PageHeading";
-import { useLanguage } from "../../shared/ui/Language";
+import { LanguageModes, useLanguage } from "../../shared/ui/Language";
 import { CourseNeeded } from "../learning/components";
 import { Question } from "./Question";
 import { BankSheet, Progress, Sheet, Sources } from "./Sheets";
@@ -35,7 +36,7 @@ export default function PracticePage({ course }: { course: Course | null }) {
 }
 
 function Desk({ course, concept }: { course: Course; concept: number }) {
-  const { language, t, change, saving } = useLanguage();
+  const { t } = useLanguage();
 
   const id = course.id;
   const key = "saidtwice.practice.lesson." + id;
@@ -200,42 +201,33 @@ function Desk({ course, concept }: { course: Course; concept: number }) {
         action={
           <div className="check-controls">
             {lesson && (
-              <button className="button" disabled={busy} onClick={() => progress()}>
-                <ChartNoAxesGantt size={17} />
+              <button className="button compact" disabled={busy} onClick={() => progress()}>
+                <ChartNoAxesGantt className="icon-tool" />
                 {localize("Progress", "分层进度")}
               </button>
             )}
-            <select
-              aria-label={t("Language", "语言")}
-              value={language}
-              disabled={saving}
-              onChange={(e) => void change(e.target.value as DisplayLanguage)}
-            >
-              <option value="en">English</option>
-              <option value="bilingual">EN + 中</option>
-              <option value="zh">中文</option>
-            </select>
+            <LanguageModes compact />
           </div>
         }
       />
       {issue && (
-        <p role="alert">
+        <Feedback as="p" tone="error">
           {issue}{" "}
           <button className="button" disabled={busy} onClick={read}>
             {t("Reload set", "重新读取题组")}
           </button>
-        </p>
+        </Feedback>
       )}
       {!bank && busy && (
-        <p role="status">{t("Gathering your notes…", "正在读取知识点…")}</p>
+        <Feedback as="p" tone="loading">{t("Gathering your notes…", "正在读取知识点…")}</Feedback>
       )}
       {bank && !lesson && (
-        <div className="panel learning-empty">
+        <EmptyState as="div" className="panel learning-empty">
           <h2>{t("No source-backed notes yet", "还没有带出处的知识点")}</h2>
           <Link className="button" to="/knowledge">
             {t("Open Knowledge", "打开知识地图")}
           </Link>
-        </div>
+        </EmptyState>
       )}
       {bank && lesson && (
         <div className="check-desk">
@@ -265,7 +257,7 @@ function Desk({ course, concept }: { course: Course; concept: number }) {
                 progress={progress}
               />
             )}
-            {note && <p role="status">{note}</p>}
+            {note && <Feedback as="p">{note}</Feedback>}
           </section>
           <LessonShelf
             lessons={bank.lessons}

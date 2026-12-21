@@ -1,10 +1,13 @@
+import { useLayerClose } from "../../shared/ui/dismiss";
+import { StarRating } from "../../shared/ui/design/Reading";
+import { Feedback } from "../../shared/ui/design/Information";
+import { Tabs } from "../../shared/ui/design/Tabs";
 import {
   ArrowRight,
   Check,
   Clock3,
   Presentation,
   RefreshCw,
-  Star,
 } from "lucide-react";
 import { StudyDialog } from "../../shared/ui/StudyInputs";
 import { useEffect, useRef, useState } from "react";
@@ -64,9 +67,10 @@ export function ClassRecap({
       active = false;
     };
   }, [lecture.id]);
+  const layer = useLayerClose(() => setRegenerate(false));
   async function run() {
     if (
-      !confirmSend(
+      !(await confirmSend(
         provider,
         [
           total
@@ -82,17 +86,20 @@ export function ClassRecap({
         ]
           .filter(Boolean)
           .join(" · "),
-      )
+      ))
     )
       return;
     setBusy(true);
     setError("");
     try {
-      setRecap(await studyAI.summarize(lecture.id, provider, slideIds));
-      setSelected([]);
-      setPriority(0);
-      setRegenerate(false);
-      list.current?.scrollTo(0, 0);
+      const next = await studyAI.summarize(lecture.id, provider, slideIds);
+      await layer.finish(() => {
+        setRecap(next);
+        setSelected([]);
+        setPriority(0);
+        setRegenerate(false);
+        list.current?.scrollTo(0, 0);
+      });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -183,7 +190,11 @@ export function ClassRecap({
   );
   return (
     <section className="class-review">
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <Feedback as="p" tone="error">
+          {error}
+        </Feedback>
+      )}
       {!recap ? (
         <div className="recap-setup">
           {total || slides.length ? (
@@ -203,7 +214,7 @@ export function ClassRecap({
         <>
           <div className="recap-toolbar">
             <span>{t("Review priority", "复习优先级")}</span>
-            <div role="group" aria-label={names[0]}>
+            <Tabs className="recap-tabs" role="group" aria-label={names[0]}>
               {[0, ...levels].map((n) => (
                 <button
                   key={n}
@@ -221,7 +232,7 @@ export function ClassRecap({
                   </b>
                 </button>
               ))}
-            </div>
+            </Tabs>
           </div>
           {recap.sampled && (
             <small>
@@ -255,7 +266,7 @@ export function ClassRecap({
                           recap.selected.length !== recap.highlights.length &&
                           recap.selected.includes(i) && (
                             <Check
-                              size={14}
+                              className="icon-inline"
                               aria-label={t("Saved", "已保存")}
                             />
                           )}
@@ -266,7 +277,7 @@ export function ClassRecap({
                       {p.slide_text && (
                         <button
                           type="button"
-                          className="slide-source"
+                          className="button quiet icon-only class-locator slide-source"
                           title={t("View screenshot text", "查看截图识别文字")}
                           aria-label={t(
                             "View screenshot text",
@@ -274,12 +285,12 @@ export function ClassRecap({
                           )}
                           onClick={() => setSlideText(p.slide_text!)}
                         >
-                          <Presentation size={16} />
+                          <Presentation className="icon-tool" />
                         </button>
                       )}
                       {p.start_ms !== null && p.segment_id !== null ? (
                         <button
-                          className="recap-time"
+                          className="text-action class-locator recap-time"
                           title={t("Show transcript", "查看原文")}
                           aria-label={
                             t("Show transcript at ", "查看转写原文 ") +
@@ -290,28 +301,19 @@ export function ClassRecap({
                               setSource(p);
                           }}
                         >
-                          <Clock3 size={13} />
+                          <Clock3 className="icon-fine" />
                           {new Date(p.start_ms)
                             .toISOString()
                             .slice(p.start_ms < 3600000 ? 14 : 11, 19)}
                         </button>
                       ) : null}
                     </div>
-                    <span
+                    <StarRating
                       className="recap-rating"
-                      role="img"
-                      aria-label={names[p.stars] + " " + p.stars + "/3"}
-                      title={names[p.stars]}
-                    >
-                      {[1, 2, 3].map((n) => (
-                        <Star
-                          key={n}
-                          aria-hidden
-                          size={15}
-                          className={n <= p.stars ? "filled" : ""}
-                        />
-                      ))}
-                    </span>
+                      total={3}
+                      value={p.stars}
+                      label={names[p.stars] + " " + p.stars + "/3"}
+                    />
                   </div>
                   <p>
                     <StudyText en={p.takeaway} zh={p.takeaway_zh} />
@@ -356,13 +358,18 @@ export function ClassRecap({
                     course: lecture.course_id,
                   }}
                 >
-                  {t("Open Knowledge", "前往知识地图")} <ArrowRight size={15} />
+                  {t("Open Knowledge", "前往知识地图")}{" "}
+                  <ArrowRight className="icon-inline" />
                 </Link>
               </>
             ) : (
               <>
-                <button className="button" disabled={busy} onClick={() => setRegenerate(true)}>
-                  <RefreshCw size={14} />
+                <button
+                  className="button"
+                  disabled={busy}
+                  onClick={() => setRegenerate(true)}
+                >
+                  <RefreshCw className="icon-inline" />
                   {t("Regenerate", "重新总结")}
                 </button>
                 <button
@@ -401,7 +408,9 @@ export function ClassRecap({
       {regenerate && (
         <StudyDialog
           title={t("Replace this recap?", "替换当前总结？")}
-          onClose={() => !busy && setRegenerate(false)}
+          ref={layer.ref}
+          busy={busy}
+          onClose={() => setRegenerate(false)}
         >
           <p>
             {t(
@@ -410,7 +419,11 @@ export function ClassRecap({
             )}
           </p>
           {config}
-          {error && <p role="alert">{error}</p>}
+          {error && (
+            <Feedback as="p" tone="error">
+              {error}
+            </Feedback>
+          )}
         </StudyDialog>
       )}
     </section>

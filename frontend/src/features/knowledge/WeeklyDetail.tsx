@@ -1,3 +1,5 @@
+import { FullName } from "../../shared/ui/FullName";
+import { usePageTurn } from "../../shared/ui/usePageTurn";
 import { Link } from "react-router";
 import type { Levels } from "../../shared/api/checks";
 import { CheckLevels } from "../../shared/ui/CheckLevels";
@@ -74,6 +76,7 @@ export function WeeklyDetail({
   }
   others.sort((a, b) => a.day.localeCompare(b.day));
   const step = route?.steps.findIndex((s) => s.concept_id === node.id) ?? -1;
+  const pageTurn = usePageTurn(step);
   const body = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (body.current) {
@@ -86,13 +89,10 @@ export function WeeklyDetail({
     }
   }, [node.id, day]);
   return (
-    <aside
-      className="week-sheet motion-fade"
-      aria-label={t("Concept details", "概念详情")}
-    >
+    <>
       <header>
         <button className="button compact quiet" onClick={back}>
-          <ArrowLeft size={16} />
+          <ArrowLeft className="icon-tool" />
           {backDay === undefined
             ? t("Back to map", "返回全图")
             : t("Back to ", "返回") + name(backDay)}
@@ -101,7 +101,12 @@ export function WeeklyDetail({
           <Originals key={node.id} course={course} node={node} detail={info} />
         )}
       </header>
-      <div className="week-reading" ref={body} tabIndex={-1}>
+      <div
+        key={node.id}
+        className={"week-reading " + pageTurn}
+        ref={body}
+        tabIndex={-1}
+      >
         {route && step >= 0 ? (
           <section className="week-steps">
             <strong>{label(route.question || route.title)}</strong>
@@ -112,7 +117,7 @@ export function WeeklyDetail({
                 onClick={() => inspect(route.steps[step - 1].concept_id)}
                 aria-label={t("Previous step", "上一步")}
               >
-                <ArrowLeft size={16} />
+                <ArrowLeft className="icon-tool" />
               </button>
               {step + 1} / {route.steps.length}
               <button
@@ -121,7 +126,7 @@ export function WeeklyDetail({
                 onClick={() => inspect(route.steps[step + 1].concept_id)}
                 aria-label={t("Next step", "下一步")}
               >
-                <ArrowRight size={16} />
+                <ArrowRight className="icon-tool" />
               </button>
             </div>
             {route.steps[step].guidance && (
@@ -130,13 +135,15 @@ export function WeeklyDetail({
           </section>
         ) : (
           root.id !== node.id && (
-            <button className="week-return" onClick={() => inspect(root.id)}>
-              <ArrowLeft size={14} />
-              {label(root.title)}
+            <button className="button compact quiet week-return" onClick={() => inspect(root.id)}>
+              <ArrowLeft className="icon-inline" />
+              <span>{label(root.title)}</span>
             </button>
           )
         )}
-        <h2 data-depth={depth}>{prose(node.title)}</h2>
+        <h2 data-depth={depth}>
+          <FullName name={label(node.title)} />
+        </h2>
         {guide ? (
           <Depth guide={guide} />
         ) : (
@@ -179,7 +186,7 @@ export function WeeklyDetail({
               <button key={d + "/" + id} onClick={() => visit(d, id)}>
                 <small>{name(d)}</small>
                 <span>{label(title)}</span>
-                <ChevronRight size={14} />
+                <ChevronRight className="icon-inline" />
               </button>
             ))}
           </section>
@@ -196,9 +203,9 @@ export function WeeklyDetail({
                 onClick={() => inspect(other.id)}
               >
                 {edge.source_id === root.id ? (
-                  <ArrowRight size={16} />
+                  <ArrowRight className="icon-tool" />
                 ) : (
-                  <ArrowLeft size={16} />
+                  <ArrowLeft className="icon-tool" />
                 )}
                 <span>
                   {label(other.title)}
@@ -211,6 +218,6 @@ export function WeeklyDetail({
           </section>
         )}
       </div>
-    </aside>
+    </>
   );
 }

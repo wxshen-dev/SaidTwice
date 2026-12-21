@@ -1,6 +1,10 @@
+import { PaperPopover } from "../../shared/ui/design/PaperPopover";
+import { Feedback } from "../../shared/ui/design/Information";
+import { SearchField } from "../../shared/ui/design/Fields";
+import { FieldEdge } from "../../shared/ui/design/FieldEdge";
 import { usePicker } from "../../shared/ui/usePicker";
 import { useState } from "react";
-import { Check, ChevronDown, Layers, ListFilter } from "lucide-react";
+import { Check, Layers, ListFilter } from "lucide-react";
 import { useLanguage } from "../../shared/ui/Language";
 import { CourseMark } from "./AgendaViews";
 import type { CourseLabel } from "./calendar";
@@ -33,8 +37,7 @@ export function AgendaScope({
     : courses;
 
   function apply(id: number | null) {
-    choose(id);
-    picker.close();
+    picker.close(() => choose(id));
   }
 
   return (
@@ -43,44 +46,43 @@ export function AgendaScope({
         {...picker.trigger}
         disabled={!courses.length}
         aria-label={filter + " · " + (selected?.label ?? all)}
-        className="pick-scope"
+        className="field-trigger pick-scope"
       >
         {selected ? (
           <CourseMark course={selected} />
         ) : (
-          <ListFilter aria-hidden size={17} />
+          <ListFilter aria-hidden className="icon-tool" />
         )}
         <span>{selected?.label ?? all}</span>
-        <ChevronDown aria-hidden size={15} />
+        <FieldEdge shape="select" />
       </button>
-      <div {...picker.panel} aria-label={filter}>
+      <PaperPopover {...picker.panel} aria-label={filter}>
         <div className="scope-label">
           <span>{t("Show in Today", "日程范围")}</span>
           <span title={heading}>{heading}</span>
         </div>
         {courses.length > 6 && (
-          <input
+          <SearchField
             aria-label={search}
             placeholder={search}
-            type="search"
             value={query}
             onChange={(e) => setQuery(e.currentTarget.value)}
           />
         )}
         <button
-          className="scope-option"
+          className="scope-option list-row"
           aria-pressed={!selected}
           onClick={() => apply(null)}
         >
-          <Layers size={16} />
+          <Layers className="icon-tool" />
           <span>{all}</span>
-          {!selected && <Check size={16} />}
+          {!selected && <Check className="icon-tool" />}
         </button>
         <div className="scope-list">
           {list.map((course) => (
             <button
               key={course.id}
-              className="scope-option"
+              className="scope-option list-row"
               aria-pressed={selected === course}
               onClick={() => apply(course.id)}
               aria-label={course.label + " · " + course.name}
@@ -92,14 +94,14 @@ export function AgendaScope({
                   <small>{course.name.split(/[:|]/)[0]}</small>
                 )}
               </span>
-              {selected === course && <Check size={16} />}
+              {selected === course && <Check className="icon-tool" />}
             </button>
           ))}
           {!list.length && (
-            <p role="status">{t("No matching courses", "未找到课程")}</p>
+            <Feedback as="p">{t("No matching courses", "未找到课程")}</Feedback>
           )}
         </div>
-      </div>
+      </PaperPopover>
     </div>
   );
 }

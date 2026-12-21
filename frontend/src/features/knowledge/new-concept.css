@@ -1,13 +1,14 @@
 .new-concept {
   width: min(540px, 94vw);
   max-height: 90dvh;
-  padding: 22px;
+  padding: var(--layer-pad);
   overflow: auto;
   color: var(--ink);
   margin: auto;
 }
-.new-concept::backdrop {
-  background: var(--backdrop);
+.new-concept form > header {
+  padding-bottom: var(--layer-gap);
+  margin-bottom: var(--layer-gap);
 }
 body:has(.new-concept[open]) {
   overflow: hidden;
@@ -23,32 +24,24 @@ body:has(.new-concept[open]) {
 .citation-heading,
 .citation-pages {
   display: block;
-  margin: 12px 0;
-  font-size: 13px;
+  margin: var(--space-3) 0;
+  font-size: var(--type-control);
 }
 .new-concept label {
-  font-weight: 600;
+  font-weight: var(--weight-emphasis);
 }
 .new-concept p {
   color: var(--muted);
 }
-.new-concept input,
-.new-concept textarea {
-  display: block;
+.new-concept .ink-field {
   width: 100%;
-  margin-top: 6px;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  padding: 9px;
-  font: inherit;
-  font-weight: 400;
-  resize: vertical;
+  margin-top: var(--space-1-5);
 }
 .citation-heading,
 .citation-pages {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2-5);
   justify-content: space-between;
 }
 .new-concept :is(.citation-heading, .citation-pages) > button {
@@ -59,30 +52,23 @@ body:has(.new-concept[open]) {
 .citation-list {
   height: clamp(155px, 27dvh, 260px);
   overflow: auto;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  border: var(--surface-divider);
+  border-radius: var(--corner-row);
 }
 .citation-list p {
-  padding: 0 12px;
+  padding: 0 var(--space-3);
 }
 .citation-list button {
   display: block;
   width: 100%;
   text-align: left;
-  border: none;
-  border-radius: 0;
-  border-bottom: 1px solid var(--border);
   overflow-wrap: anywhere;
-  font-size: 13px;
-  line-height: 1.55;
-  font-weight: 400;
+  font-size: var(--type-control);
+  line-height: var(--leading);
+  font-weight: var(--weight-body);
 }
 .citation-list button:focus-visible {
-  outline-offset: -3px;
-}
-.citation-list button[aria-pressed="true"] {
-  background: var(--selected);
-  box-shadow: inset 3px 0 var(--action);
+  outline-offset: var(--focus-inset-deep);
 }
 .citation-list .source-locator {
   display: block;

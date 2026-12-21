@@ -1,3 +1,4 @@
+import { Badge, Feedback } from "../../shared/ui/design/Information";
 import {
   Check,
   ChevronRight,
@@ -98,16 +99,16 @@ export function LessonHome({
   return (
     <>
       <div className="check-row check-top">
-        <b className="check-tag">
-          <NotebookPen size={16} />
+        <Badge tone="success" className="check-tag">
+          <NotebookPen className="icon-tool" />
           {lesson.day === "course" ? day(lesson) : lesson.day} ·{" "}
           {ui("After class", "课后自查")}
-        </b>
+        </Badge>
         <small>{ui("Up to 30 min", "30 分钟以内")}</small>
       </div>
       <h2>{title}</h2>
       <p className="check-credit">
-        <NotebookPen size={16} />
+        <NotebookPen className="icon-tool" />
         <span>
           Knowledge {lesson.total - lesson.added}
           {ui(" local", " 道本地题")} · GPT {lesson.added}
@@ -119,10 +120,10 @@ export function LessonHome({
         </span>
       </p>
       <p>{description}</p>
-      <div className="check-priorities">
+      <div className="check-priorities row-list">
         {featured.map((n) => (
           <button key={n.id} onClick={() => progress(n)}>
-            <Pencil size={15} />
+            <Pencil className="icon-inline" />
             <span className="check-ellipsis">{name(n)}</span>
             <small>{priority(n)}</small>
           </button>
@@ -180,14 +181,14 @@ export function LessonShelf({
       <section className="check-register">
         <div className="check-row">
           <h3>
-            <NotebookPen size={17} />
+            <NotebookPen className="icon-tool" />
             {localize("By class", "按课自查")}
           </h3>
           <button className="text-action" onClick={bank}>
             {localize("Question bank", "题库记录")} ↗
           </button>
         </div>
-        <div className="check-list">
+        <div className="check-list row-list">
           {lessons.map((l) => (
             <button
               key={l.version}
@@ -196,7 +197,7 @@ export function LessonShelf({
               onClick={() => choose(l.version)}
             >
               <span className="check-ellipsis">
-                <b>
+                <b className="row-title">
                   {day(l)}　{l.topics.slice(0, 2).map(name).join(" · ")}
                 </b>
                 <small>
@@ -207,9 +208,9 @@ export function LessonShelf({
                 </small>
               </span>
               {lesson.version === l.version ? (
-                <Check size={16} />
+                <Check className="icon-tool" />
               ) : (
-                <ChevronRight size={16} />
+                <ChevronRight className="icon-tool" />
               )}
             </button>
           ))}
@@ -219,12 +220,12 @@ export function LessonShelf({
         <h3>
           {topic ? (
             <>
-              <Network size={17} />
+              <Network className="icon-tool" />
               Knowledge
             </>
           ) : (
             <>
-              <Pencil size={16} />
+              <Pencil className="icon-tool" />
               {localize("Quick check", "课后小测")}
             </>
           )}
@@ -264,9 +265,9 @@ export function LessonShelf({
           </>
         )}
         {filling && (
-          <p role="status">
+          <Feedback as="p">
             {t("Adding variants… Keep practicing.", "补题中，可以继续练习。")}
-          </p>
+          </Feedback>
         )}
       </section>
     </aside>

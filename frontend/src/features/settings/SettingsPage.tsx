@@ -1,3 +1,4 @@
+import { Badge, Feedback } from "../../shared/ui/design/Information";
 import { AutoSync } from "./AutoSync";
 import { useCanvasActivity } from "../../shared/ui/CanvasActivity";
 import { LanguageModes, useLanguage } from "../../shared/ui/Language";
@@ -134,30 +135,30 @@ export function SettingsPage({
         <section className="settings-panel language-settings">
           <div>
             <h3 id="language-title">{t("Language", "语言")}</h3>
-            {languageError && <span role="alert">{languageError}</span>}
+            {languageError && <Feedback as="span" tone="error">{languageError}</Feedback>}
           </div>
           <LanguageModes />
         </section>
         {error && (
-          <div className="error-banner" role="alert">
+          <Feedback tone="error" className="error-banner">
             {error}
-          </div>
+          </Feedback>
         )}
         {notice && (
-          <div className="success-banner" role="status">
+          <Feedback tone="success" className="success-banner">
             {notice}
-          </div>
+          </Feedback>
         )}
         <section id="canvas" tabIndex={-1} className="settings-panel connection-setting">
           <div className="status-row">
             <h3>{t("Canvas connection", "Canvas 连接")}</h3>
-            <span className="tag">
+            <Badge tone={canvasVerified ? "success" : canvasStatus?.configured ? "attention" : "neutral"} className="tag">
               {canvasVerified
                 ? t("Verified this session", "本次已验证")
                 : canvasStatus?.configured
                   ? t("Configured, unverified", "已配置，未验证")
                   : t("Not configured", "未配置")}
-            </span>
+            </Badge>
             {canvasStatus?.base_url && <span>{canvasStatus.base_url}</span>}
           </div>
           <button
@@ -168,12 +169,12 @@ export function SettingsPage({
             {t("Test read-only connection", "测试只读连接")}
           </button>
           {canvasBusy && !canvasLocalCourse && (
-            <p role="status">{t("Checking Canvas…", "检查 Canvas 中…")}</p>
+            <Feedback as="p">{t("Checking Canvas…", "检查 Canvas 中…")}</Feedback>
           )}
           {canvasError && (
-            <p className="form-error" role="alert">
+            <Feedback as="p" tone="error" className="form-error">
               {canvasError}
-            </p>
+            </Feedback>
           )}
         </section>
         {canvasStatus?.configured && <AutoSync />}
@@ -251,13 +252,13 @@ export function SettingsPage({
                   </p>
                 )}
                 {canvasSync && !canvasSync.sync_failed ? (
-                  <p role="status">
+                  <Feedback as="p">
                     {canvasSync.resource_count}{" "}
                     {t("course items checked.", "项已检查。")}{" "}
                     <Link to="/materials">
                       {t("Open Materials", "打开课程资料")}
                     </Link>
-                  </p>
+                  </Feedback>
                 ) : (
                   <button
                     className="button"
@@ -271,12 +272,12 @@ export function SettingsPage({
                 )}
                 {canvasBusy && <CanvasProgress id={canvasLocalCourse} />}
                 {canvasSync?.sync_failed && (
-                  <p role="alert">
+                  <Feedback as="p" tone="error">
                     {t(
                       "Canvas couldn’t finish syncing.",
                       "Canvas 未完成同步。",
                     )}
-                  </p>
+                  </Feedback>
                 )}
               </div>
             )}

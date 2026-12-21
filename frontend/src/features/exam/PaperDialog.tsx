@@ -1,4 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { dismiss, useLayerClose } from "../../shared/ui/dismiss";
+import { Feedback } from "../../shared/ui/design/Information";
+import { PaperLayer } from "../../shared/ui/design/PaperLayer";
+import { Input, SearchField, Select } from "../../shared/ui/design/Fields";
+import { useEffect, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { professor, type MaterialRole } from "../../shared/api/professor";
 import type { Desk, Gap, Form, Source } from "../../shared/api/papers";
@@ -10,24 +14,22 @@ export function Dialog({
   close,
   children,
   wide = false,
+  kind = "dialog",
 }: {
   title: string;
   close: () => void;
   children: ReactNode;
   wide?: boolean;
+  kind?: "dialog" | "sheet" | "confirm";
 }) {
-  const ref = useRef<HTMLDialogElement>(null);
   const { t } = useLanguage();
-  useEffect(() => {
-    const d = ref.current!;
-    d.showModal();
-    return () => d.close();
-  }, []);
+  const layer = useLayerClose(close);
   return (
-    <dialog
-      ref={ref}
+    <PaperLayer
+      ref={layer.ref}
+      kind={kind}
       aria-labelledby="paper-modal-title"
-      onCancel={close}
+      onDismiss={layer.close}
       className={"decision " + (wide ? "wide" : "")}
     >
       <div>
@@ -36,15 +38,15 @@ export function Dialog({
           <button
             type="button"
             className="button icon-only quiet close"
-            onClick={close}
+            onClick={layer.close}
             aria-label={t("Close", "关闭")}
           >
-            <X size={19} />
+            <X className="icon-prominent" />
           </button>
         </header>
         {children}
       </div>
-    </dialog>
+    </PaperLayer>
   );
 }
 
@@ -141,14 +143,16 @@ export function GenerateDialog({
         onSubmit={(e) => {
           e.preventDefault();
           const fields = new FormData(e.currentTarget);
-          send({
-            materials,
-            use_profile: profile,
-            minutes: Number(fields.get("minutes")) || null,
-            points: Number(fields.get("points")) || null,
-            count: Number(fields.get("count")) || null,
-            gap_id: gap?.id ?? null,
-          });
+          void dismiss(e.currentTarget.closest("dialog"), () =>
+            send({
+              materials,
+              use_profile: profile,
+              minutes: Number(fields.get("minutes")) || null,
+              points: Number(fields.get("points")) || null,
+              count: Number(fields.get("count")) || null,
+              gap_id: gap?.id ?? null,
+            }),
+          );
         }}
       >
         {gap ? (
@@ -168,7 +172,7 @@ export function GenerateDialog({
               ).map(([name, label, max]) => (
                 <label key={name}>
                   {label}
-                  <input
+                  <Input
                     type="number"
                     min={1}
                     max={max}
@@ -177,7 +181,7 @@ export function GenerateDialog({
                     placeholder={
                       name === "points" && desk.points
                         ? String(desk.points)
-                        : t("From sources", "从资料提取")
+                        : t("Auto", "自动")
                     }
                   />
                 </label>
@@ -207,8 +211,7 @@ export function GenerateDialog({
           </label>
         )}
         <div className="spread">
-          <input
-            type="search"
+          <SearchField
             value={search}
             onChange={(e) => filter(e.target.value)}
             placeholder={t("Find source", "检索资料")}
@@ -232,7 +235,7 @@ export function GenerateDialog({
           </p>
         )}
         {error ? (
-          <p role="alert">
+          <Feedback as="p" tone="error">
             {error}{" "}
             <button
               type="button"
@@ -244,13 +247,15 @@ export function GenerateDialog({
             >
               {t("Retry", "重试")}
             </button>
-          </p>
+          </Feedback>
         ) : !ready ? (
-          <p role="status">{t("Loading sources…", "正在读取资料…")}</p>
+          <Feedback as="p" tone="loading">
+            {t("Loading sources…", "正在读取资料…")}
+          </Feedback>
         ) : (
           <div className="source-picker">
             {list.map((x) => (
-              <div key={x.id}>
+              <div key={x.id} className="list-row">
                 <input
                   type="checkbox"
                   aria-label={x.title}
@@ -264,7 +269,7 @@ export function GenerateDialog({
                 />
                 <FullName name={x.title} />
                 {materials[x.id] && (
-                  <select
+                  <Select
                     value={materials[x.id]}
                     aria-label={t("Source role", "资料用途") + " " + x.title}
                     onChange={(e) =>
@@ -279,7 +284,7 @@ export function GenerateDialog({
                         {v}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 )}
               </div>
             ))}
@@ -294,7 +299,7 @@ export function GenerateDialog({
           </div>
         )}
         {missing && (
-          <p role="alert">
+          <Feedback as="p" tone="error">
             {t("Prior materials changed.", "旧资料有变化。")}
             <button
               type="button"
@@ -307,7 +312,7 @@ export function GenerateDialog({
             >
               {t("Use current sources", "改用当前资料")}
             </button>
-          </p>
+          </Feedback>
         )}
         <p className="sub">
           {t(
@@ -327,7 +332,11 @@ export function GenerateDialog({
           )}
         </label>
         <div className="actions">
-          <button type="button" className="button" onClick={close}>
+          <button
+            type="button"
+            className="button"
+            onClick={(e) => dismiss(e.currentTarget.closest("dialog"), close)}
+          >
             {t("Cancel", "取消")}
           </button>
           <button
@@ -338,9 +347,9 @@ export function GenerateDialog({
           </button>
         </div>
         {n > 50 && (
-          <p role="alert">
+          <Feedback as="p" tone="error">
             {t("Choose up to 50 materials.", "最多选择 50 份资料。")}
-          </p>
+          </Feedback>
         )}
       </form>
     </Dialog>

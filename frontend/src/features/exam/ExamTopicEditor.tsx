@@ -1,4 +1,6 @@
-import {useMapText} from "../../shared/ui/MapLanguage";
+import { StudyDialog } from "../../shared/ui/StudyInputs";
+import { Select, TextArea } from "../../shared/ui/design/Fields";
+import { useMapText } from "../../shared/ui/MapLanguage";
 import { useLanguage } from "../../shared/ui/Language";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
@@ -22,9 +24,10 @@ export function ExamTopicEditor({
   onSave: (value: ExamTopicInput) => Promise<void>;
 }) {
   const { t } = useLanguage();
-  const {label}=useMapText();
+  const { label } = useMapText();
 
   const [scope, setScope] = useState<ExamTopic["scope"]>(topic.scope);
+  const [historyOpen, showHistory] = useState(false);
   const [importance, setImportance] = useState<ExamTopic["importance"]>(
     topic.importance,
   );
@@ -50,7 +53,7 @@ export function ExamTopicEditor({
   return (
     <section
       className="exam-topic-editor"
-      aria-label={t("Exam decision for ","考点设置 · ")+label(topic.title)}
+      aria-label={t("Exam decision for ", "考点设置 · ") + label(topic.title)}
     >
       <h3>{label(topic.title)}</h3>
       <p>
@@ -77,7 +80,7 @@ export function ExamTopicEditor({
         <div className="exam-editor-fields">
           <label>
             {t("Exam scope", "考试范围")}
-            <select
+            <Select
               value={scope}
               onChange={(event) =>
                 setScope(event.target.value as ExamTopic["scope"])
@@ -86,11 +89,11 @@ export function ExamTopicEditor({
               <option value="unknown">{t("Unknown", "未知")}</option>
               <option value="in">{t("In scope", "范围内")}</option>
               <option value="out">{t("Explicitly out", "明确排除")}</option>
-            </select>
+            </Select>
           </label>
           <label>
             {t("Importance", "重要性")}
-            <select
+            <Select
               value={importance}
               onChange={(event) =>
                 setImportance(event.target.value as ExamTopic["importance"])
@@ -100,12 +103,12 @@ export function ExamTopicEditor({
               <option value="low">{t("Low", "低")}</option>
               <option value="medium">{t("Medium", "中")}</option>
               <option value="high">{t("High", "高")}</option>
-            </select>
+            </Select>
           </label>
         </div>
         <label>
           {t("Reason for this decision", "决定理由")}
-          <textarea
+          <TextArea
             required
             rows={2}
             maxLength={4000}
@@ -119,7 +122,7 @@ export function ExamTopicEditor({
         </label>
         <label>
           {t("Supporting passage", "支持原文")}
-          <select
+          <Select
             value={sourceId}
             onChange={(event) => setSourceId(event.target.value)}
           >
@@ -130,7 +133,7 @@ export function ExamTopicEditor({
                 : ""}
               {topic.source_title} · {topic.locator_kind} {topic.locator_index}
             </option>
-          </select>
+          </Select>
         </label>
         <button className="button primary" disabled={busy || !reason.trim()}>
           {busy
@@ -139,22 +142,35 @@ export function ExamTopicEditor({
         </button>
       </form>
       {revisions.length > 0 && (
-        <details>
-          <summary>
+        <>
+          <button
+            type="button"
+            className="text-action"
+            aria-haspopup="dialog"
+            onClick={() => showHistory(true)}
+          >
             {t("Decision history (", "历史决定（")}
             {revisions.length})
-          </summary>
-          <ol>
-            {revisions.map((revision) => (
-              <li key={revision.id}>
-                {new Date(revision.created_at).toLocaleString()}:{" "}
-                {revision.old_scope} → {revision.new_scope};{" "}
-                {revision.old_importance} → {revision.new_importance}.{" "}
-                {revision.reason}
-              </li>
-            ))}
-          </ol>
-        </details>
+          </button>
+          {historyOpen && (
+            <StudyDialog
+              kind="sheet"
+              title={t("Decision history", "历史决定")}
+              onClose={() => showHistory(false)}
+            >
+              <ol>
+                {revisions.map((revision) => (
+                  <li key={revision.id}>
+                    {new Date(revision.created_at).toLocaleString()}:{" "}
+                    {revision.old_scope} → {revision.new_scope};{" "}
+                    {revision.old_importance} → {revision.new_importance}.{" "}
+                    {revision.reason}
+                  </li>
+                ))}
+              </ol>
+            </StudyDialog>
+          )}
+        </>
       )}
     </section>
   );

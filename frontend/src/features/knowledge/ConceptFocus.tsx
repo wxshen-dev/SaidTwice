@@ -133,7 +133,7 @@ export function ConceptFocus({
     >
       <div className="focus-bar">
         <button onClick={close} ref={back}>
-          <ArrowLeft size={15} />
+          <ArrowLeft className="icon-inline" />
           {t("Back to map", "返回全图")}
         </button>
         <span>{lanes.find((l) => l.id === anchor.group_id)?.name}</span>
@@ -158,7 +158,7 @@ export function ConceptFocus({
                 d={d}
                 fill="none"
                 stroke="var(--map-link)"
-                strokeWidth={1.4}
+                strokeWidth="var(--map-arrow-pen)"
                 markerEnd="url(#branch-tip)"
               />
               <path d={d} className="atlas-flow" pathLength="100" fill="none" />
@@ -172,7 +172,7 @@ export function ConceptFocus({
           aria-pressed={selected === anchor.id}
           onClick={() => inspect(anchor.id)}
         >
-          <Network size={18} />
+          <Network className="icon-tool" />
           <strong>{label(anchor.title)}</strong>
         </button>
         {column(false)}

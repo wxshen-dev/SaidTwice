@@ -1,3 +1,6 @@
+import { EmptyState, Feedback } from "../../shared/ui/design/Information";
+import { Tabs } from "../../shared/ui/design/Tabs";
+import { Select } from "../../shared/ui/design/Fields";
 import { useCanvasRevision } from "../../shared/ui/CanvasActivity";
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { BookOpen, ArrowLeft, NotebookPen, Quote } from "lucide-react";
@@ -158,7 +161,7 @@ export function CourseOverview({
           setView("evidence");
         }}
       >
-        <Quote size={14} aria-hidden />
+        <Quote className="icon-inline" aria-hidden />
         {caption} ({count})
       </button>
     );
@@ -168,26 +171,24 @@ export function CourseOverview({
   return (
     <>
       <div className="report-toolbar">
-        <div className="report-toggle">
+        <Tabs className="report-toggle">
           <button
-            className="button quiet"
             aria-pressed={view === "overview"}
             onClick={() => setView("overview")}
           >
-            <BookOpen aria-hidden size={16} />
+            <BookOpen aria-hidden className="icon-tool" />
             {t("Overview", "教学总览")}
           </button>
           <button
-            className="button quiet"
             aria-pressed={view !== "overview"}
             onClick={() => setView(report ? "evidence" : "notes")}
           >
-            <Quote aria-hidden size={16} />
+            <Quote aria-hidden className="icon-tool" />
             {t("Evidence", "分析依据")}
           </button>
-        </div>
+        </Tabs>
         <button className="button primary report-build" onClick={() => configure(true)}>
-          <NotebookPen size={16} aria-hidden />
+          <NotebookPen className="icon-tool" aria-hidden />
           {t("Analyze sources", "分析资料")}
         </button>
       </div>
@@ -212,7 +213,7 @@ export function CourseOverview({
             {t("Topic notes from Knowledge", "知识地图的主题笔记")}
           </strong>
           <button className="button" onClick={() => setView(report ? "evidence" : "overview")}>
-            <ArrowLeft size={15} />
+            <ArrowLeft className="icon-inline" />
             {report
               ? t("Course sources", "课程依据")
               : t("Overview", "教学总览")}
@@ -223,7 +224,7 @@ export function CourseOverview({
       {view === "evidence" && report && (
         <div className="report-evidence">
           <div className="report-switch">
-            <select
+            <Select
               ref={groupPicker}
               aria-label={t("Evidence for", "依据所属的判断")}
               value={proof}
@@ -234,7 +235,7 @@ export function CourseOverview({
                   {g.label}
                 </option>
               ))}
-            </select>
+            </Select>
             <button className="button" onClick={() => setView("notes")}>
               {t("Topic notes", "知识点笔记")}
             </button>
@@ -267,14 +268,14 @@ export function CourseOverview({
               </section>
             )}
             {sourceError ? (
-              <p role="alert">
+              <Feedback as="p" tone="error">
                 {t("Could not load sources.", "读取依据失败。")}{" "}
                 <button className="button" onClick={() => again(retry + 1)}>
                   {t("Retry", "重试")}
                 </button>
-              </p>
+              </Feedback>
             ) : !sources ? (
-              <p role="status">{t("Opening sources…", "正在打开依据…")}</p>
+              <Feedback as="p">{t("Opening sources…", "正在打开依据…")}</Feedback>
             ) : current.refs.length ? (
               <ExcerptList
                 course={course}
@@ -288,16 +289,16 @@ export function CourseOverview({
       )}
       <div hidden={view !== "overview"}>
         {error ? (
-          <p role="alert">
+          <Feedback as="p" tone="error">
             {t("Could not load the course analysis.", "未能读取教学分析。")}{" "}
             <button className="button" onClick={() => reload(revision + 1)}>
               {t("Retry", "重试")}
             </button>
-          </p>
+          </Feedback>
         ) : report === undefined ? (
-          <p role="status">{t("Opening overview…", "正在读取总览…")}</p>
+          <Feedback as="p" tone="loading">{t("Opening overview…", "正在读取总览…")}</Feedback>
         ) : !profile || !report ? (
-          <div className="insight-empty">
+          <EmptyState as="div" variant="inline" className="insight-empty">
             <h3>
               {t("What does this course expect?", "这门课要学到哪一步？")}
             </h3>
@@ -307,7 +308,7 @@ export function CourseOverview({
                 "一起选择课堂记录、文章和任务要求，综合判断教学重点、掌握深度、推理方式、考察方式和评分依据。已有知识点笔记仍可在「分析依据」中查看。",
               )}
             </p>
-          </div>
+          </EmptyState>
         ) : (
           <>
             <nav
@@ -358,12 +359,12 @@ export function CourseOverview({
               </small>
               {groups.unresolved && cite("unresolved", groups.unresolved.label)}
               {report.stale && (
-                <p role="alert">
+                <Feedback as="p" tone="error">
                   {t(
                     "Some materials have changed. Check the evidence before relying on this analysis.",
                     "部分资料已有变化，请重新核对依据。",
                   )}
-                </p>
+                </Feedback>
               )}
               {order.map((id, i) => (
                 <section
@@ -374,7 +375,9 @@ export function CourseOverview({
                 >
                   <div className="report-title">
                     <h3>
-                      <span>0{i + 1}</span> {labels[id]}
+                      <span className="report-heading">
+                        <span>0{i + 1}</span> {labels[id]}
+                      </span>
                     </h3>
                     {cite(id)}
                   </div>
@@ -391,7 +394,7 @@ export function CourseOverview({
                     standards.map(({ skill, actions }, j) => (
                       <section key={j} className="report-standard">
                         <h4>
-                          <StudyText {...skill} />
+                          <StudyText {...skill} inlineClassName="report-heading" />
                         </h4>
                         {actions.map((action) => (
                           <ExpectedAction key={action.key} action={action}>

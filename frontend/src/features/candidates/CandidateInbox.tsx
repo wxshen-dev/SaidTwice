@@ -1,3 +1,8 @@
+import { usePageTurn } from "../../shared/ui/usePageTurn";
+import { Pager } from "../../shared/ui/design/Reading";
+import { Badge, Feedback } from "../../shared/ui/design/Information";
+import { useConfirmation } from "../../shared/ui/design/Confirmation";
+import { Input, Select, TextArea } from "../../shared/ui/design/Fields";
 import { useLanguage } from "../../shared/ui/Language";
 import { useEffect, useState, type FormEvent } from "react";
 import {
@@ -41,10 +46,12 @@ export function CandidateInbox({
   onReviewed: () => void;
 }) {
   const { t } = useLanguage();
+  const ask = useConfirmation();
 
   const [items, setItems] = useState<CandidateChange[]>([]);
   const [total, setTotal] = useState(0);
   const [offset, setOffset] = useState(0);
+  const pageTurn = usePageTurn(offset);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
   const [sourceConceptId, setSourceConceptId] = useState("");
@@ -192,10 +199,23 @@ export function CandidateInbox({
   }
   async function suggest() {
     if (!sourceNode || !inference?.cloud_llm_enabled) return;
+    const service =
+      provider === "codex_cli"
+        ? "Codex CLI (OpenAI)"
+        : "Claude Code (Anthropic)";
     if (
-      !window.confirm(
-        `Use ${provider === "codex_cli" ? "Codex" : "Claude"} to analyze this source passage? The official CLI may send its text to your cloud account and consume quota. Suggestions still require review.`,
-      )
+      !(await ask({
+        title: t("Authorize one request?", "授权本次请求？"),
+        action: t("Authorize once", "仅授权一次"),
+        message: t(
+          "Analyze this source passage with " +
+            service +
+            "? Its text may be sent to your cloud account and consume quota. Suggestions still require review.",
+          "使用 " +
+            service +
+            " 分析这段原文？原文可能发送至你的云端账号并消耗额度。建议仍需手动审核。",
+        ),
+      }))
     )
       return;
     setBusy(true);
@@ -227,27 +247,35 @@ export function CandidateInbox({
       <header>
         <h2>{t("After-class inbox", "课后复核")}</h2>
         {total > 0 && (
-          <span className="lens-badge">
+          <Badge tone="attention" className="lens-badge">
             {total} {t("pending", "待审")}
-          </span>
+          </Badge>
         )}
         {creating ? (
-          <button className="button" disabled={busy} onClick={() => setCreating(false)}>
+          <button
+            className="button"
+            disabled={busy}
+            onClick={() => setCreating(false)}
+          >
             {t("Cancel", "取消")}
           </button>
         ) : (
-          <button className="button" onClick={startCreate} disabled={!graph?.nodes.length}>
+          <button
+            className="button"
+            onClick={startCreate}
+            disabled={!graph?.nodes.length}
+          >
             {t("Draft from source", "从资料提取")}
           </button>
         )}
       </header>
       <div className="candidate-body">
         {items.length > 0 && (
-          <div className="candidate-list">
+          <div key={offset} className={"candidate-list row-list " + pageTurn}>
             {items.map((item) => (
               <button
                 key={item.id}
-                className={item.id === selectedId ? "selected" : ""}
+                aria-pressed={item.id === selectedId}
                 onClick={() => select(item)}
               >
                 <span className="indicator-label">
@@ -274,7 +302,7 @@ export function CandidateInbox({
               <>
                 <label>
                   {t("Source concept", "来源概念")}
-                  <select
+                  <Select
                     value={sourceConceptId}
                     onChange={(event) => setSourceConceptId(event.target.value)}
                     required
@@ -285,11 +313,11 @@ export function CandidateInbox({
                         {node.title}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
                 <label>
                   {t("Change type", "修改类型")}
-                  <select
+                  <Select
                     value={kind}
                     onChange={(event) =>
                       changeKind(event.target.value as CandidateChange["kind"])
@@ -302,13 +330,13 @@ export function CandidateInbox({
                     <option value="signal">
                       {t("Course evidence signal", "课程证据线索")}
                     </option>
-                  </select>
+                  </Select>
                 </label>
                 {inference?.cloud_llm_enabled ? (
                   <div className="candidate-inference">
                     <label>
                       {t("Text analysis provider", "文本分析工具")}
-                      <select
+                      <Select
                         value={provider}
                         onChange={(event) =>
                           setProvider(
@@ -328,7 +356,7 @@ export function CandidateInbox({
                         >
                           {t("Claude official CLI", "Claude 官方 CLI")}
                         </option>
-                      </select>
+                      </Select>
                     </label>
                     <button
                       className="button"
@@ -377,7 +405,7 @@ export function CandidateInbox({
               <>
                 <label>
                   {t("Concept title", "概念名称")}
-                  <input
+                  <Input
                     required
                     maxLength={240}
                     value={value(draft, "title")}
@@ -386,7 +414,7 @@ export function CandidateInbox({
                 </label>
                 <label>
                   {t("Explanation", "解释")}
-                  <textarea
+                  <TextArea
                     required
                     rows={3}
                     maxLength={5000}
@@ -396,7 +424,7 @@ export function CandidateInbox({
                 </label>
                 <label>
                   {t("Group", "分组")}
-                  <select
+                  <Select
                     value={value(draft, "group_id")}
                     onChange={(event) =>
                       change(
@@ -411,7 +439,7 @@ export function CandidateInbox({
                         {group.title}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
               </>
             )}
@@ -419,7 +447,7 @@ export function CandidateInbox({
               <>
                 <label>
                   {t("From concept", "起点")}
-                  <select
+                  <Select
                     required
                     value={value(draft, "source_id")}
                     onChange={(event) =>
@@ -432,11 +460,11 @@ export function CandidateInbox({
                         {node.title}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
                 <label>
                   {t("To concept", "终点")}
-                  <select
+                  <Select
                     required
                     value={value(draft, "target_id")}
                     onChange={(event) =>
@@ -449,11 +477,11 @@ export function CandidateInbox({
                         {node.title}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
                 <label>
                   {t("Relation type", "关联类型")}
-                  <select
+                  <Select
                     value={value(draft, "relation_type")}
                     onChange={(event) =>
                       change("relation_type", event.target.value)
@@ -468,11 +496,11 @@ export function CandidateInbox({
                     <option value="applies_to">
                       {t("Applies to", "适用于")}
                     </option>
-                  </select>
+                  </Select>
                 </label>
                 <label>
                   {t("Relation label", "关系说明")}
-                  <input
+                  <Input
                     maxLength={160}
                     value={value(draft, "label")}
                     onChange={(event) => change("label", event.target.value)}
@@ -484,7 +512,7 @@ export function CandidateInbox({
               <>
                 <label>
                   {t("Concept", "概念")}
-                  <select
+                  <Select
                     required
                     value={value(draft, "concept_id")}
                     onChange={(event) =>
@@ -497,11 +525,11 @@ export function CandidateInbox({
                         {node.title}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
                 <label>
                   {t("Claim kind", "陈述类型")}
-                  <select
+                  <Select
                     value={value(draft, "claim_kind")}
                     onChange={(event) =>
                       change("claim_kind", event.target.value)
@@ -525,11 +553,11 @@ export function CandidateInbox({
                     <option value="reference_analysis">
                       {t("Reference analysis", "参考分析")}
                     </option>
-                  </select>
+                  </Select>
                 </label>
                 <label>
                   {t("Claim", "陈述")}
-                  <textarea
+                  <TextArea
                     required
                     rows={3}
                     maxLength={5000}
@@ -541,7 +569,7 @@ export function CandidateInbox({
                 </label>
                 <label>
                   {t("Signal title", "标题")}
-                  <input
+                  <Input
                     required
                     maxLength={240}
                     value={value(draft, "title")}
@@ -550,7 +578,7 @@ export function CandidateInbox({
                 </label>
                 <label>
                   {t("Interpretation", "解读")}
-                  <textarea
+                  <TextArea
                     required
                     rows={3}
                     maxLength={5000}
@@ -562,7 +590,7 @@ export function CandidateInbox({
                 </label>
                 <label>
                   {t("Signal type", "重点类型")}
-                  <select
+                  <Select
                     value={value(draft, "signal_type")}
                     onChange={(event) =>
                       change("signal_type", event.target.value)
@@ -583,11 +611,11 @@ export function CandidateInbox({
                     <option value="answer_expectation">
                       {t("Answer expectation", "作答要求")}
                     </option>
-                  </select>
+                  </Select>
                 </label>
                 <label>
                   {t("Evidence level", "证据等级")}
-                  <select
+                  <Select
                     value={value(draft, "evidence_level")}
                     onChange={(event) =>
                       change("evidence_level", event.target.value)
@@ -597,7 +625,7 @@ export function CandidateInbox({
                     <option value="E1">E1</option>
                     <option value="E2">E2</option>
                     <option value="E3">E3</option>
-                  </select>
+                  </Select>
                 </label>
               </>
             )}
@@ -631,36 +659,20 @@ export function CandidateInbox({
           </form>
         )}
         {total > 50 && (
-          <div className="lens-pagination">
-            <button
-              className="button compact"
-              disabled={!offset}
-              onClick={() => setOffset(Math.max(0, offset - 50))}
-            >
-              {t("Previous", "上一页")}
-            </button>
-            <span>
-              {offset + 1}–{Math.min(offset + 50, total)} of {total}
-            </span>
-            <button
-              className="button compact"
-              disabled={offset + 50 >= total}
-              onClick={() => setOffset(offset + 50)}
-            >
-              {t("Next", "下一页")}
-            </button>
-          </div>
+          <Pager
+            className="lens-pagination"
+            offset={offset}
+            total={total}
+            limit={50}
+            onMove={setOffset}
+          />
         )}
         {error && (
-          <div className="form-error" role="alert">
+          <Feedback tone="error" className="form-error">
             {error}
-          </div>
+          </Feedback>
         )}
-        {notice && (
-          <div className="notice" role="status">
-            {notice}
-          </div>
-        )}
+        {notice && <Feedback className="notice">{notice}</Feedback>}
       </div>
     </section>
   );

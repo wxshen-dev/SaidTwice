@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useSlideContent } from "../../shared/ui/design/useSlideContent";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { BookOpen, Mic, FileText, Pencil, Lightbulb, Info } from "lucide-react";
 import { useLanguage } from "../../shared/ui/Language";
 import type { Part, Passage } from "../../shared/api/officeHours";
@@ -117,7 +118,7 @@ export function Explanation({
   return (
     <section className="oh-part" data-kind={part.kind}>
       <div className="oh-label">
-        <Icon size={15} aria-hidden />
+        <Icon className="icon-inline" aria-hidden />
         {labels[part.kind]}
       </div>
       {part.heading && <h3>{inline(part.heading)}</h3>}
@@ -179,14 +180,24 @@ export function Explanation({
 
 export function SelectionMenu({
   onFocus,
+  active,
 }: {
+  active: boolean;
   onFocus: (x: Focus, q: string) => void;
 }) {
   const { t } = useLanguage();
-  const [sel, set] = useState<{ x: number; y: number; value: Focus } | null>(
-    null,
-  );
+  const menu = useRef<HTMLDivElement>(null);
+  const [selection, set] = useState<{
+    x: number;
+    y: number;
+    value: Focus;
+  } | null>(null);
+  const sel = useSlideContent(menu, selection, "translate");
   useEffect(() => {
+    if (!active) {
+      set(null);
+      return;
+    }
     let timer = 0;
     const hide = () => set(null);
     function show() {
@@ -237,10 +248,13 @@ export function SelectionMenu({
       window.removeEventListener("scroll", hide, true);
       window.removeEventListener("resize", hide);
     };
-  }, []);
+  }, [active]);
   if (!sel) return null;
   return (
     <div
+      ref={menu}
+      inert={!selection}
+      data-slide-menu=""
       className="oh-select"
       role="group"
       aria-label={t("Ask about selection", "针对选文追问")}

@@ -1,3 +1,6 @@
+import { useLayerClose } from "../../shared/ui/dismiss";
+import { Feedback } from "../../shared/ui/design/Information";
+import { TextArea } from "../../shared/ui/design/Fields";
 import { useState } from "react";
 import { studyAI, type Provider } from "../../shared/api/studyAI";
 import {
@@ -56,15 +59,16 @@ export function ClassBrief({
       setBusy(false);
     }
   }
+  const layer = useLayerClose(onClose);
   async function send() {
     if (
-      !confirmSend(
+      !(await confirmSend(
         provider,
         t(
           `Prepare a reusable brief from ${ids.length} selected sources, the text below and any existing brief.`,
           `使用 ${ids.length} 份资料的节选、下方文字和已有背景准备本课摘要。`,
         ),
-      )
+      ))
     )
       return;
     setBusy(true);
@@ -78,8 +82,10 @@ export function ClassBrief({
         previous,
         lecture,
       );
-      onSave(b.background);
-      onClose();
+      await layer.finish(() => {
+        onSave(b.background);
+        onClose();
+      });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -90,14 +96,18 @@ export function ClassBrief({
   return (
     <StudyDialog
       title={t("Class background", "课堂背景")}
-      onClose={() => {
-        if (!busy) onClose();
-      }}
+      ref={layer.ref}
+      busy={busy}
+      onClose={onClose}
     >
       {picker && discussion ? (
         <>
           <SourcePicker course={course} selected={ids} change={setIds} />
-          <button className="button" disabled={busy} onClick={() => setPicker(false)}>
+          <button
+            className="button"
+            disabled={busy}
+            onClick={() => setPicker(false)}
+          >
             {t("Done", "完成")}
           </button>
         </>
@@ -115,7 +125,7 @@ export function ClassBrief({
                     : "仅字幕 · 内容保留在本机。",
                 )}
               </p>
-              <textarea
+              <TextArea
                 rows={8}
                 value={previous}
                 onChange={(e) => setPrevious(e.target.value)}
@@ -125,7 +135,11 @@ export function ClassBrief({
             </>
           )}
           {discussion && (
-            <button className="button" disabled={busy} onClick={() => setPicker(true)}>
+            <button
+              className="button"
+              disabled={busy}
+              onClick={() => setPicker(true)}
+            >
               {t("More sources for AI brief", "为 AI 摘要补充资料")}{" "}
               {ids.length || ""}
             </button>
@@ -146,7 +160,7 @@ export function ClassBrief({
               "PDF、PPTX、DOCX 或 TXT · 仅提取文字",
             )}
           </p>
-          <textarea
+          <TextArea
             maxLength={24000}
             placeholder={t("Paste or edit class notes…", "粘贴或编辑课堂资料…")}
             value={notes}
@@ -157,7 +171,9 @@ export function ClassBrief({
             {discussion && (
               <button
                 className={
-                  lecture || ids.length || local.length > 5000 ? "button primary" : "button"
+                  lecture || ids.length || local.length > 5000
+                    ? "button primary"
+                    : "button"
                 }
                 disabled={busy || (!ids.length && !local) || ids.length > 150}
                 onClick={send}
@@ -172,8 +188,10 @@ export function ClassBrief({
                 className="button primary"
                 disabled={busy || local.length > 5000 || ids.length > 0}
                 onClick={() => {
-                  onSave(local);
-                  onClose();
+                  void layer.finish(() => {
+                    onSave(local);
+                    onClose();
+                  });
                 }}
               >
                 {t("Use locally", "本地使用")}
@@ -190,7 +208,11 @@ export function ClassBrief({
           )}
         </>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <Feedback as="p" tone="error">
+          {error}
+        </Feedback>
+      )}
     </StudyDialog>
   );
 }

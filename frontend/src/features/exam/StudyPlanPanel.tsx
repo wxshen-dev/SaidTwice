@@ -1,3 +1,4 @@
+import { Input } from "../../shared/ui/design/Fields";
 import { useLanguage } from "../../shared/ui/Language";
 import { Link } from "react-router";
 import type { PlanItem, StudyPlan } from "../../shared/api";
@@ -34,7 +35,7 @@ export function StudyPlanPanel({
       <div className="exam-budget">
         <label htmlFor="exam-budget">{t("Available time", "可用时间")}</label>
         <div className="exam-budget-value">
-          <input
+          <Input
             aria-label={t("Available minutes", "可用分钟数")}
             type="number"
             min="60"

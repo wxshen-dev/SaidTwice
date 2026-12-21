@@ -1,6 +1,21 @@
+import { dismiss } from "../../shared/ui/dismiss";
+import { StarRating } from "../../shared/ui/design/Reading";
+import { StudyDialog } from "../../shared/ui/StudyInputs";
+import {
+  Badge,
+  EmptyState,
+  Feedback,
+} from "../../shared/ui/design/Information";
+import { Tabs } from "../../shared/ui/design/Tabs";
+import {
+  Input,
+  SearchField,
+  Select,
+  TextArea,
+} from "../../shared/ui/design/Fields";
 import { CanvasUpdates } from "../../shared/ui/CanvasUpdates";
-import {checks,type Levels} from "../../shared/api/checks";
-import {CheckLevels} from "../../shared/ui/CheckLevels";
+import { checks, type Levels } from "../../shared/api/checks";
+import { CheckLevels } from "../../shared/ui/CheckLevels";
 import { WeeklyDetail } from "./WeeklyDetail";
 import {
   countReviewWeeks,
@@ -8,17 +23,16 @@ import {
   QuestionPicker,
   scopeFor,
 } from "./WeekScope";
-import type { DisplayLanguage } from "../../shared/api";
 import { PageHeading } from "../../shared/ui/PageHeading";
 import { useMapText } from "../../shared/ui/MapLanguage";
 import { CourseMap } from "./CourseMap";
 import type { MapLane } from "./atlasLayout";
-import { ClipboardCheck, Network, ListTree, Plus, Route, Search } from "lucide-react";
+import { ClipboardCheck, Network, ListTree, Plus, Route } from "lucide-react";
 import { MapBuilder } from "./MapBuilder";
 import { ProfessorInsights } from "./ProfessorInsights";
 import { StudentModel } from "./StudentModel";
 import { MapTools } from "./MapTools";
-import { useLanguage } from "../../shared/ui/Language";
+import { LanguageModes, useLanguage } from "../../shared/ui/Language";
 import { ConceptFocus } from "./ConceptFocus";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
@@ -41,7 +55,7 @@ import { ConceptLearningFields } from "./ConceptLearningFields";
 import {
   CourseEvidence,
   evidenceFor,
-  marks,
+  evidenceStars,
   useEvidenceLabels,
 } from "./CourseEvidence";
 import "./knowledge-graph.css";
@@ -56,7 +70,7 @@ const views = ["map", "outline"] as const;
 type View = (typeof views)[number];
 
 export function KnowledgeGraphPage({ course }: { course: Course | null }) {
-  const { t, language, change, saving, error: languageError } = useLanguage();
+  const { t, language, error: languageError } = useLanguage();
   const { label, pair, texts, refresh } = useMapText();
   function nameOf(group: ConceptGroup | undefined) {
     return label(group?.title, true).trim() || t("Course concepts", "课程概念");
@@ -92,6 +106,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
   const [anchorId, setAnchorId] = useState<number | null>(null);
   const [mapSelection, setMapSelection] = useState<number | null>(null);
   const pagePosition = useRef<number | null>(null);
+  const restoringCamera = useRef(false);
   function leaveFocus() {
     setSelectedId(anchorId);
     setMapSelection(anchorId);
@@ -100,9 +115,11 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
       const top = pagePosition.current;
       // External links have no saved viewport. Bring the linked node into view.
       if (top !== null) window.scrollTo({ top, behavior: "instant" });
+      restoringCamera.current = top !== null;
       document.getElementById(`map-concept-${anchorId}`)?.focus({
-        preventScroll: top !== null,
+        preventScroll: restoringCamera.current,
       });
+      restoringCamera.current = false;
     });
   }
   const [search, setSearch] = useState("");
@@ -117,6 +134,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
   const traced = graph?.routes.find((r) => r.id === trace);
 
   const [editing, setEditing] = useState(false);
+  const [savingConcept, setSavingConcept] = useState(false);
   const [title, setTitle] = useState("");
   const [summary, setSummary] = useState("");
   const [groupId, setGroupId] = useState("");
@@ -131,12 +149,20 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
   useEffect(() => {
     if (!course) return;
     let active = true;
-    checks.levels(course.id).then(data => {
-      if (active) setProgress(data);
-    }).catch(() => {
-      if (active) setNotice(t("Practice progress unavailable.", "暂时无法读取练习进度。"));
-    });
-    return () => { active = false; };
+    checks
+      .levels(course.id)
+      .then((data) => {
+        if (active) setProgress(data);
+      })
+      .catch(() => {
+        if (active)
+          setNotice(
+            t("Practice progress unavailable.", "暂时无法读取练习进度。"),
+          );
+      });
+    return () => {
+      active = false;
+    };
   }, [course?.id, revision]);
   useEffect(() => {
     if (!course) {
@@ -315,7 +341,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
       if (
         e.key === "Escape" &&
         !e.defaultPrevented &&
-        !document.querySelector("dialog[open]") &&
+        !document.querySelector("dialog[open], :popover-open") &&
         !(e.target instanceof HTMLInputElement)
       )
         back();
@@ -389,7 +415,9 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
   }
   async function saveConcept(event: FormEvent) {
     event.preventDefault();
-    if (!course || !selectedId) return;
+    if (!course || !selectedId || savingConcept) return;
+    const layer = event.currentTarget.closest("dialog");
+    setSavingConcept(true);
     setError("");
     try {
       await api.updateConcept(course.id, selectedId, {
@@ -397,11 +425,13 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
         summary,
         group_id: groupId ? Number(groupId) : null,
       });
-      setEditing(false);
+      await dismiss(layer, () => setEditing(false));
       setRevision((value) => value + 1);
       setNotice(t("Concept saved.", "已保存概念。"));
     } catch (issue) {
       setError((issue as Error).message);
+    } finally {
+      setSavingConcept(false);
     }
   }
   async function addGroup(event: FormEvent) {
@@ -450,8 +480,8 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
 
   function showConcept(id: number) {
     const target = nodeById.get(id);
-    if (!target) return;
     setSearchParams({}, { replace: true });
+    if (!target) return;
     setView("map");
     setFocused(false);
     switchWeek(target.review_scope ?? "", id);
@@ -467,14 +497,18 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
       <PageHeading
         course={course}
         title={t("Knowledge", "知识地图")}
-        subtitle={course && <CanvasUpdates key={course.id} course={course.id} />}
+        subtitle={
+          course && <CanvasUpdates key={course.id} course={course.id} />
+        }
         action={
           course && (
             <div className="heading-actions graph-heading-actions">
               <ProfessorInsights
                 key={`insights-${course.id}`}
                 course={course}
-                open={searchParams.has("insights") && !searchParams.has("student")}
+                open={
+                  searchParams.has("insights") && !searchParams.has("student")
+                }
                 show={(open) => toggleReport("insights", open)}
                 onConcept={showConcept}
               />
@@ -537,7 +571,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                   <div className="graph-editor-grid">
                     <form onSubmit={(event) => void addGroup(event)}>
                       <h3>{t("Add a group", "添加分组")}</h3>
-                      <input
+                      <Input
                         aria-label={t("New group title", "新分组名称")}
                         placeholder={t("Group title", "分组名称")}
                         value={newGroup}
@@ -554,7 +588,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                           {t("From", "起点")} · {label(selected.title)}
                         </p>
                       )}
-                      <select
+                      <Select
                         aria-label={t("Target concept", "目标概念")}
                         value={relationTarget}
                         onChange={(event) =>
@@ -571,8 +605,8 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                               {label(node.title)}
                             </option>
                           ))}
-                      </select>
-                      <select
+                      </Select>
+                      <Select
                         aria-label={t("Relation type", "关联类型")}
                         value={relationType}
                         onChange={(event) =>
@@ -594,8 +628,8 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                         <option value="applies_to">
                           {t("Applies to", "适用于")}
                         </option>
-                      </select>
-                      <input
+                      </Select>
+                      <Input
                         aria-label={t("Relation label", "关系说明")}
                         placeholder={t(
                           "Optional relation label",
@@ -606,7 +640,10 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                           setRelationLabel(event.target.value)
                         }
                       />
-                      <button className="button" disabled={!selectedId || !relationTarget}>
+                      <button
+                        className="button"
+                        disabled={!selectedId || !relationTarget}
+                      >
                         {t("Save relation", "保存关系")}
                       </button>
                     </form>
@@ -626,7 +663,10 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                               {label(nodeById.get(edge.source_id)?.title)} →{" "}
                               {label(nodeById.get(edge.target_id)?.title)}
                             </span>
-                            <button className="button compact danger" onClick={() => void removeRelation(edge)}>
+                            <button
+                              className="button compact danger"
+                              onClick={() => void removeRelation(edge)}
+                            >
                               {t("Remove", "移除")}
                             </button>
                           </div>
@@ -684,27 +724,26 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
         }
       />
       {!course ? (
-        <section className="panel learning-empty">
+        <EmptyState className="panel learning-empty">
           <h2>{t("Choose a course first", "请先选择课程")}</h2>
           <Link className="button" to="/courses">
             {t("Open courses", "打开课程")}
           </Link>
-        </section>
+        </EmptyState>
       ) : (
         <>
-          {error && (
-            <div className="error-banner" role="alert">
+          {error && !editing && (
+            <Feedback tone="error" className="error-banner">
               {error}{" "}
-              <button className="button" onClick={() => setRevision((value) => value + 1)}>
+              <button
+                className="button"
+                onClick={() => setRevision((value) => value + 1)}
+              >
                 {t("Retry", "重试")}
               </button>
-            </div>
+            </Feedback>
           )}
-          {notice && (
-            <div className="learning-notice" role="status">
-              {notice}
-            </div>
-          )}
+          {notice && <Feedback className="learning-notice">{notice}</Feedback>}
           {hasReference && (
             <div className="learning-notice">
               {t(
@@ -714,14 +753,14 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
             </div>
           )}
           {!graph && !error && (
-            <p className="loading" role="status">
+            <Feedback as="p" tone="loading" className="loading">
               {t("Loading map…", "正在加载地图…")}
-            </p>
+            </Feedback>
           )}
           {graph && !graph.nodes.length ? (
-            <section className="panel learning-empty">
+            <EmptyState className="panel learning-empty">
               <h2>{t("No concepts yet", "还没有概念")}</h2>
-            </section>
+            </EmptyState>
           ) : (
             graph && (
               <div
@@ -759,7 +798,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                       <b>{t("Knowledge map", "知识地图")}</b>
                     </div>
                   )}
-                  <div
+                  <Tabs
                     className="graph-tabs"
                     role="tablist"
                     aria-label={t("Knowledge views", "知识视图")}
@@ -769,7 +808,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                         key={item}
                         role="tab"
                         aria-selected={view === item && !focused}
-                        className={view === item && !focused ? "active" : ""}
+                        tabIndex={view === item && !focused ? 0 : -1}
                         onClick={() => {
                           history.current = [];
                           setTrace(null);
@@ -781,9 +820,9 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                         }}
                       >
                         {item === "map" ? (
-                          <Network size={16} />
+                          <Network className="icon-tool" />
                         ) : (
-                          <ListTree size={16} />
+                          <ListTree className="icon-tool" />
                         )}
                         {item === "map"
                           ? t("Map", "全图")
@@ -794,7 +833,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                       <button
                         role="tab"
                         aria-selected={focused}
-                        className={focused ? "active" : ""}
+                        tabIndex={focused ? 0 : -1}
                         onClick={() => {
                           setAnchorId(null);
                           history.current = [];
@@ -807,19 +846,17 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                           );
                         }}
                       >
-                        <Route size={16} />
+                        <Route className="icon-tool" />
                         {t("Reasoning", "推理路线")}
                       </button>
                     )}
-                  </div>
+                  </Tabs>
                   {!focused && (!anchor || weekly) && (
                     <div className="graph-tools">
-                      <Search size={16} aria-hidden />
-                      <input
+                      <SearchField
                         aria-label={t("Find a concept", "查找概念")}
                         placeholder={t("Find a concept…", "搜索概念…")}
                         value={search}
-                        type="search"
                         onKeyDown={(event) => {
                           if (
                             event.key !== "Enter" ||
@@ -858,7 +895,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                           graph.nodes.some(
                             (n) => n.assessment_scope !== "unknown",
                           )) && (
-                          <select
+                          <Select
                             aria-label={t(
                               "Filter by evidence level",
                               "按证据等级筛选",
@@ -875,8 +912,8 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                             {(
                               [
                                 ...(Object.keys(
-                                  marks,
-                                ) as (keyof typeof marks)[]),
+                                  evidenceStars,
+                                ) as (keyof typeof evidenceStars)[]),
                                 "in",
                                 "out",
                               ] as const
@@ -893,7 +930,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                                   {evidenceLabels[e]}
                                 </option>
                               ))}
-                          </select>
+                          </Select>
                         )}
                     </div>
                   )}
@@ -922,30 +959,20 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                     />
                   )}
                   {weekly && screen && (
-                    <select
-                      className="week-language"
-                      aria-label={t("Language", "语言")}
-                      value={language}
-                      disabled={saving}
-                      onChange={(e) =>
-                        void change(e.target.value as DisplayLanguage)
-                      }
-                    >
-                      <option value="en">English</option>
-                      <option value="bilingual">English + 中文</option>
-                      <option value="zh">中文</option>
-                    </select>
+                    <LanguageModes compact className="week-language" />
                   )}
                   {weekly && screen && languageError && (
-                    <small role="alert">{languageError}</small>
+                    <Feedback as="small" tone="error">
+                      {languageError}
+                    </Feedback>
                   )}
                   {screen && !overview && (
                     <button
-                      className="screen-exit"
+                      className="button map-tool quiet icon-only screen-exit"
                       onClick={toggle}
                       aria-label={t("Exit full screen", "退出全屏")}
                     >
-                      <Minimize size={17} />
+                      <Minimize className="icon-tool" />
                     </button>
                   )}
                 </div>
@@ -968,6 +995,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                     )}
                     <div hidden={!overview}>
                       <CourseMap
+                        restoringCamera={restoringCamera}
                         key={course.id}
                         week={
                           weekly && scoped
@@ -983,7 +1011,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                                 panel:
                                   anchor && selected ? (
                                     <WeeklyDetail
-                                        levels={progress[selected.id]}
+                                      levels={progress[selected.id]}
                                       course={course.id}
                                       node={selected}
                                       root={anchor}
@@ -1046,7 +1074,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                             {t("REASONING ROUTE", "推理路线")}
                           </label>
                           <div>
-                            <select
+                            <Select
                               id="reasoning-route"
                               value={routeId ?? ""}
                               onChange={(event) =>
@@ -1062,7 +1090,7 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                                     : ""}
                                 </option>
                               ))}
-                            </select>
+                            </Select>
                           </div>
                         </div>
                       )}
@@ -1111,7 +1139,8 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                             return (
                               <div key={step.id} className="route-node-wrap">
                                 <button
-                                  className={`route-node ${selectedId === node.id ? "selected" : ""}`}
+                                  aria-current={selectedId === node.id}
+                                  className={`route-node list-row ${selectedId === node.id ? "selected" : ""}`}
                                   title={label(node.title)}
                                   onClick={() => {
                                     setSelectedId(node.id);
@@ -1185,15 +1214,16 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                               {lane.nodes.filter(matched).map((node) => (
                                 <button
                                   key={node.id}
-                                  className={
-                                    node.id === selectedId ? "selected" : ""
-                                  }
+                                  className="list-row row-marked"
+                                  aria-current={node.id === selectedId}
                                   title={label(node.title)}
                                   onClick={() => setSelectedId(node.id)}
                                 >
                                   <span>
                                     <strong className="indicator-label">
-                                      {label(node.title)}
+                                      <span className="row-title">
+                                        {label(node.title)}
+                                      </span>
                                     </strong>
                                     <small className="indicator-meta">
                                       {label(node.summary, true).split("\n")[0]}
@@ -1246,30 +1276,45 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                           >
                             <div className="graph-badges">
                               {detail.provenance === "accepted_candidate" && (
-                                <span>{t("AI synthesis", "AI 整理")}</span>
+                                <Badge tone="example">
+                                  {t("AI synthesis", "AI 整理")}
+                                </Badge>
                               )}
                               {selected.guide &&
                               selected.guide.depth === reviewDepth(selected) ? (
                                 <Depth guide={selected.guide} />
                               ) : (
                                 selectedTier !== "E0" && (
-                                  <span>
-                                    <b
-                                      className="concept-stars"
-                                      aria-hidden="true"
-                                    >
-                                      {marks[selectedTier]}
-                                    </b>{" "}
+                                  <Badge tone="source">
+                                    {selectedTier === "rubric" ? (
+                                      <span aria-hidden>◇</span>
+                                    ) : (
+                                      <StarRating
+                                        className="concept-stars"
+                                        value={evidenceStars[selectedTier]}
+                                        outline={
+                                          selectedTier === "exam" ||
+                                          selectedTier === "discussion" ||
+                                          selectedTier === "reading"
+                                        }
+                                      />
+                                    )}{" "}
                                     {evidenceLabels[selectedTier]}
-                                  </span>
+                                  </Badge>
                                 )
                               )}
                               {selected.assessment_scope !== "unknown" && (
-                                <span>
+                                <Badge
+                                  tone={
+                                    selected.assessment_scope === "in"
+                                      ? "attention"
+                                      : "neutral"
+                                  }
+                                >
                                   {selected.assessment_scope === "in"
                                     ? t("In scope", "范围内")
                                     : t("Out of scope", "范围外")}
-                                </span>
+                                </Badge>
                               )}
                             </div>
                             <p className="graph-summary">
@@ -1379,7 +1424,9 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                               </div>
                             </>
                           )}
-                          {progress[detail.id] && <CheckLevels levels={progress[detail.id]} />}
+                          {progress[detail.id] && (
+                            <CheckLevels levels={progress[detail.id]} />
+                          )}
                           <div className="graph-inspector-actions">
                             <Link
                               className="button primary"
@@ -1389,69 +1436,88 @@ export function KnowledgeGraphPage({ course }: { course: Course | null }) {
                             </Link>
                             <button
                               className="button"
-                              onClick={() => setEditing((value) => !value)}
+                              aria-haspopup="dialog"
+                              onClick={() => {
+                                setError("");
+                                setEditing(true);
+                              }}
                             >
-                              {editing
-                                ? t("Close editor", "关闭编辑")
-                                : t("Edit concept", "编辑概念")}
+                              {t("Edit concept", "编辑概念")}
                             </button>
                           </div>
                           {editing && (
-                            <form
-                              className="graph-edit"
-                              onSubmit={(event) => void saveConcept(event)}
+                            <StudyDialog
+                              kind="sheet"
+                              busy={savingConcept}
+                              title={t("Edit concept", "编辑概念")}
+                              onClose={() => setEditing(false)}
                             >
-                              <label>
-                                {t("Title", "标题")}
-                                <input
-                                  value={title}
-                                  required
-                                  onChange={(event) =>
-                                    setTitle(event.target.value)
-                                  }
-                                />
-                              </label>
-                              <label>
-                                {t("Explanation", "解释")}
-                                <textarea
-                                  value={summary}
-                                  required
-                                  rows={5}
-                                  onChange={(event) =>
-                                    setSummary(event.target.value)
-                                  }
-                                />
-                              </label>
-                              <label>
-                                {t("Group", "分组")}
-                                <select
-                                  value={groupId}
-                                  onChange={(event) =>
-                                    setGroupId(event.target.value)
-                                  }
-                                >
-                                  <option value="">
-                                    {t("Unsorted", "未分组")}
-                                  </option>
-                                  {graph?.groups.map((group) => (
-                                    <option key={group.id} value={group.id}>
-                                      {nameOf(group)}
+                              <form
+                                className="graph-edit"
+                                onSubmit={(event) => void saveConcept(event)}
+                              >
+                                <label>
+                                  {t("Title", "标题")}
+                                  <Input
+                                    value={title}
+                                    required
+                                    onChange={(event) =>
+                                      setTitle(event.target.value)
+                                    }
+                                  />
+                                </label>
+                                <label>
+                                  {t("Explanation", "解释")}
+                                  <TextArea
+                                    value={summary}
+                                    required
+                                    rows={5}
+                                    onChange={(event) =>
+                                      setSummary(event.target.value)
+                                    }
+                                  />
+                                </label>
+                                <label>
+                                  {t("Group", "分组")}
+                                  <Select
+                                    value={groupId}
+                                    onChange={(event) =>
+                                      setGroupId(event.target.value)
+                                    }
+                                  >
+                                    <option value="">
+                                      {t("Unsorted", "未分组")}
                                     </option>
-                                  ))}
-                                </select>
-                              </label>
-                              <button className="button primary">
-                                {t("Save concept", "保存概念")}
-                              </button>
-                            </form>
+                                    {graph?.groups.map((group) => (
+                                      <option key={group.id} value={group.id}>
+                                        {nameOf(group)}
+                                      </option>
+                                    ))}
+                                  </Select>
+                                </label>
+                                <button
+                                  className="button primary"
+                                  disabled={savingConcept}
+                                >
+                                  {t("Save concept", "保存概念")}
+                                </button>
+                              </form>
+                              {error && (
+                                <Feedback tone="error">{error}</Feedback>
+                              )}
+                            </StudyDialog>
                           )}
                         </div>
                       ) : (
-                        <div className="empty-state">
+                        <EmptyState
+                          as="div"
+                          variant="inline"
+                          className="empty-state"
+                        >
                           {selected
                             ? t("Loading concept…", "正在加载概念…")
                             : t("Select a concept", "选择概念")}
-                        </div>
+                        </EmptyState>
                       )}
                     </aside>
                   )}

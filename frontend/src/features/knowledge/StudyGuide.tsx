@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import { StudyText, useLanguage } from "../../shared/ui/Language";
 import type { StudyGuide, StudyPriority } from "../../shared/api/studyAI";
 
@@ -27,6 +27,7 @@ export function Depth({ guide }: { guide: StudyPriority }) {
 
 function Exercise({ task }: { task: NonNullable<StudyGuide["exercise"]> }) {
   const { t, language } = useLanguage();
+  const name = useId();
   const slider = task.mode === "explore";
   const [index, setIndex] = useState(slider ? 0 : -1);
   const active = task.options[index];
@@ -35,7 +36,7 @@ function Exercise({ task }: { task: NonNullable<StudyGuide["exercise"]> }) {
       <h3>
         {t("Try it", "动手练习")} <small>{t("AI practice", "AI 练习")}</small>
       </h3>
-      <p id="study-task">
+      <p id={name}>
         <StudyText {...task.prompt} />
       </p>
       {slider ? (
@@ -44,7 +45,7 @@ function Exercise({ task }: { task: NonNullable<StudyGuide["exercise"]> }) {
             <StudyText {...active.label} />
           </strong>
           <input
-            aria-labelledby="study-task"
+            aria-labelledby={name}
             type="range"
             min="0"
             max={task.options.length - 1}
@@ -56,19 +57,20 @@ function Exercise({ task }: { task: NonNullable<StudyGuide["exercise"]> }) {
           />
         </>
       ) : (
-        <div className="option-list" role="group" aria-labelledby="study-task">
+        <div className="option-list" role="radiogroup" aria-labelledby={name}>
           {task.options.map((o, i) => (
-            <button
-              key={i}
-              type="button"
-              aria-pressed={i === index}
-              onClick={() => setIndex(i)}
-            >
+            <label className="list-row" key={i}>
+              <input
+                type="radio"
+                name={name}
+                checked={i === index}
+                onChange={() => setIndex(i)}
+              />
               <b>{String.fromCharCode(65 + i)}</b>
               <span>
                 <StudyText {...o.label} />
               </span>
-            </button>
+            </label>
           ))}
         </div>
       )}

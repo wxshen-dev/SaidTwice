@@ -1,3 +1,7 @@
+import { SlideSlot } from "../../shared/ui/design/SlideRegion";
+import { FullName } from "../../shared/ui/FullName";
+import { EmptyState, Feedback } from "../../shared/ui/design/Information";
+import { TextArea } from "../../shared/ui/design/Fields";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router";
 import { rememberInterest } from "../../shared/studyInterest";
@@ -35,7 +39,6 @@ import {
 } from "./conversation";
 import { Explanation, SelectionMenu } from "./Explanation";
 import { OfficeSheet, type Sheet } from "./OfficeSheets";
-import { StudyDesk } from "./StudyDesk";
 import "./office-hours.css";
 
 export default function OfficeHours({ course }: { course: Course | null }) {
@@ -45,10 +48,10 @@ export default function OfficeHours({ course }: { course: Course | null }) {
   ) : (
     <>
       <PageHeading title="Office Hours" />
-      <section className="panel learning-empty">
+      <EmptyState className="panel learning-empty">
         <h2>{t("Choose a course first", "请先选择课程")}</h2>
         <Link to="/courses">{t("Open Courses", "打开课程")}</Link>
-      </section>
+      </EmptyState>
     </>
   );
 }
@@ -85,6 +88,7 @@ function Tutor({ course }: { course: Course }) {
       { text: string; focus?: Focus; pin?: Passage; fresh: boolean }
     >(),
   );
+  const attachment = focus ? { title: focus.text, name: focus.text } : pin;
   const reason = !status
     ? ""
     : !status.enabled
@@ -401,7 +405,7 @@ function Tutor({ course }: { course: Course }) {
               disabled={busy}
               onClick={() => setSheet({ kind: "history" })}
             >
-              <History size={16} />
+              <History className="icon-tool" />
               {t("History", "历史")}
             </button>
             <button
@@ -409,7 +413,7 @@ function Tutor({ course }: { course: Course }) {
               disabled={busy || home}
               onClick={() => changeThread(blank())}
             >
-              <Plus size={16} />
+              <Plus className="icon-tool" />
               {t("New chat", "新对话")}
             </button>
           </div>
@@ -418,7 +422,7 @@ function Tutor({ course }: { course: Course }) {
       <div className="oh-center">
         {home ? (
           <div className="oh-intro">
-            <StudyDesk />
+            <span className="oh-desk scene-art" data-art="desk" aria-hidden />
             <h2>
               {t("What didn’t click in class?", "课堂上，哪里还没想明白？")}
             </h2>
@@ -471,8 +475,8 @@ function Tutor({ course }: { course: Course }) {
                 </div>
                 <div className="oh-answer" aria-busy={!r.answer && !r.error}>
                   <div className="oh-byline">
-                    <Pencil size={16} />
-                    Office Hours · AI <span role="status">{r.stage}</span>
+                    <Pencil className="icon-tool" />
+                    Office Hours · AI <Feedback as="span">{r.stage}</Feedback>
                   </div>
                   {r.parts.map((p, i) => (
                     <Explanation
@@ -485,12 +489,16 @@ function Tutor({ course }: { course: Course }) {
                     />
                   ))}
                   {r.error && (
-                    <p role="alert">
+                    <Feedback as="p" tone="error">
                       {problem(r.error, t)}{" "}
-                      <button className="text-action" disabled={busy} onClick={() => edit(r)}>
+                      <button
+                        className="text-action"
+                        disabled={busy}
+                        onClick={() => edit(r)}
+                      >
                         {t("Edit question", "重新编辑")}
                       </button>
-                    </p>
+                    </Feedback>
                   )}
                   {r.answer && (
                     <footer>
@@ -546,32 +554,40 @@ function Tutor({ course }: { course: Course }) {
           }}
         >
           {!home && !atEnd && (
-            <button className="button compact oh-down" type="button" onClick={goEnd}>
-              <ArrowDown size={14} />
+            <button
+              className="button compact oh-down"
+              type="button"
+              onClick={goEnd}
+            >
+              <ArrowDown className="icon-inline" />
               {t("Latest", "最新")}
             </button>
           )}
           <div className="oh-box">
-            {(pin || focus) && (
-              <div className="oh-attach">
-                <span title={focus?.text || pin?.text}>
-                  {focus?.text || pin?.name}
-                </span>
-                <button
-                  className="button compact icon-only quiet"
-                  type="button"
-                  aria-label={t("Remove", "移除")}
-                  onClick={() => {
-                    setFocus(undefined);
-                    setPin(undefined);
-                    focusInput();
-                  }}
-                >
-                  <X size={16} />
-                </button>
-              </div>
-            )}
-            <textarea
+            <SlideSlot>
+              {attachment ? (
+                <div className="oh-attach">
+                  <FullName
+                    compact
+                    name={attachment.title}
+                    display={attachment.name}
+                  />
+                  <button
+                    className="button compact icon-only quiet"
+                    type="button"
+                    aria-label={t("Remove", "移除")}
+                    onClick={() => {
+                      setFocus(undefined);
+                      setPin(undefined);
+                      focusInput();
+                    }}
+                  >
+                    <X className="icon-tool" />
+                  </button>
+                </div>
+              ) : null}
+            </SlideSlot>
+            <TextArea
               ref={input}
               rows={home ? 3 : 2}
               maxLength={1600}
@@ -612,7 +628,7 @@ function Tutor({ course }: { course: Course }) {
                 disabled={busy}
                 onClick={() => setSheet({ kind: "find" })}
               >
-                <Search size={16} />
+                <Search className="icon-tool" />
                 {t("Find a source", "查课程资料")}
               </button>
               {!home && !focus && (
@@ -637,20 +653,24 @@ function Tutor({ course }: { course: Course }) {
                   disabled={!ready || !text.trim()}
                 >
                   {t("Send", "发送")}
-                  <ArrowUp size={16} />
+                  <ArrowUp className="icon-tool" />
                 </button>
               )}
             </div>
           </div>
-          {notice && <div role="status">{notice}</div>}
+          {notice && <Feedback>{notice}</Feedback>}
           <div id="oh-consent">
             {failed ? (
-              <span role="alert">
+              <Feedback as="span" tone="error">
                 {t("Cannot load course.", "课程加载失败。")}{" "}
-                <button className="button" type="button" onClick={() => retry(revision + 1)}>
+                <button
+                  className="button"
+                  type="button"
+                  onClick={() => retry(revision + 1)}
+                >
                   {t("Retry", "重试")}
                 </button>
-              </span>
+              </Feedback>
             ) : !status ? (
               t("Preparing sources…", "正在准备资料…")
             ) : !status.available ? (
@@ -693,7 +713,7 @@ function Tutor({ course }: { course: Course }) {
                 ][i];
                 return (
                   <button key={en} title={q} onClick={() => fill(q)}>
-                    <Icon size={22} />
+                    <Icon className="icon-title" />
                     <b>{concept}</b>
                     <span>
                       {
@@ -714,7 +734,7 @@ function Tutor({ course }: { course: Course }) {
           </section>
         )}
       </div>
-      {!busy && !sheet && <SelectionMenu onFocus={useFocus} />}
+      <SelectionMenu active={!busy && !sheet} onFocus={useFocus} />
       {sheet && (
         <OfficeSheet
           sheet={sheet}

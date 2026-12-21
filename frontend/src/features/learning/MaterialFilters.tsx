@@ -1,6 +1,8 @@
+import { PaperLayer } from "../../shared/ui/design/PaperLayer";
+import { Select } from "../../shared/ui/design/Fields";
 import { useMaterialLabel } from "./materialLanguage";
 import { useLanguage } from "../../shared/ui/Language";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { X } from "lucide-react";
 import type { LibraryPage, LibraryQuery } from "../../shared/api";
 import { dismiss } from "../../shared/ui/dismiss";
@@ -70,11 +72,6 @@ export function MaterialFilters({
   const work = query.view === "work";
   const modal = useRef<HTMLDialogElement>(null);
   const close = () => dismiss(modal.current, onClose);
-  useLayoutEffect(() => {
-    const dialog = modal.current!;
-    dialog.showModal();
-    return () => dialog.close();
-  }, []);
   const local = useMaterialLabel();
   const title = work
     ? t("Filter submissions", "筛选提交情况")
@@ -91,7 +88,7 @@ export function MaterialFilters({
     return (
       <label>
         {local(label)}
-        <select
+        <Select
           value={value}
           aria-label={local(label)}
           onChange={(e) => setDraft({ ...draft, [name]: e.target.value })}
@@ -104,33 +101,32 @@ export function MaterialFilters({
           {!Object.hasOwn(options, value) && (
             <option value={value}>{value} (unavailable)</option>
           )}
-        </select>
+        </Select>
       </label>
     );
   }
 
   return (
-    <dialog
+    <PaperLayer
       className="panel organize-dialog material-filters"
       ref={modal}
       aria-label={title}
-      onCancel={(event) => {
-        event.preventDefault();
-        close();
-      }}
+      onDismiss={close}
     >
       <header>
         <h2>{title}</h2>
         <button className="button icon-only quiet" aria-label={t("Close", "关闭")} onClick={close}>
-          <X size={17} />
+          <X className="icon-tool" />
         </button>
       </header>
       <form
         className="organize-scroll"
         onSubmit={(event) => {
           event.preventDefault();
-          if (facets.some((key) => draft[key] !== query[key])) apply(draft);
-          close();
+          void dismiss(modal.current, () => {
+            if (facets.some((key) => draft[key] !== query[key])) apply(draft);
+            onClose();
+          });
         }}
       >
         <div className="organize-grid">
@@ -210,6 +206,6 @@ export function MaterialFilters({
           </div>
         </div>
       </form>
-    </dialog>
+    </PaperLayer>
   );
 }

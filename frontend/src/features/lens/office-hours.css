@@ -12,7 +12,7 @@
 .office-hours .page-heading {
   margin: 0;
   flex: none;
-  --page-art: url("../../shared/ui/design/art/book-open.svg");
+  --page-art: var(--art-open-book);
 }
 .office-hours .page-heading h1 {
   font-family: var(--font-display);
@@ -39,8 +39,8 @@
 }
 .oh-log:focus-visible,
 .oh-prose:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 1px;
+  outline: var(--control-focus-ring);
+  outline-offset: var(--focus-tight);
 }
 .oh-center {
   width: min(100%, var(--form-width));
@@ -81,11 +81,11 @@
 }
 .oh-box {
   position: relative;
-  background: var(--grain), var(--paper);
+  background: var(--desk-composer);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--field-border);
+  border: var(--stroke-fine) solid var(--field-border);
   border-radius: var(--corner-page);
-  box-shadow: var(--shadow-sheet);
+  box-shadow: var(--scene-stack);
 }
 .oh-box::after {
   content: "";
@@ -95,25 +95,19 @@
   width: 40px;
   height: 52px;
   pointer-events: none;
-  background: var(--clip) center/contain no-repeat;
+  background: var(--scene-clip);
 }
 .oh-box:focus-within {
-  border-color: var(--focus);
+  outline: var(--control-focus-ring);
+  outline-offset: var(--control-focus-offset);
 }
 .oh-box textarea {
-  display: block;
-  font: inherit;
   resize: none;
-  width: 100%;
-  line-height: var(--leading);
-  border: none;
-  outline: 0;
-  box-shadow: none;
-  padding: var(--space-1) 44px var(--space-1) var(--space-1);
-  background: none;
-  color: var(--ink);
+  padding-inline-end: var(--field-large-height);
 }
 .oh-controls {
+  border-top: var(--scene-rule);
+  padding-top: var(--space-2);
   margin-top: var(--space-2);
   flex-wrap: nowrap;
 }
@@ -128,11 +122,6 @@
   gap: var(--space-1);
   font-size: var(--type-control);
 }
-.oh-controls input {
-  width: auto;
-  margin: 0;
-  accent-color: var(--action);
-}
 .oh-compose #oh-consent,
 .oh-compose [role="status"] {
   text-align: center;
@@ -143,9 +132,10 @@
 }
 .oh-attach {
   flex-wrap: nowrap;
-  padding-right: 40px;
+  padding-right: var(--space-10);
 }
-.oh-attach span {
+.oh-attach .full-name strong {
+  font-weight: inherit;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -167,14 +157,14 @@
 }
 .oh-start button {
   color: var(--ink);
-  border: 1px solid var(--border);
+  border: var(--surface-divider);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   text-align: left;
   align-content: center;
   gap: var(--space-2);
-  background: var(--grain), var(--paper);
+  background: var(--surface-paper);
   border-radius: var(--corner-note);
   border-color: var(--border);
   box-shadow: var(--shadow-note);
@@ -234,30 +224,30 @@
   margin-top: var(--space-6);
 }
 .oh-question {
-  background: var(--grain), var(--note);
+  background: var(--desk-draft);
   padding: var(--space-3) var(--space-4);
   justify-self: end;
   max-width: 88%;
-  font-weight: 600;
+  font-weight: var(--weight-emphasis);
   white-space: pre-wrap;
-  border: 1px solid var(--border);
+  border: var(--surface-divider);
   border-radius: var(--corner-note);
   box-shadow: var(--shadow-note);
 }
 .oh-question q,
 .oh-question small {
   display: block;
-  font-weight: 400;
+  font-weight: var(--weight-body);
   color: var(--muted);
   font-size: var(--type-control);
   margin-bottom: var(--space-1);
 }
 .oh-answer {
   background:
-    var(--holes), var(--margin), var(--ruling), var(--grain), var(--paper);
+    var(--desk-answer);
   padding: var(--space-4) var(--space-5) var(--space-2)
     calc(var(--space-6) + var(--space-3));
-  border: 1px solid var(--border);
+  border: var(--surface-divider);
   border-radius: var(--corner-page);
   box-shadow: var(--shadow-paper);
   font-size: var(--type-body);
@@ -266,7 +256,7 @@
 .oh-byline,
 .oh-label {
   color: var(--core-ink);
-  font-weight: 650;
+  font-weight: var(--weight-strong);
   font-size: var(--type-control);
 }
 .oh-part {
@@ -296,7 +286,7 @@
 }
 .oh-prose blockquote {
   margin: var(--space-2);
-  font-weight: 650;
+  font-weight: var(--weight-strong);
 }
 .oh-prose::selection,
 .oh-prose ::selection {
@@ -314,7 +304,7 @@
 .oh-table :is(th, td) {
   text-align: left;
   padding: var(--space-2);
-  border: 1px solid var(--ink-rule);
+  border: var(--stroke-fine) solid var(--ink-rule);
 }
 .oh-refs {
   gap: var(--space-1);
@@ -322,14 +312,14 @@
 .oh-refs button {
   overflow-wrap: anywhere;
   color: var(--focus);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   font-size: var(--type-caption);
   max-width: 100%;
   min-height: 24px;
   text-align: left;
 }
 .oh-answer footer {
-  border-top: 1px dashed var(--border);
+  border-top: var(--stroke-fine) dashed var(--border);
   justify-content: space-between;
   color: var(--muted);
   font-size: var(--type-caption);
@@ -364,41 +354,33 @@
   display: flex;
   flex-direction: column;
   padding: 0;
-  max-width: 94vw;
   width: 720px;
-  height: min(82dvh, 720px);
-  margin: auto;
-  color: var(--ink);
-  background: var(--grain), var(--paper);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-modal);
-  border-radius: var(--corner-page);
-}
-.oh-sheet::backdrop {
-  background: var(--backdrop);
-}
-.oh-sheet header {
-  padding: var(--space-3) var(--space-4);
-  border-bottom: 1px solid var(--border);
 }
 .oh-sheet header h2 {
-  font: var(--type-section);
   margin: 0 auto 0 0;
 }
+.oh-pages {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: clip;
+}
 .oh-scroll {
+  grid-area: 1 / 1;
   overflow: auto;
   min-height: 0;
   padding: var(--space-4);
   overflow-wrap: anywhere;
-  flex: 1;
+}
+.oh-original {
+  isolation: isolate;
+  background: var(--layer-face);
 }
 .oh-sheet .oh-result {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   text-align: left;
-  border: 0;
-  border-bottom: 1px solid var(--border);
-  background: none;
   padding: var(--space-3);
   width: 100%;
 }
@@ -417,7 +399,7 @@
   padding: var(--space-3);
   line-height: var(--leading);
 }
-.oh-sheet input[type="search"] {
+.oh-sheet .field-search {
   width: 100%;
   margin-bottom: var(--space-3);
 }
@@ -426,11 +408,10 @@
 }
 .oh-original h3 {
   font: inherit;
-  font-weight: 650;
+  font-weight: var(--weight-strong);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .oh-turn,
-  .oh-select {
+  .oh-turn {
     animation: saidtwice-rise var(--motion-content) var(--motion-enter);
   }
   .oh-part {

@@ -6,9 +6,9 @@
 .graph-main .daylight .atlas-world button.atlas-heading {
   transform: none;
   display: flex;
-  gap: 7px;
+  gap: var(--space-2);
   height: 56px;
-  border-bottom: 1px solid color-mix(in srgb, var(--tone) 20%, transparent);
+  border-bottom: var(--stroke-fine) solid color-mix(in srgb, var(--tone) 20%, transparent);
   border-radius: 0;
   text-shadow: none;
 }
@@ -24,7 +24,7 @@
   i:is([data-emphasis="exam"], [data-emphasis="E3"]) {
   width: 15px;
   height: 15px;
-  box-shadow: inset 0 0 0 2px var(--paper);
+  box-shadow: var(--shadow-paper-edge);
 }
 .daylight
   .atlas-world
@@ -55,7 +55,7 @@
 }
 .daylight .wire:not(.current, .muted) {
   opacity: 0.47;
-  stroke-width: 1.1;
+  stroke-width: var(--map-wire-light);
   stroke-dasharray: none;
 }
 .graph-main .atlas-key button:not(.open-review) + .open-review {
@@ -84,19 +84,19 @@
 .atlas-surface:not(.daylight)
   .graph-node:is(:hover, :focus-visible, .selected)
   .review-mark {
-  outline: 2px solid var(--ocean-ink);
-  outline-offset: 4px;
-  border-radius: 50%;
+  outline: var(--focus-ring-map);
+  outline-offset: var(--focus-wide);
+  border-radius: var(--corner-circle);
 }
 .graph-main .atlas-key button.open-review {
   color: color-mix(in srgb, var(--mark-color) 78%, var(--ocean-ink));
   background: color-mix(in srgb, var(--mark-color) 7%, transparent);
-  border: 1px solid color-mix(in srgb, var(--mark-color) 32%, transparent);
-  border-radius: 6px;
-  gap: 6px;
-  padding-inline: 9px 6px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
+  border: var(--stroke-fine) solid color-mix(in srgb, var(--mark-color) 32%, transparent);
+  border-radius: var(--corner-row);
+  gap: var(--space-1-5);
+  padding-inline: var(--space-2-5) var(--space-1-5);
+  font-variant-numeric: var(--number-style);
+  font-weight: var(--weight-emphasis);
 }
 .graph-main .atlas-key button.open-review:is(:hover, :focus-visible) {
   border-color: var(--mark-color);
@@ -105,7 +105,7 @@
 .graph-inspector-body .concept-title {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1-5);
   flex-wrap: wrap;
 }
 .graph-inspector-body .concept-title h2 {
@@ -118,20 +118,20 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .review-title {
   justify-content: space-between;
 }
 .review-title strong {
-  font-size: 16px;
+  font-size: var(--type-reading);
   flex: 1 1 180px;
 }
 .depth-name {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--type-caption);
+  font-weight: var(--weight-emphasis);
   white-space: nowrap;
-  margin-right: 6px;
+  margin-right: var(--space-1-5);
   color: var(--muted);
 }
 .depth-name[data-depth="exam"] {
@@ -146,113 +146,94 @@
   padding: 0;
 }
 .study-dialog:has(> .review-scroll, .original-copy) > header {
-  border-bottom: 1px solid var(--border);
-  padding: 12px 20px;
+  border-bottom: var(--surface-divider);
+  padding: var(--space-3) var(--space-5);
   margin: 0;
 }
 .review-scroll,
 .original-copy {
   max-height: calc(86dvh - 62px);
   overflow: auto;
-  padding: 0 22px;
+  padding: 0 var(--space-5-5);
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
 }
 .original-copy {
-  padding-block: 18px;
+  padding-block: var(--space-4-5);
 }
 .original-copy p {
   white-space: pre-line;
 }
 .review-scroll article {
-  padding: 18px 0;
+  padding: var(--space-4-5) 0;
 }
 .review-scroll article + article,
 .review-quote {
-  border-top: 1px solid var(--border);
+  border-top: var(--surface-divider);
 }
 .review-quote {
-  margin-top: 14px;
-  padding-top: 12px;
+  margin-top: var(--space-3-5);
+  padding-top: var(--space-3);
 }
 .review-scroll article p,
 .study-dialog .original-copy p {
   color: var(--ink);
-  font-size: 14px;
-  line-height: 1.6;
-  margin: 10px 0;
+  font-size: var(--type-body);
+  line-height: var(--type-reading-leading);
+  margin: var(--space-2-5) 0;
 }
 .review-scroll article p.review-prompt {
   color: var(--muted);
 }
 .review-actions {
-  margin-top: 12px;
+  margin-top: var(--space-3);
 }
 .review-actions a,
 .review-quote a {
   color: var(--action);
-  font-size: 13px;
+  font-size: var(--type-control);
   white-space: normal;
 }
 .guided-lesson {
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: var(--type-body);
+  line-height: var(--type-reading-leading);
   overflow-wrap: anywhere;
 }
 .guided-lesson h3 {
-  font-size: 15px;
-  line-height: 1.4;
-  margin: 18px 0 6px;
+  font-size: var(--type-emphasis);
+  line-height: var(--leading-label);
+  margin: var(--space-4-5) 0 var(--space-1-5);
 }
 .guided-lesson small {
   color: var(--muted);
-  font-weight: 400;
-  margin-inline-start: 4px;
+  font-weight: var(--weight-body);
+  margin-inline-start: var(--space-1);
 }
 .guided-lesson p {
-  margin: 6px 0 10px;
+  margin: var(--space-1-5) 0 var(--space-2-5);
 }
 .guided-exercise {
-  border-top: 1px solid var(--border);
-  margin-top: 16px;
-}
-.guided-exercise input {
-  width: 100%;
-  display: block;
-  accent-color: var(--action);
-  min-height: 30px;
+  border-top: var(--surface-divider);
+  margin-top: var(--space-4);
 }
 .option-list {
   display: grid;
-  gap: 6px;
-  margin: 12px 0;
+  gap: var(--space-1-5);
+  margin: var(--space-3) 0;
 }
-.guided-lesson .option-list button {
+.option-list label {
   display: flex;
-  text-align: left;
-  align-items: baseline;
-  gap: 10px;
-  padding: 10px 12px;
-  white-space: normal;
-  border: 1px solid var(--border);
-  height: auto;
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.45;
-  background: var(--paper);
-  color: var(--ink);
-  border-radius: 6px;
-}
-.guided-lesson .option-list button:is([aria-pressed="true"], :hover) {
-  background: color-mix(in srgb, var(--action) 7%, var(--paper));
-  border-color: var(--action);
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font: var(--field-font);
 }
 .guide-response {
   block-size: 6.6em;
   overflow: auto;
   overscroll-behavior: contain;
-  margin: 10px 0;
+  margin: var(--space-2-5) 0;
   color: var(--muted);
 }
 .guide-response b,
@@ -261,15 +242,15 @@
 }
 
 .graph-inspector-body .guided-lesson p {
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: var(--type-body);
+  line-height: var(--type-reading-leading);
 }
 .graph-inspector-body .concept-title {
-  margin-bottom: 10px;
+  margin-bottom: var(--space-2-5);
 }
 .graph-inspector-body .concept-title h2 {
   margin-right: auto;
-  line-height: 1.3;
+  line-height: var(--leading-subheading);
 }
 .daylight .atlas-world .graph-node:is(:hover, :focus-visible) i {
   outline: none;
@@ -280,23 +261,23 @@
   padding-top: 0;
 }
 .review-scroll article .review-prompt {
-  font-weight: 600;
+  font-weight: var(--weight-emphasis);
 }
 
 .graph-main .daylight .atlas-world .atlas-heading:has(.lane-question) {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   grid-template-rows: 41px 40px;
-  gap: 3px 7px;
+  gap: var(--space-1) var(--space-2);
   height: 96px;
   align-content: center;
 }
 .lane-question {
   align-self: start;
   grid-column: 1/-1;
-  font-weight: 400;
-  font-size: 13px;
-  line-height: 1.42;
+  font-weight: var(--weight-body);
+  font-size: var(--type-control);
+  line-height: var(--leading-label);
   white-space: normal;
   overflow-wrap: anywhere;
   display: -webkit-box;
@@ -307,11 +288,11 @@
 }
 @container (max-width:490px) {
   .atlas-key:has(.open-review) {
-    padding-inline: 4px;
-    gap: 1px;
+    padding-inline: var(--space-1);
+    gap: var(--space-hairline);
   }
   .graph-main .atlas-key button.open-review {
-    padding-inline: 7px;
-    gap: 5px;
+    padding-inline: var(--space-2);
+    gap: var(--space-1-5);
   }
 }

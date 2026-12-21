@@ -1,3 +1,4 @@
+import { Input, TextArea } from "../../shared/ui/design/Fields";
 import { useLanguage } from "../../shared/ui/Language";
 import { useEffect, useState, type FormEvent } from "react";
 import type { Exam, ExamInput } from "../../shared/api";
@@ -65,7 +66,7 @@ export function ExamSettingsPanel({
       <form onSubmit={submit}>
         <label>
           {t("Title", "标题")}
-          <input
+          <Input
             required
             disabled={exam?.origin === "canvas_quiz"}
             maxLength={240}
@@ -76,7 +77,7 @@ export function ExamSettingsPanel({
         </label>
         <label>
           {t("Date and time", "日期和时间")}
-          <input
+          <Input
             type="datetime-local"
             disabled={exam?.origin === "canvas_quiz"}
             value={date}
@@ -85,7 +86,7 @@ export function ExamSettingsPanel({
         </label>
         <label>
           {t("Format", "考试形式")}
-          <input
+          <Input
             value={format}
             onChange={(event) => setFormat(event.target.value)}
             placeholder={t("Unknown until confirmed", "待确认")}
@@ -93,7 +94,7 @@ export function ExamSettingsPanel({
         </label>
         <label>
           {t("Permitted aids", "允许使用的资料")}
-          <input
+          <Input
             value={aids}
             onChange={(event) => setAids(event.target.value)}
             placeholder={t("Unknown until confirmed", "待确认")}
@@ -101,7 +102,7 @@ export function ExamSettingsPanel({
         </label>
         <label>
           {t("Scope note", "范围说明")}
-          <textarea
+          <TextArea
             rows={2}
             value={scope}
             onChange={(event) => setScope(event.target.value)}
@@ -110,7 +111,7 @@ export function ExamSettingsPanel({
         </label>
         <label>
           {t("Rules source", "规则来源")}
-          <textarea
+          <TextArea
             rows={2}
             value={source}
             onChange={(event) => setSource(event.target.value)}

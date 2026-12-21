@@ -1,10 +1,12 @@
+import { afterPopoverExit } from "../shared/ui/dismiss";
+import { Feedback } from "../shared/ui/design/Information";
 import { CanvasActivityProvider, useCanvasWake } from "../shared/ui/CanvasActivity";
 import { useWorkspaceCourses } from "./useWorkspaceCourses";
 import { FullName } from "../shared/ui/FullName";
 import { MapLanguage } from "../shared/ui/MapLanguage";
 import { LanguageProvider, useLanguage } from "../shared/ui/Language";
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Navigate, NavLink, Route, Routes, useLocation } from "react-router";
+import { Navigate, NavLink, Route, Routes, useLocation, useNavigate } from "react-router";
 import {
   BookOpen,
   ClipboardCheck,
@@ -28,6 +30,11 @@ import "../shared/ui/motion.css";
 import "../shared/ui/indicators.css";
 import "../shared/ui/design/notebook.css";
 import "../shared/ui/design/buttons.css";
+import "../shared/ui/design/controls.css";
+import "../shared/ui/design/components.css";
+import "../shared/ui/design/details.css";
+import "../shared/ui/design/scenes.css";
+import { ConfirmationProvider } from "../shared/ui/design/Confirmation";
 
 const KnowledgeGraphPage = lazy(() =>
   import("../features/knowledge/KnowledgeGraphPage").then((module) => ({
@@ -105,7 +112,9 @@ export function App() {
   return (
     <LanguageProvider>
       <CanvasActivityProvider>
-        <Workspace />
+        <ConfirmationProvider>
+          <Workspace />
+        </ConfirmationProvider>
       </CanvasActivityProvider>
     </LanguageProvider>
   );
@@ -122,6 +131,7 @@ function Workspace() {
   }, []);
   const { t } = useLanguage();
   const location = useLocation();
+  const navigate = useNavigate();
   const {
     selected,
     activeCourse,
@@ -147,17 +157,13 @@ function Workspace() {
               popoverTarget="course-navigation"
               aria-label={t("Navigation menu", "导航菜单")}
             >
-              <Menu size={21} />
+              <Menu className="icon-prominent" />
             </button>
           )}
         </div>
         <div
           id="course-navigation"
           popover={mobile ? "auto" : undefined}
-          onClick={(event) => {
-            if (mobile && (event.target as Element).closest("a"))
-              event.currentTarget.hidePopover();
-          }}
         >
           {groups.map((group, index) => (
             <nav
@@ -191,8 +197,17 @@ function Workspace() {
                     `nav-link ${isActive ? "active" : ""}`
                   }
                   to={href}
+                  onClick={(event) => {
+                    if (!mobile || event.button !== 0 || event.metaKey ||
+                        event.ctrlKey || event.altKey || event.shiftKey) return;
+                    const menu = event.currentTarget.closest<HTMLElement>("[popover]");
+                    if (!menu?.matches(":popover-open")) return;
+                    event.preventDefault();
+                    menu.hidePopover();
+                    afterPopoverExit(menu, () => navigate(href));
+                  }}
                 >
-                  <Icon size={17} />
+                  <Icon className="icon-tool" />
                   <span>{t(title, zh)}</span>
                 </NavLink>
               ))}
@@ -207,14 +222,14 @@ function Workspace() {
           key={location.pathname}
         >
           {courseError && (
-            <div className="error-banner" role="alert">
+            <Feedback tone="error" className="error-banner">
               {t("Cannot load courses", "无法加载课程")} · {courseError}{" "}
               <button className="button" type="button" onClick={refreshCourses}>
                 {t("Retry", "重试")}
               </button>
-            </div>
+            </Feedback>
           )}
-          <Suspense fallback={<p role="status">{t("Loading…", "加载中…")}</p>}>
+          <Suspense fallback={<Feedback as="p" tone="loading">{t("Loading…", "加载中…")}</Feedback>}>
             <MapLanguage
               course={
                 [

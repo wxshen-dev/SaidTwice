@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { Feedback } from "../../shared/ui/design/Information";
+import { Select, TextArea } from "../../shared/ui/design/Fields";
+import { useId, useState } from "react";
 import {
   api,
   type DiscussionQuestion,
@@ -40,6 +42,8 @@ export function DiscussionPanel({
 }) {
   const { t } = useLanguage(),
     confirmSend = useConfirmSend();
+  const uploadError = useId();
+  const [fileError, setFileError] = useState("");
   const [text, setText] = useState(""),
     [image, setImage] = useState<string | null>(null),
     [error, setError] = useState(""),
@@ -56,7 +60,7 @@ export function DiscussionPanel({
       file.size > 4 * 1024 * 1024 ||
       !["image/png", "image/jpeg"].includes(file.type)
     ) {
-      setError(
+      setFileError(
         t(
           "Choose a PNG or JPEG up to 4 MB.",
           "请选择不超过 4 MB 的 PNG 或 JPEG。",
@@ -64,12 +68,13 @@ export function DiscussionPanel({
       );
       return;
     }
+    setFileError("");
     setError("");
     setSnapshot(snapshot ?? segments);
     const reader = new FileReader();
     reader.onload = () => setImage(String(reader.result));
     reader.onerror = () =>
-      setError(t("Could not read the screenshot.", "无法读取截图。"));
+      setFileError(t("Could not read the screenshot.", "无法读取截图。"));
     reader.readAsDataURL(file);
   }
   async function send() {
@@ -90,10 +95,10 @@ export function DiscussionPanel({
       .filter(Boolean)
       .join(" · ");
     if (
-      !confirmSend(
+      !(await confirmSend(
         lecture.provider,
         scope + "\n" + turns.map((x) => x.text.slice(0, 90)).join("\n"),
-      )
+      ))
     )
       return;
     setBusy(true);
@@ -120,9 +125,9 @@ export function DiscussionPanel({
   }
   if (lecture.status === "ended" && !answers.length) {
     return (
-      <p role="status">
+      <Feedback as="p">
         {t("No discussion was saved for this session.", "本节课没有保存讨论。")}
-      </p>
+      </Feedback>
     );
   }
   return (
@@ -136,7 +141,7 @@ export function DiscussionPanel({
       <div className="class-compose">
         {lecture.status !== "ended" && (
           <>
-            <textarea
+            <TextArea
               rows={3}
               disabled={busy}
               value={text}
@@ -167,6 +172,7 @@ export function DiscussionPanel({
                   className="button"
                   disabled={busy}
                   onClick={() => {
+                    setFileError("");
                     setImage(null);
                     if (!text) setSnapshot(null);
                   }}
@@ -180,6 +186,8 @@ export function DiscussionPanel({
                 {t("Screenshot", "截图")}
                 <input
                   type="file"
+                  aria-invalid={!!fileError}
+                  aria-describedby={fileError ? uploadError : undefined}
                   disabled={busy}
                   accept="image/png,image/jpeg"
                   onChange={(e) => {
@@ -219,12 +227,21 @@ export function DiscussionPanel({
             </div>
           </>
         )}
-        {error && <p role="alert">{error}</p>}
+        {fileError && (
+          <Feedback as="p" id={uploadError} tone="error">
+            {fileError}
+          </Feedback>
+        )}
+        {error && (
+          <Feedback as="p" tone="error">
+            {error}
+          </Feedback>
+        )}
         {selected && (
           <article key={selected.id} className="motion-fade">
             <div className="study-row">
               {answers.length > 1 ? (
-                <select
+                <Select
                   value={selected.id}
                   aria-label={t("Past questions", "历史问题")}
                   onChange={(e) => setChoice(Number(e.target.value))}
@@ -235,7 +252,7 @@ export function DiscussionPanel({
                       {q.question_text}
                     </option>
                   ))}
-                </select>
+                </Select>
               ) : (
                 <small>{selected.question_text}</small>
               )}

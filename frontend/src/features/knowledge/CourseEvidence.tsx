@@ -33,15 +33,15 @@ export function useEvidenceLabels() {
   };
 }
 
-export const marks = {
-  E3: "★★★",
-  E2: "★★",
-  E1: "★",
-  exam: "☆☆☆",
-  discussion: "☆☆",
-  rubric: "◇",
-  reading: "☆",
-  E0: "",
+export const evidenceStars = {
+  E3: 3,
+  E2: 2,
+  E1: 1,
+  exam: 3,
+  discussion: 2,
+  rubric: 0,
+  reading: 1,
+  E0: 0,
 };
 
 export function CourseEvidence({ node }: { node: GraphNode }) {

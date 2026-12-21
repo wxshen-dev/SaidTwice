@@ -1,3 +1,6 @@
+import { EmptyState, Feedback } from "../../shared/ui/design/Information";
+import { PageHeader } from "../../shared/ui/PageHeading";
+import { Tabs } from "../../shared/ui/design/Tabs";
 import { useCanvasRevision } from "../../shared/ui/CanvasActivity";
 import { CanvasUpdates } from "../../shared/ui/CanvasUpdates";
 import { useEffect, useMemo, useState } from "react";
@@ -62,11 +65,11 @@ export function Today() {
   if (!data)
     return (
       <>
-        <header className="page-heading">
+        <PageHeader>
           <h1 lang="en">Today</h1>
-        </header>
+        </PageHeader>
         {failed ? (
-          <p role="alert">
+          <Feedback as="p" tone="error">
             {t("Couldn't load the schedule.", "无法加载日程。")}{" "}
             <button
               className="button"
@@ -77,9 +80,11 @@ export function Today() {
             >
               {t("Retry", "重试")}
             </button>
-          </p>
+          </Feedback>
         ) : (
-          <p role="status">{t("Loading schedule…", "正在加载日程…")}</p>
+          <Feedback as="p" tone="loading">
+            {t("Loading schedule…", "正在加载日程…")}
+          </Feedback>
         )}
       </>
     );
@@ -173,18 +178,18 @@ function Agenda({ data }: { data: AgendaPage }) {
   function sheet() {
     if (!courses.length)
       return (
-        <p className="agenda-empty">
+        <EmptyState as="p" variant="inline" className="agenda-empty">
           <Link to="/courses">{t("Add a course", "添加课程")} →</Link>
-        </p>
+        </EmptyState>
       );
     const common = { anchor, today, dates };
     if (view === "month") return <Month {...common} openDay={openDay} />;
     if (view === "term") {
       if (!term)
         return (
-          <p className="agenda-empty">
+          <EmptyState as="p" variant="inline" className="agenda-empty">
             {t("No dated events yet.", "还没有带日期的安排。")}
-          </p>
+          </EmptyState>
         );
       return (
         <Semester
@@ -206,7 +211,7 @@ function Agenda({ data }: { data: AgendaPage }) {
   }
   return (
     <>
-      <header className="page-heading agenda-heading">
+      <PageHeader className="agenda-heading">
         <h1 lang="en">Today</h1>
         <div className="agenda-range">
           <button
@@ -215,7 +220,7 @@ function Agenda({ data }: { data: AgendaPage }) {
             aria-label={t("Previous", "上一段")}
             onClick={() => go(view, previous)}
           >
-            <ChevronLeft size={18} />
+            <ChevronLeft className="icon-tool" />
           </button>
           <strong aria-live="polite" title={title}>
             {title}
@@ -226,7 +231,7 @@ function Agenda({ data }: { data: AgendaPage }) {
             aria-label={t("Next", "下一段")}
             onClick={() => go(view, next)}
           >
-            <ChevronRight size={18} />
+            <ChevronRight className="icon-tool" />
           </button>
           <button
             className="button agenda-reset"
@@ -244,7 +249,7 @@ function Agenda({ data }: { data: AgendaPage }) {
           heading={termTitle}
           choose={(id) => go(view, anchor, start, id)}
         />
-        <div
+        <Tabs
           className="agenda-scales"
           role="group"
           aria-label={t("Time range", "时间范围")}
@@ -254,16 +259,16 @@ function Agenda({ data }: { data: AgendaPage }) {
               {t(views[v][0], views[v][1])}
             </button>
           ))}
-        </div>
-      </header>
+        </Tabs>
+      </PageHeader>
       <CanvasUpdates labels={new Map(courses.map((c) => [c.id, c.label]))} />
       {data.truncated && (
-        <p role="alert">
+        <Feedback as="p" tone="error">
           {t(
             "Only the first 10,000 deadlines per course batch are shown.",
             "每批课程只显示最早的 10,000 个截止事项。",
           )}
-        </p>
+        </Feedback>
       )}
       <section className="agenda panel" aria-label={title} data-view={view}>
         <div

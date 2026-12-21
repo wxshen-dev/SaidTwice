@@ -1,3 +1,5 @@
+import { Feedback } from "../../shared/ui/design/Information";
+import { Input, Select, TextArea } from "../../shared/ui/design/Fields";
 import {useMapText} from "../../shared/ui/MapLanguage";
 import { useLanguage } from "../../shared/ui/Language";
 import { useEffect, useState, type FormEvent } from "react";
@@ -118,7 +120,7 @@ export function RouteEditor({
       <p>{t("At least two concepts required.", "至少选择两个概念。")}</p>
       <label>
         {t("Route to edit", "选择路线")}
-        <select
+        <Select
           value={routeId ?? ""}
           onChange={(event) =>
             load(
@@ -134,12 +136,12 @@ export function RouteEditor({
               {label(route.title)}
             </option>
           ))}
-        </select>
+        </Select>
       </label>
       <form onSubmit={(event) => void save(event)}>
         <label>
           {t("Route title", "路线标题")}
-          <input
+          <Input
             required
             maxLength={240}
             value={title}
@@ -148,7 +150,7 @@ export function RouteEditor({
         </label>
         <label>
           {t("Question or goal", "问题或目标")}
-          <textarea
+          <TextArea
             rows={2}
             maxLength={2000}
             value={question}
@@ -161,7 +163,7 @@ export function RouteEditor({
         {steps.map((step, index) => (
           <div className="route-edit-step" key={index}>
             <b>{index + 1}</b>
-            <select
+            <Select
               aria-label={t(
                 `Concept for step ${index + 1}`,
                 `第 ${index + 1} 步概念`,
@@ -178,8 +180,8 @@ export function RouteEditor({
                   {label(node.title)}
                 </option>
               ))}
-            </select>
-            <input
+            </Select>
+            <Input
               aria-label={`Guidance for step ${index + 1}`}
               placeholder={t("Reasoning guidance", "推理提示")}
               maxLength={4000}
@@ -248,9 +250,9 @@ export function RouteEditor({
         </div>
       </form>
       {error && (
-        <div role="alert" className="error">
+        <Feedback tone="error" className="error">
           {error}
-        </div>
+        </Feedback>
       )}
     </section>
   );

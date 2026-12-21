@@ -2,94 +2,93 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--space-2-5);
   flex-wrap: wrap;
 }
-.study-title-row select {
-  min-width: 0;
+.study-title-row .field-select {
   flex: 1 1 165px;
 }
 .study-title-row span {
-  font-size: 11px;
+  font-size: var(--type-micro);
   color: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  padding: 4px 6px;
+  border: var(--surface-divider);
+  border-radius: var(--corner-inset);
+  padding: var(--space-1) var(--space-1-5);
 }
 .study-summary {
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 .study-why-matters {
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: var(--type-reading);
+  line-height: var(--type-reading-leading);
 }
 .study-source-block {
-  border-top: 1px solid var(--border);
-  padding-top: 15px;
-  margin-top: 14px;
+  border-top: var(--surface-divider);
+  padding-top: var(--space-4);
+  margin-top: var(--space-3-5);
 }
 .study-source-block header {
   display: flex;
   align-items: center;
-  gap: 5px 12px;
+  gap: var(--space-1-5) var(--space-3);
   flex-wrap: wrap;
 }
 .study-source-block p {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 .study-source-block blockquote {
   max-height: 9.3em;
   overflow: auto;
 }
 .study-explanations {
-  border-top: 1px solid var(--border);
-  margin-top: 15px;
+  border-top: var(--surface-divider);
+  margin-top: var(--space-4);
 }
 .study-explanations details {
-  padding: 13px 0;
-  border-bottom: 1px solid var(--border);
+  padding: var(--space-3-5) 0;
+  border-bottom: var(--surface-divider);
 }
 .study-explanations summary {
-  font-weight: 700;
+  font-weight: var(--weight-heading);
   cursor: pointer;
 }
 .study-explanations p {
-  font-size: 13px;
-  margin: 10px 0;
+  font-size: var(--type-control);
+  margin: var(--space-2-5) 0;
 }
 .study-explanations .study-english {
-  padding: 10px;
+  padding: var(--space-2-5);
   background: var(--paper-shade);
 }
 .study-missing {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 .study-trap {
-  margin-top: 12px;
-  font-size: 12px;
+  margin-top: var(--space-3);
+  font-size: var(--type-caption);
 }
 .study-trap strong {
   color: var(--warning);
 }
 .study-trap p {
-  margin: 5px 0 0;
+  margin: var(--space-1-5) 0 0;
 }
 .study-context-panel h3 {
-  margin: 0 0 16px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--border);
-  font-size: 15px;
+  margin: 0 0 var(--space-4);
+  padding-bottom: var(--space-3-5);
+  border-bottom: var(--surface-divider);
+  font-size: var(--type-emphasis);
 }
 .study-context-panel > p,
 .study-context-panel > small {
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 .study-signal {
-  margin-bottom: 10px;
-  font-size: 12px;
+  margin-bottom: var(--space-2-5);
+  font-size: var(--type-caption);
 }
 .study-signal small,
 .study-signal strong {
@@ -97,14 +96,14 @@
 }
 .study-signal small {
   color: var(--warning);
-  margin-bottom: 7px;
+  margin-bottom: var(--space-2);
 }
 .study-signal p {
-  margin: 5px 0;
+  margin: var(--space-1-5) 0;
 }
 .study-signal blockquote {
-  margin: 6px 0;
-  padding: 8px;
+  margin: var(--space-1-5) 0;
+  padding: var(--space-2);
   background: var(--paper);
 }
 .study-evidence-title {
@@ -112,20 +111,20 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .study-evidence-title a {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--type-control);
+  font-weight: var(--weight-emphasis);
   color: var(--action);
 }
 .study-related {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 12px;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: var(--surface-divider);
+  font-size: var(--type-caption);
 }
 .study-related strong {
   color: var(--action);
@@ -136,7 +135,7 @@
 }
 .study-recall-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
 }
 
@@ -146,18 +145,14 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.study-card .study-title-row select,
-.study-card .study-explanation select {
+.study-card .study-title-row .field-select,
+.study-card .study-explanation .field-select {
   margin: 0;
-}
-.study-card .study-title-row select {
-  font-weight: 650;
-  font-size: 16px;
 }
 .study-card .study-source-block blockquote {
   padding: 0;
-  margin: 10px 0 0;
-  font-size: 14px;
+  margin: var(--space-2-5) 0 0;
+  font-size: var(--type-body);
 }
 .study-history {
   max-height: 320px;
@@ -166,7 +161,7 @@
 .study-related {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
-  line-height: 1.5;
+  line-height: var(--leading-copy);
 }
 .study-related:last-child {
   border: 0;
@@ -176,20 +171,19 @@
   margin-bottom: 0;
 }
 .study-layout .recall-form h3 {
-  margin: 0 0 14px;
+  margin: 0 0 var(--space-3-5);
 }
 .study-layout .recall-form label {
-  margin: 0 0 12px;
+  margin: 0 0 var(--space-3);
 }
 .study-layout .recall-form label:has(select) {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2-5);
   flex-wrap: wrap;
 }
-.study-layout .recall-form select {
+.study-layout .recall-form .field-select {
   margin: 0;
-  min-width: 0;
   flex: 1 1 146px;
 }
 .study-recall-actions {
@@ -198,14 +192,14 @@
 .recall-controls {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2-5);
   flex-wrap: wrap;
 }
 .study-layout .recall-controls label:has(select) {
   flex: 1 1 240px;
   margin: 0;
 }
-.study-layout .recall-controls select {
+.study-layout .recall-controls .field-select {
   flex: 1 1 126px;
 }
 .study-recall-actions {
@@ -217,8 +211,7 @@
   color: var(--action);
 }
 .study-card .study-why-matters .study-translation {
-  font: 400 var(--type-body)/var(--leading) var(--font-cn);
+  font: var(--weight-body) var(--type-body)/var(--leading) var(--font-cn);
 }
-.study-card .study-title-row select {font: var(--type-section)}
-.study-card .study-source-block {border-top: 1px dashed var(--rule)}
+.study-card .study-source-block {border-top: var(--surface-dashed)}
 .study-layout .recall-form {background-color: var(--paper-shade)}

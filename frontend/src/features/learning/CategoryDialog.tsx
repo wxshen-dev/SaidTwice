@@ -1,5 +1,9 @@
+import { FullName } from "../../shared/ui/FullName";
+import { Feedback } from "../../shared/ui/design/Information";
+import { PaperLayer } from "../../shared/ui/design/PaperLayer";
+import { Input, Select, TextArea } from "../../shared/ui/design/Fields";
 import { useLanguage } from "../../shared/ui/Language";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Folder, Plus, X, Pencil, LockKeyhole } from "lucide-react";
 import {
   api,
@@ -53,11 +57,6 @@ export function CategoryDialog({
   const [locked, setLocked] = useState(true);
   const assigning = panel === "assign";
   const close = () => dismiss(modal.current, onClose);
-  useLayoutEffect(() => {
-    const el = modal.current!;
-    el.showModal();
-    return () => el.close();
-  }, []);
   useEffect(() => {
     const ctl = new AbortController();
     api
@@ -109,14 +108,11 @@ export function CategoryDialog({
       : "Edit subcategory"
     : titles[screen];
   return (
-    <dialog
+    <PaperLayer
       ref={modal}
       className="panel organize-dialog"
       aria-label={title}
-      onCancel={(e) => {
-        e.preventDefault();
-        if (!busy) close();
-      }}
+      onDismiss={() => { if (!busy) close(); }}
     >
       <header>
         <h2>{title}</h2>
@@ -126,21 +122,21 @@ export function CategoryDialog({
           aria-label={t("Close", "关闭")}
           onClick={close}
         >
-          <X size={17} />
+          <X className="icon-tool" />
         </button>
       </header>
       {error && (
-        <p className="organize-note" role="alert">
+        <Feedback as="p" tone="error">
           {error}
-        </p>
+        </Feedback>
       )}
       {(busy || notice) && (
-        <p role="status" className="organize-note">
+        <Feedback as="p" tone={busy ? "loading" : "success"}>
           {busy || notice}
-        </p>
+        </Feedback>
       )}
       {!catalog && !error && (
-        <p role="status">{t("Loading categories…", "加载分类中…")}</p>
+        <Feedback as="p" tone="loading">{t("Loading categories…", "加载分类中…")}</Feedback>
       )}
       {catalog && (
         <div className="organize-scroll motion-fade" key={screen}>
@@ -153,7 +149,7 @@ export function CategoryDialog({
             >
               <label>
                 {t("Subcategory name", "子类名称")}
-                <input
+                <Input
                   name="name"
                   autoFocus
                   required
@@ -163,7 +159,7 @@ export function CategoryDialog({
               </label>
               <label>
                 {t("Parent group", "上级分组")}
-                <select
+                <Select
                   name="family"
                   defaultValue={editing === "new" ? "" : (editing.family ?? "")}
                 >
@@ -175,11 +171,11 @@ export function CategoryDialog({
                       {label}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
               <label>
                 {t("What belongs in this subcategory?", "哪些资料属于此类？")}
-                <textarea
+                <TextArea
                   name="definition"
                   required
                   maxLength={400}
@@ -218,15 +214,17 @@ export function CategoryDialog({
                       : null,
                     locked,
                   );
-                  onUpdate(true);
-                  close();
+                  await dismiss(modal.current, () => {
+                    onClose();
+                    onUpdate(true);
+                  });
                 });
               }}
             >
-              <h3>{source.title}</h3>
+              <FullName as="h3" compact name={source.title} />
               <label>
                 {t("Category for this item", "当前资料分类")}
-                <select
+                <Select
                   value={choice}
                   onChange={(e) => setChoice(e.target.value)}
                 >
@@ -253,7 +251,7 @@ export function CategoryDialog({
                       ))}
                     </optgroup>
                   )}
-                </select>
+                </Select>
               </label>
               <label className="organize-check">
                 <input
@@ -261,7 +259,7 @@ export function CategoryDialog({
                   checked={locked}
                   onChange={(e) => setLocked(e.target.checked)}
                 />
-                <LockKeyhole size={14} />
+                <LockKeyhole className="icon-inline" />
                 {t(
                   "Keep my choice when AI suggests changes",
                   "保留我的选择，不受 AI 建议影响",
@@ -269,7 +267,7 @@ export function CategoryDialog({
               </label>
               <div className="organize-actions">
                 <button className="button" type="button" onClick={() => setEditing("new")}>
-                  <Plus size={14} />
+                  <Plus className="icon-inline" />
                   {t("New subcategory", "新增子类")}
                 </button>
                 <button className="button primary" disabled={!!busy}>
@@ -281,7 +279,7 @@ export function CategoryDialog({
             <>
               <div className="category-intro">
                 <button className="button primary" onClick={() => setEditing("new")}>
-                  <Plus size={14} />
+                  <Plus className="icon-inline" />
                   {t("New subcategory", "新增子类")}
                 </button>
               </div>
@@ -291,11 +289,11 @@ export function CategoryDialog({
               {catalog.categories.map((c) => (
                 <button
                   key={c.id}
-                  className="category-edit-row"
+                  className="category-edit-row list-row"
                   onClick={() => setEditing(c)}
                   aria-label={"Edit " + c.name}
                 >
-                  <Folder size={17} />
+                  <Folder className="icon-tool" />
                   <span title={c.name}>
                     <strong>{c.name}</strong>
                     <small>
@@ -304,7 +302,7 @@ export function CategoryDialog({
                         : t("Multiple groups", "多个分组")}
                     </small>
                   </span>
-                  <Pencil size={14} />
+                  <Pencil className="icon-inline" />
                 </button>
               ))}
             </>
@@ -363,6 +361,6 @@ export function CategoryDialog({
           )}
         </div>
       )}
-    </dialog>
+    </PaperLayer>
   );
 }

@@ -1,5 +1,15 @@
+import { dismiss } from "../../shared/ui/dismiss";
+import { usePageTurn } from "../../shared/ui/usePageTurn";
+import { Pager } from "../../shared/ui/design/Reading";
+import { StudyDialog } from "../../shared/ui/StudyInputs";
+import {
+  Badge,
+  EmptyState,
+  Feedback,
+} from "../../shared/ui/design/Information";
+import { Input, Select, TextArea } from "../../shared/ui/design/Fields";
 import { PageHeading } from "../../shared/ui/PageHeading";
-import {useMapText} from "../../shared/ui/MapLanguage";
+import { useMapText } from "../../shared/ui/MapLanguage";
 import { useLanguage } from "../../shared/ui/Language";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link } from "react-router";
@@ -32,12 +42,13 @@ const claimLabel: Record<EvidenceRecord["claim_kind"], string> = {
 
 export function LensPage({ course }: { course: Course | null }) {
   const { t } = useLanguage();
-  const {label,prose}=useMapText();
+  const { label, prose } = useMapText();
 
   const [data, setData] = useState<LensData | null>(null);
   const [graph, setGraph] = useState<Graph | null>(null);
   const [level, setLevel] = useState("");
   const [offset, setOffset] = useState(0);
+  const pageTurn = usePageTurn(offset);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [revision, setRevision] = useState(0);
   const [error, setError] = useState("");
@@ -54,6 +65,7 @@ export function LensPage({ course }: { course: Course | null }) {
   const [rationale, setRationale] = useState("");
   const [evidenceLevel, setEvidenceLevel] =
     useState<ProfessorSignal["evidence_level"]>("E0");
+  const [adding, setAdding] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -96,7 +108,8 @@ export function LensPage({ course }: { course: Course | null }) {
 
   async function saveSignal(event: FormEvent) {
     event.preventDefault();
-    if (!course || !conceptId) return;
+    if (!course || !conceptId || busy) return;
+    const layer = event.currentTarget.closest("dialog");
     setBusy(true);
     setError("");
     setNotice("");
@@ -112,6 +125,7 @@ export function LensPage({ course }: { course: Course | null }) {
         rationale: rationale.trim(),
         evidence_level: evidenceLevel,
       });
+      await dismiss(layer, () => setAdding(false));
       setOffset(0);
       setLevel("");
       setSelectedId(result.id);
@@ -139,13 +153,15 @@ export function LensPage({ course }: { course: Course | null }) {
       <PageHeading
         course={course}
         title={t("Course evidence", "课程证据")}
-        action={<Link to="/lens">{t("Back to Office Hours", "返回课程答疑")}</Link>}
+        action={
+          <Link to="/lens">{t("Back to Office Hours", "返回课程答疑")}</Link>
+        }
       />
       {!course ? (
-        <section className="panel learning-empty">
+        <EmptyState className="panel learning-empty">
           <h2>{t("Choose a course first", "请先选择课程")}</h2>
           <Link to="/courses">{t("Open Courses", "打开课程")}</Link>
-        </section>
+        </EmptyState>
       ) : (
         <>
           {reference && (
@@ -156,22 +172,21 @@ export function LensPage({ course }: { course: Course | null }) {
               )}
             </div>
           )}
-          {error && (
-            <div className="error-banner" role="alert">
+          {error && !adding && (
+            <Feedback tone="error" className="error-banner">
               {error}
-              <button className="button" onClick={() => setRevision((value) => value + 1)}>
+              <button
+                className="button"
+                onClick={() => setRevision((value) => value + 1)}
+              >
                 {t("Retry", "重试")}
               </button>
-            </div>
+            </Feedback>
           )}
-          {notice && (
-            <div className="notice" role="status">
-              {notice}
-            </div>
-          )}
+          {notice && <Feedback className="notice">{notice}</Feedback>}
           {graph && !graph.nodes.length && data && !data.total ? (
             <>
-              <section className="panel learning-empty">
+              <EmptyState className="panel learning-empty">
                 <h2>
                   {t(
                     "No teaching priorities identified yet",
@@ -181,7 +196,7 @@ export function LensPage({ course }: { course: Course | null }) {
                 <Link className="button" to="/knowledge">
                   {t("Open Knowledge", "打开知识地图")}
                 </Link>
-              </section>
+              </EmptyState>
               <CandidateInbox
                 course={course}
                 graph={graph}
@@ -221,9 +236,9 @@ export function LensPage({ course }: { course: Course | null }) {
                       <header>
                         <h2>{t("Reasoning routes", "推理路线")}</h2>
                         {reference && (
-                          <span className="lens-badge">
+                          <Badge tone="source" className="lens-badge">
                             {t("Imported analysis", "导入分析")}
-                          </span>
+                          </Badge>
                         )}
                       </header>
                       {graph?.routes.length ? (
@@ -245,25 +260,29 @@ export function LensPage({ course }: { course: Course | null }) {
                           ))}
                         </div>
                       ) : (
-                        <div className="empty-state">
+                        <EmptyState
+                          as="div"
+                          variant="inline"
+                          className="empty-state"
+                        >
                           <Link to="/knowledge">
                             {t("Open Knowledge", "打开知识地图")}
                           </Link>
-                        </div>
+                        </EmptyState>
                       )}
                     </section>
                     {expectations.length > 0 && (
                       <section className="panel lens-panel">
                         <header>
                           <h2>{t("Answer expectations", "作答要求")}</h2>
-                          <span className="lens-badge">
+                          <Badge tone="source" className="lens-badge">
                             {reference
                               ? t("Practice hypothesis", "练习假设")
                               : t(
                                   "Source-linked interpretation",
                                   "基于原文的解读",
                                 )}
-                          </span>
+                          </Badge>
                         </header>
                         <div className="lens-route-list">
                           {expectations.map((signal, index) => (
@@ -288,7 +307,7 @@ export function LensPage({ course }: { course: Course | null }) {
                           <h2>{t("Evidence register", "证据记录")}</h2>
                           <div className="lens-register-tools">
                             {data.total > 0 && <span>{data.total}</span>}
-                            <select
+                            <Select
                               aria-label={t(
                                 "Filter evidence register",
                                 "筛选证据",
@@ -314,7 +333,7 @@ export function LensPage({ course }: { course: Course | null }) {
                               <option value="E0">
                                 {t("E0 only", "仅 E0")}
                               </option>
-                            </select>
+                            </Select>
                           </div>
                         </header>
                         {data.items.length > 0 && (
@@ -329,7 +348,7 @@ export function LensPage({ course }: { course: Course | null }) {
                                   </th>
                                 </tr>
                               </thead>
-                              <tbody>
+                              <tbody key={offset} className={pageTurn}>
                                 {data?.items.map((item) => (
                                   <tr
                                     key={item.id}
@@ -357,36 +376,24 @@ export function LensPage({ course }: { course: Course | null }) {
                           </div>
                         )}
                         {!data?.items.length && (
-                          <div className="empty-state">
+                          <EmptyState
+                            as="div"
+                            variant="inline"
+                            className="empty-state"
+                          >
                             {level
                               ? t("No matching signals", "没有匹配的重点")
                               : t("No evidence yet", "暂无证据")}
-                          </div>
+                          </EmptyState>
                         )}
                         {(data?.total ?? 0) > 100 && (
-                          <div className="lens-pagination">
-                            <button
-                              className="button compact"
-                              disabled={offset === 0}
-                              onClick={() =>
-                                setOffset(Math.max(0, offset - 100))
-                              }
-                            >
-                              {t("Previous", "上一页")}
-                            </button>
-                            <span>
-                              {offset + 1}–
-                              {Math.min(offset + 100, data?.total ?? 0)} of{" "}
-                              {data?.total}
-                            </span>
-                            <button
-                              className="button compact"
-                              disabled={offset + 100 >= (data?.total ?? 0)}
-                              onClick={() => setOffset(offset + 100)}
-                            >
-                              {t("Next", "下一页")}
-                            </button>
-                          </div>
+                          <Pager
+                            className="lens-pagination"
+                            offset={offset}
+                            total={data?.total ?? 0}
+                            limit={100}
+                            onMove={setOffset}
+                          />
                         )}
                       </section>
                     )}
@@ -458,194 +465,216 @@ export function LensPage({ course }: { course: Course | null }) {
                       graph={graph}
                       onReviewed={() => setRevision((value) => value + 1)}
                     />
-                    <details className="panel lens-add">
-                      <summary>
-                        {t("Add a source-backed signal", "添加有出处的重点")}
-                      </summary>
-                      <p>
-                        {t(
-                          "New claims are unverified until reviewed.",
-                          "新陈述须核对原文后才能标记为已核实。",
+                    <button
+                      className="button"
+                      aria-haspopup="dialog"
+                      onClick={() => {
+                        setError("");
+                        setAdding(true);
+                      }}
+                    >
+                      {t("Add a source-backed signal", "添加有出处的重点")}
+                    </button>
+                    {adding && (
+                      <StudyDialog
+                        kind="sheet"
+                        title={t(
+                          "Add a source-backed signal",
+                          "添加有出处的重点",
                         )}
-                      </p>
-                      <form onSubmit={(event) => void saveSignal(event)}>
-                        <label>
-                          {t("Concept", "概念")}
-                          <select
-                            value={conceptId}
-                            required
-                            onChange={(event) =>
-                              setConceptId(event.target.value)
-                            }
-                          >
-                            <option value="">
-                              {t("Choose a concept", "选择概念")}
-                            </option>
-                            {graph?.nodes.map((node) => (
-                              <option key={node.id} value={node.id}>
-                                {label(node.title)}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
-                        <label>
-                          {t("Claim type", "陈述类型")}
-                          <select
-                            value={claimKind}
-                            onChange={(event) =>
-                              setClaimKind(
-                                event.target
-                                  .value as EvidenceRecord["claim_kind"],
-                              )
-                            }
-                          >
-                            <option value="student_note">
-                              {t("Student note", "学生笔记")}
-                            </option>
-                            <option value="source_excerpt">
-                              {t("Source excerpt", "原文节选")}
-                            </option>
-                            <option value="instructor_statement">
-                              {t(
-                                "Instructor statement, unverified",
-                                "教授陈述，待核实",
-                              )}
-                            </option>
-                            <option value="rubric">
-                              {t(
-                                "Course rubric, unverified",
-                                "课程评分标准，待核实",
-                              )}
-                            </option>
-                            <option value="reference_analysis">
-                              {t("Reference analysis", "参考分析")}
-                            </option>
-                          </select>
-                        </label>
-                        {claimKind === "instructor_statement" && (
-                          <label>
-                            {t("Speaker", "说话人")}
-                            <input
-                              value={speaker}
-                              maxLength={160}
-                              onChange={(event) =>
-                                setSpeaker(event.target.value)
-                              }
-                              placeholder={t(
-                                "As identified in the original source",
-                                "仅依据原始记录填写",
-                              )}
-                            />
-                          </label>
-                        )}
-                        <label>
-                          {t("Claim or excerpt", "陈述或节选")}
-                          <textarea
-                            required
-                            rows={3}
-                            maxLength={5000}
-                            value={claimText}
-                            onChange={(event) =>
-                              setClaimText(event.target.value)
-                            }
-                          />
-                        </label>
-                        <label>
-                          {t("Source note", "出处说明")}
-                          <input
-                            maxLength={400}
-                            value={sourceNote}
-                            onChange={(event) =>
-                              setSourceNote(event.target.value)
-                            }
-                            placeholder={t(
-                              "Optional locator detail, not a fabricated citation",
-                              "可选，按实际位置填写",
+                        onClose={() => setAdding(false)}
+                        busy={busy}
+                      >
+                        <div className="lens-add">
+                          <p>
+                            {t(
+                              "New claims are unverified until reviewed.",
+                              "新陈述须核对原文后才能标记为已核实。",
                             )}
-                          />
-                        </label>
-                        <label>
-                          {t("Signal type", "重点类型")}
-                          <select
-                            value={signalType}
-                            onChange={(event) =>
-                              setSignalType(
-                                event.target
-                                  .value as ProfessorSignal["signal_type"],
-                              )
-                            }
-                          >
-                            <option value="lecture_emphasis">
-                              {t("Lecture emphasis", "课堂强调")}
-                            </option>
-                            <option value="exam_related">
-                              {t("Exam-related", "考试相关")}
-                            </option>
-                            <option value="reading_based">
-                              {t("Reading-based", "阅读材料")}
-                            </option>
-                            <option value="reasoning_pattern">
-                              {t("Reasoning pattern", "推理方式")}
-                            </option>
-                            <option value="answer_expectation">
-                              {t("Answer expectation", "作答要求")}
-                            </option>
-                          </select>
-                        </label>
-                        <label>
-                          {t("Evidence level", "证据等级")}
-                          <select
-                            value={evidenceLevel}
-                            onChange={(event) =>
-                              setEvidenceLevel(
-                                event.target
-                                  .value as ProfessorSignal["evidence_level"],
-                              )
-                            }
-                          >
-                            <option value="E0">
-                              {t("E0 · not rated", "E0 · 未定级")}
-                            </option>
-                            <option value="E1">
-                              {t("E1 · reading", "E1 · 阅读")}
-                            </option>
-                            <option value="E2">
-                              {t("E2 · lecture emphasis", "E2 · 课堂强调")}
-                            </option>
-                            <option value="E3">
-                              {t("E3 · exam-related", "E3 · 考试相关")}
-                            </option>
-                          </select>
-                        </label>
-                        <label>
-                          {t("Signal title", "标题")}
-                          <input
-                            required
-                            maxLength={240}
-                            value={title}
-                            onChange={(event) => setTitle(event.target.value)}
-                          />
-                        </label>
-                        <label>
-                          {t("Why it matters", "重要性")}
-                          <textarea
-                            required
-                            rows={3}
-                            maxLength={5000}
-                            value={rationale}
-                            onChange={(event) =>
-                              setRationale(event.target.value)
-                            }
-                          />
-                        </label>
-                        <button
-                          className="button primary"
-                          disabled={busy || !graph?.nodes.length}
-                        >
-                          {t("Save source-backed signal", "保存重点")}
-                        </button>
-                      </form>
-                    </details>{" "}
+                          </p>
+                          <form onSubmit={(event) => void saveSignal(event)}>
+                            <label>
+                              {t("Concept", "概念")}
+                              <Select
+                                value={conceptId}
+                                required
+                                onChange={(event) =>
+                                  setConceptId(event.target.value)
+                                }
+                              >
+                                <option value="">
+                                  {t("Choose a concept", "选择概念")}
+                                </option>
+                                {graph?.nodes.map((node) => (
+                                  <option key={node.id} value={node.id}>
+                                    {label(node.title)}
+                                  </option>
+                                ))}
+                              </Select>
+                            </label>
+                            <label>
+                              {t("Claim type", "陈述类型")}
+                              <Select
+                                value={claimKind}
+                                onChange={(event) =>
+                                  setClaimKind(
+                                    event.target
+                                      .value as EvidenceRecord["claim_kind"],
+                                  )
+                                }
+                              >
+                                <option value="student_note">
+                                  {t("Student note", "学生笔记")}
+                                </option>
+                                <option value="source_excerpt">
+                                  {t("Source excerpt", "原文节选")}
+                                </option>
+                                <option value="instructor_statement">
+                                  {t(
+                                    "Instructor statement, unverified",
+                                    "教授陈述，待核实",
+                                  )}
+                                </option>
+                                <option value="rubric">
+                                  {t(
+                                    "Course rubric, unverified",
+                                    "课程评分标准，待核实",
+                                  )}
+                                </option>
+                                <option value="reference_analysis">
+                                  {t("Reference analysis", "参考分析")}
+                                </option>
+                              </Select>
+                            </label>
+                            {claimKind === "instructor_statement" && (
+                              <label>
+                                {t("Speaker", "说话人")}
+                                <Input
+                                  value={speaker}
+                                  maxLength={160}
+                                  onChange={(event) =>
+                                    setSpeaker(event.target.value)
+                                  }
+                                  placeholder={t(
+                                    "As identified in the original source",
+                                    "仅依据原始记录填写",
+                                  )}
+                                />
+                              </label>
+                            )}
+                            <label>
+                              {t("Claim or excerpt", "陈述或节选")}
+                              <TextArea
+                                required
+                                rows={3}
+                                maxLength={5000}
+                                value={claimText}
+                                onChange={(event) =>
+                                  setClaimText(event.target.value)
+                                }
+                              />
+                            </label>
+                            <label>
+                              {t("Source note", "出处说明")}
+                              <Input
+                                maxLength={400}
+                                value={sourceNote}
+                                onChange={(event) =>
+                                  setSourceNote(event.target.value)
+                                }
+                                placeholder={t(
+                                  "Optional locator detail, not a fabricated citation",
+                                  "可选，按实际位置填写",
+                                )}
+                              />
+                            </label>
+                            <label>
+                              {t("Signal type", "重点类型")}
+                              <Select
+                                value={signalType}
+                                onChange={(event) =>
+                                  setSignalType(
+                                    event.target
+                                      .value as ProfessorSignal["signal_type"],
+                                  )
+                                }
+                              >
+                                <option value="lecture_emphasis">
+                                  {t("Lecture emphasis", "课堂强调")}
+                                </option>
+                                <option value="exam_related">
+                                  {t("Exam-related", "考试相关")}
+                                </option>
+                                <option value="reading_based">
+                                  {t("Reading-based", "阅读材料")}
+                                </option>
+                                <option value="reasoning_pattern">
+                                  {t("Reasoning pattern", "推理方式")}
+                                </option>
+                                <option value="answer_expectation">
+                                  {t("Answer expectation", "作答要求")}
+                                </option>
+                              </Select>
+                            </label>
+                            <label>
+                              {t("Evidence level", "证据等级")}
+                              <Select
+                                value={evidenceLevel}
+                                onChange={(event) =>
+                                  setEvidenceLevel(
+                                    event.target
+                                      .value as ProfessorSignal["evidence_level"],
+                                  )
+                                }
+                              >
+                                <option value="E0">
+                                  {t("E0 · not rated", "E0 · 未定级")}
+                                </option>
+                                <option value="E1">
+                                  {t("E1 · reading", "E1 · 阅读")}
+                                </option>
+                                <option value="E2">
+                                  {t("E2 · lecture emphasis", "E2 · 课堂强调")}
+                                </option>
+                                <option value="E3">
+                                  {t("E3 · exam-related", "E3 · 考试相关")}
+                                </option>
+                              </Select>
+                            </label>
+                            <label>
+                              {t("Signal title", "标题")}
+                              <Input
+                                required
+                                maxLength={240}
+                                value={title}
+                                onChange={(event) =>
+                                  setTitle(event.target.value)
+                                }
+                              />
+                            </label>
+                            <label>
+                              {t("Why it matters", "重要性")}
+                              <TextArea
+                                required
+                                rows={3}
+                                maxLength={5000}
+                                value={rationale}
+                                onChange={(event) =>
+                                  setRationale(event.target.value)
+                                }
+                              />
+                            </label>
+                            <button
+                              className="button primary"
+                              disabled={busy || !graph?.nodes.length}
+                            >
+                              {t("Save source-backed signal", "保存重点")}
+                            </button>
+                          </form>
+                          {error && <Feedback tone="error">{error}</Feedback>}
+                        </div>
+                      </StudyDialog>
+                    )}
                   </div>
                 </div>
               </>

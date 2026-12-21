@@ -1,3 +1,5 @@
+import { Feedback } from "../../shared/ui/design/Information";
+import { Input, TextArea } from "../../shared/ui/design/Fields";
 import {useMapText} from "../../shared/ui/MapLanguage";
 import { useLanguage } from "../../shared/ui/Language";
 import { useEffect, useState } from "react";
@@ -149,7 +151,7 @@ export function MockExamPanel({ exam }: { exam: Exam }) {
       <div className="mock-exam-actions">
         <label>
           {t("Questions", "题目")}{" "}
-          <input
+          <Input
             type="number"
             min={1}
             max={10}
@@ -166,14 +168,14 @@ export function MockExamPanel({ exam }: { exam: Exam }) {
         </button>
       </div>
       {error && (
-        <div className="error-banner" role="alert">
+        <Feedback tone="error" className="error-banner">
           {error}
-        </div>
+        </Feedback>
       )}
       {notice && (
-        <div className="learning-notice" role="status">
+        <Feedback className="learning-notice">
           {notice}
-        </div>
+        </Feedback>
       )}
       {runs.length > 0 && (
         <div className="mock-exam-runs">
@@ -229,7 +231,7 @@ export function MockExamPanel({ exam }: { exam: Exam }) {
               <p>{question.prompt}</p>
               <label>
                 {t("Answer", "回答")}
-                <textarea
+                <TextArea
                   rows={6}
                   value={drafts[String(question.id)] ?? ""}
                   disabled={run.status === "submitted"}

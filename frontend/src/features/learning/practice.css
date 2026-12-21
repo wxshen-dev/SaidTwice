@@ -1,99 +1,88 @@
 .practice-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
-  gap: 14px;
+  gap: var(--space-3-5);
   align-items: start;
 }
 .practice-layout .panel {
-  padding: 18px;
+  padding: var(--space-4-5);
   min-width: 0;
 }
 .practice-workspace h2,
 .practice-aside h2 {
-  font-size: 16px;
-  margin: 0 0 17px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid var(--border);
+  font-size: var(--type-reading);
+  margin: 0 0 var(--space-4-5);
+  padding-bottom: var(--space-4);
+  border-bottom: var(--surface-divider);
 }
 .practice-route-picker,
 .practice-answer-label,
 .practice-mistake {
   display: block;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--type-caption);
+  font-weight: var(--weight-heading);
 }
-.practice-route-picker select,
-.practice-actions select,
-.practice-workspace textarea {
-  display: block;
+.practice-route-picker .field-select,
+.practice-actions .field-select,
+.practice-workspace .field-note {
   width: 100%;
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  background: var(--paper);
-  padding: 11px;
-  color: var(--ink);
-  font: inherit;
 }
-.practice-route-picker select {
-  margin-top: 7px;
+.practice-route-picker .field-select {
+  margin-top: var(--space-2);
 }
 .practice-source-note {
-  font-size: 12px;
+  font-size: var(--type-caption);
   color: var(--warning);
-  margin: 11px 0;
+  margin: var(--space-3) 0;
 }
 .practice-kind {
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
-  margin-top: 13px;
+  padding-top: var(--space-3-5);
+  border-top: var(--surface-divider);
+  margin-top: var(--space-3-5);
 }
 .practice-prompt {
-  font-size: 19px;
-  line-height: 1.55;
-  margin: 16px 0 19px;
+  font-size: var(--type-subheading);
+  line-height: var(--leading);
+  margin: var(--space-4) 0 var(--space-5);
 }
 .practice-answer-label {
-  margin-bottom: 7px;
-}
-.practice-workspace textarea {
-  resize: vertical;
-  line-height: 1.5;
+  margin-bottom: var(--space-2);
 }
 .practice-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
   align-items: end;
   flex-wrap: wrap;
-  margin-top: 13px;
+  margin-top: var(--space-3-5);
 }
 .practice-actions label {
   margin-right: auto;
-  font-size: 12px;
+  font-size: var(--type-caption);
   color: var(--muted);
 }
-.practice-actions select {
-  margin-top: 4px;
+.practice-actions .field-select {
+  margin-top: var(--space-1);
   min-width: 135px;
 }
 .practice-rubric {
-  border-top: 1px solid var(--border);
-  margin-top: 16px;
-  padding-top: 12px;
+  border-top: var(--surface-divider);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
 }
 .practice-rubric .learning-notice {
-  margin: 0 0 15px;
+  margin: 0 0 var(--space-4);
 }
 .practice-rubric h3 {
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 .practice-step {
   display: flex;
-  gap: 11px;
-  padding: 13px 3px;
-  border-bottom: 1px solid var(--border);
-  font-size: 12px;
+  gap: var(--space-3);
+  padding: var(--space-3-5) var(--space-1);
+  border-bottom: var(--surface-divider);
+  font-size: var(--type-caption);
 }
-.practice-step input {
+.practice-step .field-input {
   align-self: start;
 }
 .practice-step span,
@@ -103,33 +92,33 @@
 }
 .practice-step small {
   color: var(--muted);
-  line-height: 1.55;
-  margin: 4px 0;
+  line-height: var(--leading);
+  margin: var(--space-1) 0;
 }
 .practice-step a {
   color: var(--action);
 }
 .practice-mistake {
-  margin: 15px 0;
+  margin: var(--space-4) 0;
 }
-.practice-mistake textarea {
-  margin-top: 7px;
+.practice-mistake .field-note {
+  margin-top: var(--space-2);
 }
 .practice-review-actions {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  font-size: 12px;
+  gap: var(--space-2-5);
+  font-size: var(--type-caption);
 }
 .practice-history-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  padding: 11px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 12px;
+  gap: var(--space-2-5);
+  padding: var(--space-3) 0;
+  border-bottom: var(--surface-divider);
+  font-size: var(--type-caption);
 }
 .practice-history-row span {
   min-width: 0;
@@ -143,18 +132,18 @@
 .practice-aside li,
 .practice-aside p {
   color: var(--muted);
-  line-height: 1.5;
+  line-height: var(--leading-copy);
 }
 .practice-history-row small {
-  margin-top: 4px;
+  margin-top: var(--space-1);
 }
 .practice-aside {
   display: grid;
-  gap: 14px;
+  gap: var(--space-3-5);
 }
 .practice-aside ol {
-  padding-left: 17px;
-  font-size: 12px;
+  padding-left: var(--space-4-5);
+  font-size: var(--type-caption);
 }
 .practice-aside:only-child {
   grid-column: 1 / -1;
@@ -162,9 +151,9 @@
 .practice-author-tools {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
-  font-size: 14px;
+  font-size: var(--type-body);
 }
 .practice-author-tools strong {
   margin-right: auto;
@@ -182,10 +171,10 @@
 .practice-author form {
   max-height: max(320px, calc(100dvh - 235px));
   overflow: auto;
-  padding-inline: 4px;
+  padding-inline: var(--space-1);
 }
 .practice-empty {
-  margin-top: 14px;
+  margin-top: var(--space-3-5);
 }
 @media (max-width: 530px) {
   .practice-author:not(:has(form)) .practice-author-tools strong {
@@ -198,46 +187,39 @@
 .practice-author > p,
 .practice-author small {
   color: var(--muted);
-  font-size: 12px;
-  line-height: 1.5;
+  font-size: var(--type-caption);
+  line-height: var(--leading-copy);
 }
 .practice-author form {
-  border-top: 1px solid var(--border);
-  margin-top: 14px;
-  padding-top: 10px;
+  border-top: var(--surface-divider);
+  margin-top: var(--space-3-5);
+  padding-top: var(--space-2-5);
 }
 .practice-author label {
   display: block;
-  font-size: 12px;
-  font-weight: 700;
-  margin: 12px 0;
+  font-size: var(--type-caption);
+  font-weight: var(--weight-heading);
+  margin: var(--space-3) 0;
 }
-.practice-author input,
-.practice-author select,
-.practice-author textarea {
-  display: block;
+.practice-author .field-input,
+.practice-author .field-select,
+.practice-author .field-note {
   width: 100%;
-  background: var(--paper);
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  padding: 9px;
-  margin-top: 5px;
-  color: var(--ink);
-  font: inherit;
+  margin-top: var(--space-1-5);
 }
 .practice-author h3 {
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .practice-author-criterion {
-  border-top: 1px solid var(--border);
-  padding: 5px 0 13px;
+  border-top: var(--surface-divider);
+  padding: var(--space-1-5) 0 var(--space-3-5);
 }
 .practice-author-actions {
   display: flex;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--space-2);
   flex-wrap: wrap;
-  margin: 12px 0;
+  margin: var(--space-3) 0;
 }
 @media (max-width: 1100px) {
   .practice-layout {
@@ -246,10 +228,10 @@
 }
 @media (max-width: 700px) {
   .practice-layout .panel {
-    padding: 14px;
+    padding: var(--space-3-5);
   }
   .practice-prompt {
-    font-size: 17px;
+    font-size: var(--type-subheading);
   }
   .practice-actions {
     align-items: stretch;
@@ -262,8 +244,8 @@
 
 .practice-layout .practice-prompt {color: var(--ink);font: var(--type-section)}
 .practice-layout :is(.practice-rubric, .practice-source-note) {border-color: var(--rule)}
-.practice-layout .practice-prompt .study-translation {font: 400 var(--type-body)/var(--leading) var(--font-cn)}
-.practice-layout .practice-empty {background: var(--grain),var(--paper-shade)}
+.practice-layout .practice-prompt .study-translation {font: var(--weight-body) var(--type-body)/var(--leading) var(--font-cn)}
+.practice-layout .practice-empty {background: var(--surface-muted)}
 
 .practice-author-tools strong {font:var(--type-label)}
 .practice-author-tools:has(.lucide-clipboard-check) > .lucide-clipboard-check {width:var(--space-6);height:var(--space-6)}

@@ -1,15 +1,19 @@
+import { dismiss } from "../../shared/ui/dismiss";
+import { usePageTurn } from "../../shared/ui/usePageTurn";
+import { Pager } from "../../shared/ui/design/Reading";
+import { EmptyState, Feedback } from "../../shared/ui/design/Information";
+import { FullName } from "../../shared/ui/FullName";
+import { SearchField, Select } from "../../shared/ui/design/Fields";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   BookOpenCheck,
-  ChevronLeft,
-  ChevronRight,
   PencilLine,
   Quote,
   History,
   Network,
 } from "lucide-react";
-import type { Course, DisplayLanguage } from "../../shared/api";
+import type { Course } from "../../shared/api";
 import {
   insights,
   type Facet,
@@ -18,7 +22,11 @@ import {
   type Review,
 } from "../../shared/api/insights";
 import { StudyDialog } from "../../shared/ui/StudyInputs";
-import { StudyText, useLanguage } from "../../shared/ui/Language";
+import {
+  StudyText,
+  LanguageModes,
+  useLanguage,
+} from "../../shared/ui/Language";
 import { SourceNotes, PersonalReview, Changes } from "./InsightSheets";
 import { CourseOverview, useFacets } from "./CourseOverview";
 import "./insights.css";
@@ -44,7 +52,7 @@ export function ProfessorInsights({
       </button>
       {open &&
         createPortal(
-          <StudyDialog title={title} onClose={() => show(false)}>
+          <StudyDialog kind="sheet" title={title} onClose={() => show(false)}>
             <Notebook course={course} onConcept={onConcept} />
           </StudyDialog>,
           document.body,
@@ -54,25 +62,15 @@ export function ProfessorInsights({
 }
 
 function Notebook({ course, onConcept }: Context) {
-  const { t, language, change, saving } = useLanguage();
   return (
     <div className="insight-book">
       <div className="insight-tools">
-        <span title={course.name}>
-          {[course.code || course.name, course.instructor, course.term]
+        <FullName
+          name={[course.code || course.name, course.instructor, course.term]
             .filter(Boolean)
             .join(" · ")}
-        </span>
-        <select
-          aria-label={t("Language", "语言")}
-          value={language}
-          disabled={saving}
-          onChange={(e) => change(e.target.value as DisplayLanguage)}
-        >
-          <option value="en">English</option>
-          <option value="bilingual">EN + 中</option>
-          <option value="zh">中文</option>
-        </select>
+        />
+        <LanguageModes compact />
       </div>
       <CourseOverview course={course.id}>
         <TopicNotes course={course} onConcept={onConcept} />
@@ -86,6 +84,7 @@ function TopicNotes({ course, onConcept }: Context) {
   const [search, query] = useState("");
   const [facet, filter] = useState("");
   const [offset, page] = useState(0);
+  const pageTurn = usePageTurn(offset);
   const [selected, select] = useState<number>();
   const [list, setList] = useState<Awaited<ReturnType<typeof insights.list>>>();
   const [error, fail] = useState(false);
@@ -134,7 +133,7 @@ function TopicNotes({ course, onConcept }: Context) {
   return (
     <div className="insight-layout">
       <nav aria-label={t("Learning expectations", "学习要求")}>
-        <select
+        <Select
           aria-label={t("Area", "分析角度")}
           value={facet}
           onChange={(e) => {
@@ -148,9 +147,8 @@ function TopicNotes({ course, onConcept }: Context) {
               {text}
             </option>
           ))}
-        </select>
-        <input
-          type="search"
+        </Select>
+        <SearchField
           placeholder={t("Search insights", "搜索教学分析")}
           aria-label={t("Search insights", "搜索教学分析")}
           maxLength={240}
@@ -162,7 +160,7 @@ function TopicNotes({ course, onConcept }: Context) {
         />
         {chosen && list && (
           <>
-            <div className="insight-index">
+            <div key={offset} className={"insight-index row-list " + pageTurn}>
               {list.items.map((item) => (
                 <button
                   key={item.id}
@@ -184,7 +182,7 @@ function TopicNotes({ course, onConcept }: Context) {
                 </button>
               ))}
             </div>
-            <select
+            <Select
               className="insight-mobile"
               aria-label={t("Topic", "主题")}
               value={chosen.id}
@@ -195,40 +193,29 @@ function TopicNotes({ course, onConcept }: Context) {
                   {offset + i + 1} · {label(item)}
                 </option>
               ))}
-            </select>
+            </Select>
           </>
         )}
-        {(offset > 0 || list?.more) && (
-          <div className="study-row">
-            <button
-              className="button icon-only quiet"
-              disabled={!offset}
-              onClick={() => turn(offset - 100)}
-              aria-label={t("Previous page", "上一页")}
-            >
-              <ChevronLeft size={16} />
-            </button>
-            {offset + 1}–{offset + (list?.items.length ?? 0)}
-            <button
-              className="button icon-only quiet"
-              disabled={!list?.more}
-              onClick={() => turn(offset + 100)}
-              aria-label={t("Next page", "下一页")}
-            >
-              <ChevronRight size={16} />
-            </button>
-          </div>
-        )}
+        <Pager
+          icons
+          offset={offset}
+          limit={100}
+          more={!!list?.more}
+          length={list?.items.length ?? 0}
+          onMove={turn}
+        />
       </nav>
       {error ? (
-        <div role="alert">
+        <Feedback tone="error">
           {t("Couldn’t load insights.", "未能读取教学分析。")}{" "}
           <button className="button" onClick={() => retry(reload + 1)}>
             {t("Retry", "重试")}
           </button>
-        </div>
+        </Feedback>
       ) : !list ? (
-        <p role="status">{t("Reading your notes…", "正在读取分析…")}</p>
+        <Feedback as="p" tone="loading">
+          {t("Reading your notes…", "正在读取分析…")}
+        </Feedback>
       ) : chosen ? (
         <Entry
           key={chosen.id}
@@ -239,7 +226,7 @@ function TopicNotes({ course, onConcept }: Context) {
           onSaved={saved}
         />
       ) : (
-        <div className="insight-empty">
+        <EmptyState as="div" variant="inline" className="insight-empty">
           {search || facet ? (
             <>
               <h3>{t("No matching insights", "没有匹配的分析")}</h3>
@@ -265,7 +252,7 @@ function TopicNotes({ course, onConcept }: Context) {
               </p>
             </>
           )}
-        </div>
+        </EmptyState>
       )}
     </div>
   );
@@ -310,12 +297,15 @@ function Entry({
   }[item.scope];
   if (error)
     return (
-      <div role="alert">
+      <Feedback tone="error">
         {t("Couldn’t open this note.", "未能打开这条分析。")}{" "}
-        <button className="button" onClick={() => retry(reload + 1)}>{t("Retry", "重试")}</button>
-      </div>
+        <button className="button" onClick={() => retry(reload + 1)}>
+          {t("Retry", "重试")}
+        </button>
+      </Feedback>
     );
-  if (!detail) return <p role="status">{t("Opening note…", "正在打开…")}</p>;
+  if (!detail)
+    return <Feedback as="p">{t("Opening note…", "正在打开…")}</Feedback>;
   return (
     <article
       className="insight-page motion-fade"
@@ -360,20 +350,20 @@ function Entry({
       )}
       <div className="insight-links">
         <button className="button primary" onClick={() => open("sources")}>
-          <Quote size={15} />
+          <Quote className="icon-inline" />
           {t("Sources", "查看依据")} ({detail.citations.length})
         </button>
-        <button className="button" onClick={() => onConcept(item.concept_id)}>
-          <Network size={15} />
+        <button className="button" onClick={(e) => dismiss(e.currentTarget.closest("dialog"), () => onConcept(item.concept_id))}>
+          <Network className="icon-inline" />
           {t("On map", "定位知识点")}
         </button>
         <button className="button" onClick={() => open("review")}>
-          <PencilLine size={15} />
+          <PencilLine className="icon-inline" />
           {t("Review", "补充或纠正")}
         </button>
         {detail.previous && (
           <button className="button" onClick={() => open("change")}>
-            <History size={15} />
+            <History className="icon-inline" />
             {t("What changed", "查看变化")}
           </button>
         )}

@@ -1,3 +1,5 @@
+import { Feedback } from "../../shared/ui/design/Information";
+import { Input, Select, TextArea } from "../../shared/ui/design/Fields";
 import { useLanguage } from "../../shared/ui/Language";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import {
@@ -100,9 +102,9 @@ export function QuestionAuthor({
       {open && (
         <form onSubmit={(event) => void save(event)}>
           {error && (
-            <div className="error-banner" role="alert">
+            <Feedback tone="error" className="error-banner">
               {error}
-            </div>
+            </Feedback>
           )}
           {!options.length ? (
             <p>
@@ -115,7 +117,7 @@ export function QuestionAuthor({
             <>
               <label>
                 {t("Question type", "题型")}
-                <select
+                <Select
                   value={kind}
                   onChange={(event) =>
                     setKind(
@@ -129,11 +131,11 @@ export function QuestionAuthor({
                   <option value="case">
                     {t("Case application", "案例应用")}
                   </option>
-                </select>
+                </Select>
               </label>
               <label>
                 {t("Title", "标题")}
-                <input
+                <Input
                   required
                   maxLength={240}
                   value={title}
@@ -142,7 +144,7 @@ export function QuestionAuthor({
               </label>
               <label>
                 {t("Question prompt", "题干")}
-                <textarea
+                <TextArea
                   required
                   rows={4}
                   maxLength={4000}
@@ -155,7 +157,7 @@ export function QuestionAuthor({
                 <div className="practice-author-criterion" key={index}>
                   <label>
                     {t("Source concept", "来源概念")}
-                    <select
+                    <Select
                       value={item.concept_id}
                       onChange={(event) =>
                         setCriteria((old) =>
@@ -175,11 +177,11 @@ export function QuestionAuthor({
                           {option.title}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </label>
                   <label>
                     {t("Step to check", "待检查步骤")}
-                    <textarea
+                    <TextArea
                       required
                       rows={2}
                       maxLength={4000}

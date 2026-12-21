@@ -1,3 +1,4 @@
+import { EmptyState } from "../../shared/ui/design/Information";
 import { useState, useRef, useLayoutEffect } from "react";
 import { ScheduleBuilder } from "./ScheduleBuilder";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -129,7 +130,7 @@ export function WeekSchedule({
                   aria-label={t("Previous week", "上一周")}
                   onClick={() => changeWeek(days(start, -7))}
                 >
-                  <ChevronLeft size={16} />
+                  <ChevronLeft className="icon-tool" />
                 </button>
               )}
               <strong aria-live="polite">
@@ -143,7 +144,7 @@ export function WeekSchedule({
                   aria-label={t("Next week", "下一周")}
                   onClick={() => changeWeek(end)}
                 >
-                  <ChevronRight size={16} />
+                  <ChevronRight className="icon-tool" />
                 </button>
               )}
             </div>
@@ -184,7 +185,7 @@ export function WeekSchedule({
           return (
             <div
               key={s.course_id + "-" + s.start + "-" + s.number}
-              className="class-row"
+              className="class-row list-row"
               data-picked={slot === s}
             >
               <button
@@ -217,7 +218,7 @@ export function WeekSchedule({
           );
         })}
         {!rows.length && (
-          <div className="week-empty">
+          <EmptyState as="div" variant="inline" className="week-empty">
             <span>
               {slots.length
                 ? t("No classes this week", "本周没有课")
@@ -228,7 +229,7 @@ export function WeekSchedule({
                 {future ? t("Next class", "下节课") : t("Last class", "上节课")}
               </button>
             )}
-          </div>
+          </EmptyState>
         )}
       </div>
       {building && (

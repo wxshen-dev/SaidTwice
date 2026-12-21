@@ -1,3 +1,5 @@
+import { dismiss } from "../../shared/ui/dismiss";
+import { EmptyState, Feedback } from "../../shared/ui/design/Information";
 import {
   useCanvasActivity,
   useCanvasRevision,
@@ -132,6 +134,7 @@ function Library({ course }: { course: Course }) {
   const [busy, setBusy] = useState<"sync" | "save" | "check" | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const inspector = useRef<HTMLDialogElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const id = course.id;
   const { activity, refresh } = useCanvasActivity();
@@ -343,7 +346,8 @@ function Library({ course }: { course: Course }) {
                 disabled={!!busy}
                 onClick={() => setPanel("review")}
               >
-                <Tags size={14} /> {t("Review suggestions (", "复核建议（")}
+                <Tags className="icon-inline" />{" "}
+                {t("Review suggestions (", "复核建议（")}
                 {page.review_count})
               </button>
             )}
@@ -353,7 +357,7 @@ function Library({ course }: { course: Course }) {
                 disabled={!!busy || running}
                 onClick={() => void checkSubmissions()}
               >
-                <ListChecks size={14} />
+                <ListChecks className="icon-inline" />
                 {busy === "check"
                   ? t("Checking...", "检查中…")
                   : t("Check submissions", "检查提交情况")}
@@ -376,7 +380,7 @@ function Library({ course }: { course: Course }) {
                   disabled={!!busy}
                   onClick={() => file.current?.click()}
                 >
-                  <Upload size={14} />
+                  <Upload className="icon-inline" />
                   {t("Upload files", "上传文件")}
                 </button>
               </>
@@ -392,28 +396,24 @@ function Library({ course }: { course: Course }) {
         !running &&
         query.view !== "work" &&
         summary?.last_sync?.sync_failed && (
-          <div className="error-banner" role="alert">
+          <Feedback tone="error" className="error-banner">
             {t("Canvas couldn’t finish syncing.", "Canvas 同步中断。")}{" "}
             <button className="button" onClick={() => void sync("retry")}>
               {t("Retry failed items", "重试失败项")}
             </button>
-          </div>
+          </Feedback>
         )}
       {error && (
-        <div className="error-banner" role="alert">
+        <Feedback tone="error" className="error-banner">
           {error}
           {!page && (
             <button className="button" onClick={() => change(initial)}>
               {t("Reset view", "重置视图")}
             </button>
           )}
-        </div>
+        </Feedback>
       )}
-      {notice && (
-        <div className="learning-notice" role="status">
-          {notice}
-        </div>
-      )}
+      {notice && <Feedback className="learning-notice">{notice}</Feedback>}
       <div className="materials-layout panel">
         <SourceInventory
           page={page}
@@ -428,7 +428,8 @@ function Library({ course }: { course: Course }) {
         />
         {selected && (!compact || showDetails) ? (
           <MaterialInspector
-            key={sourceKey(selected) + ":" + (anchor ?? "") + ":" + revision}
+            dialog={inspector}
+            key={sourceKey(selected) + ":" + revision}
             courseId={id}
             onCategory={() => setPanel("assign")}
             source={selected}
@@ -449,18 +450,28 @@ function Library({ course }: { course: Course }) {
             anchor={selected.material_id === requested ? anchor : null}
             compact={compact}
             onClose={() => {
-              if (anchor) setParams({}, { replace: true });
+              if (anchor) {
+                setParams({}, { replace: true });
+                if (!compact)
+                  requestAnimationFrame(() => {
+                    document
+                      .querySelector<HTMLButtonElement>(
+                        ".inventory-row.selected",
+                      )
+                      ?.focus({ preventScroll: true });
+                  });
+              }
               setShowDetails(false);
             }}
           />
         ) : (
           !compact &&
           !!page?.matched && (
-            <aside className="library-empty">
+            <EmptyState as="aside" variant="inline" className="library-empty">
               {loading
                 ? t("Loading details…", "加载详情中…")
                 : t("Choose a material to preview.", "选择一份资料预览。")}
-            </aside>
+            </EmptyState>
           )
         )}
       </div>
@@ -479,8 +490,13 @@ function Library({ course }: { course: Course }) {
           source={selected}
           onClose={() => setPanel(null)}
           onUpdate={(assigned) => {
-            if (assigned && compact && !requested) setShowDetails(false);
-            setQuery((prev) => ({ ...prev }));
+            const refreshList = () => setQuery((prev) => ({ ...prev }));
+            if (assigned && compact && !requested) {
+              void dismiss(inspector.current, () => {
+                setShowDetails(false);
+                refreshList();
+              });
+            } else refreshList();
           }}
         />
       )}

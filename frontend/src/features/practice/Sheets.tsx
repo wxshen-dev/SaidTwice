@@ -1,5 +1,8 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router";
+import { LayerLink } from "../../shared/ui/design/LayerLink";
+import { dismiss, useLayerClose } from "../../shared/ui/dismiss";
+import { PaperLayer } from "../../shared/ui/design/PaperLayer";
+import { SearchField } from "../../shared/ui/design/Fields";
+import { useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import type { Bank, Lesson, Topic } from "../../shared/api/checks";
 import type { Passage } from "../../shared/api/officeHours";
@@ -16,31 +19,27 @@ export function Sheet({
   children: ReactNode;
 }) {
   const { localize: t } = useLessonText();
-  const dialog = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => {
-    const d = dialog.current!;
-    const trigger = document.activeElement as HTMLElement;
-    d.showModal();
-    return () => {
-      d.close();
-      trigger?.focus({ preventScroll: true });
-    };
-  }, []);
+  const layer = useLayerClose(close);
   return (
-    <dialog
+    <PaperLayer
+      ref={layer.ref}
+      kind="sheet"
       className="check-sheet"
       aria-label={title}
-      ref={dialog}
-      onCancel={close}
+      onDismiss={layer.close}
     >
       <header className="check-row">
         <h2>{title}</h2>
-        <button className="button icon-only quiet" onClick={close} aria-label={t("Close", "关闭")}>
-          <X size={16} />
+        <button
+          className="button icon-only quiet"
+          onClick={layer.close}
+          aria-label={t("Close", "关闭")}
+        >
+          <X className="icon-tool" />
         </button>
       </header>
       <section>{children}</section>
-    </dialog>
+    </PaperLayer>
   );
 }
 
@@ -98,8 +97,7 @@ export function Progress({
   return (
     <>
       {!focus && (
-        <input
-          type="search"
+        <SearchField
           placeholder={t("Find a concept", "搜索知识点")}
           aria-label={t("Find a concept", "搜索知识点")}
           value={filter}
@@ -125,11 +123,16 @@ export function Progress({
           )}
           <CheckLevels levels={n.levels} />
           <div className="check-row">
-            <Link to={`/knowledge?concept=${n.id}`}>
+            <LayerLink to={`/knowledge?concept=${n.id}`}>
               {t("Review in Knowledge", "回到知识地图")} ↗
-            </Link>
+            </LayerLink>
             {start && n.tested && !Object.keys(n.levels).length && (
-              <button className="button" onClick={() => start(n.id)}>
+              <button
+                className="button"
+                onClick={(e) =>
+                  dismiss(e.currentTarget.closest("dialog"), () => start(n.id))
+                }
+              >
                 {t("Start here", "从这里开始")}
               </button>
             )}
@@ -181,7 +184,13 @@ export function BankSheet({
             )}
           </p>
           {b.enabled ? (
-            <button disabled={busy} className="button primary" onClick={refill}>
+            <button
+              disabled={busy}
+              className="button primary"
+              onClick={(e) =>
+                dismiss(e.currentTarget.closest("dialog"), refill)
+              }
+            >
               {busy
                 ? t("Preparing…", "补题中…")
                 : t("Authorize one batch", "授权本次批量补题")}

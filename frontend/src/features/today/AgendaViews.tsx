@@ -1,3 +1,5 @@
+import { FullName } from "../../shared/ui/FullName";
+import { EmptyState } from "../../shared/ui/design/Information";
 import { useState, type CSSProperties } from "react";
 import { Link } from "react-router";
 import {
@@ -76,6 +78,7 @@ function Details({ item, close }: { item: Entry; close: () => void }) {
   return (
     <StudyDialog title={t(en, zh)} onClose={close}>
       <div className="agenda-details">
+        <span className="scene-art" data-art="campus" aria-hidden />
         <p>
           {asDate(item.day).toLocaleDateString(t("en-US", "zh-CN"), {
             dateStyle: "full",
@@ -83,7 +86,11 @@ function Details({ item, close }: { item: Entry; close: () => void }) {
           })}{" "}
           {item.time}
         </p>
-        <strong>{item.original || item.title}</strong>
+        <FullName
+          compact
+          name={item.original || item.title}
+          display={item.title || item.original}
+        />
         <p>
           {[item.course.code, item.course.name, item.course.term]
             .filter(Boolean)
@@ -117,7 +124,11 @@ function EventRow({ item, open }: { item: Entry; open: () => void }) {
     /(?:\s*#?\d+(?:\.\d+)*[a-z]?|第\s*\d+\s*[轮版次讲章])$/i,
   )?.[0];
   return (
-    <button className="agenda-row" aria-haspopup="dialog" onClick={open}>
+    <button
+      className="agenda-row list-row"
+      aria-haspopup="dialog"
+      onClick={open}
+    >
       <time>{item.time || t("All day", "全天")}</time>
       <span className="agenda-code" style={{ color: item.course.color }}>
         <CourseMark course={item.course} />
@@ -134,7 +145,7 @@ function EventRow({ item, open }: { item: Entry; open: () => void }) {
         )}
       </span>
       <span className="agenda-kind">
-        <Icon size={17} />
+        <Icon className="icon-tool" />
         <span>
           {t(en, zh)}
           {language === "bilingual" && <small lang="zh-CN">{zh}</small>}
@@ -186,7 +197,7 @@ export function AgendaList({
         <EventRow key={i} item={item} open={() => setDetail(item)} />
       ));
   const blank = (
-    <div className="agenda-empty">
+    <EmptyState as="div" variant="inline" className="agenda-empty">
       {single
         ? t("No classes or deadlines listed.", "当天没有已记录的课或截止事项。")
         : t(
@@ -204,7 +215,7 @@ export function AgendaList({
       {!dates.size && (
         <Link to="/courses">{t("My courses", "我的课程")} →</Link>
       )}
-    </div>
+    </EmptyState>
   );
   return (
     <>
@@ -247,12 +258,16 @@ export function AgendaList({
                     (empty ? (
                       blank
                     ) : (
-                      <p className="agenda-empty">
+                      <EmptyState
+                        as="p"
+                        variant="inline"
+                        className="agenda-empty"
+                      >
                         {t(
                           "Nothing scheduled today.",
                           "今天没有已记录的安排。",
                         )}
-                      </p>
+                      </EmptyState>
                     ))}
                 </div>
               </section>

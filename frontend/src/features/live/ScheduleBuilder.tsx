@@ -1,3 +1,6 @@
+import { useLayerClose } from "../../shared/ui/dismiss";
+import { Feedback } from "../../shared/ui/design/Information";
+import { useConfirmation } from "../../shared/ui/design/Confirmation";
 import { useEffect, useState } from "react";
 import { type Course } from "../../shared/api";
 import {
@@ -24,8 +27,9 @@ export function ScheduleBuilder({
   close: () => void;
   refresh: () => void;
 }) {
-  const { t } = useLanguage(),
-    confirm = useConfirmSend();
+  const { t } = useLanguage();
+  const ask = useConfirmation();
+  const confirm = useConfirmSend();
   const [provider, setProvider] = useState<Provider>("codex_cli");
   const [docs, setDocs] = useState<{ id: number; title: string }[]>([]);
   const [ids, setIds] = useState<number[]>([]);
@@ -55,13 +59,13 @@ export function ScheduleBuilder({
   }, [course.id]);
   async function preview() {
     if (
-      !confirm(
+      !(await confirm(
         provider,
         t(
           "Send the term, titles and excerpts from the selected materials to identify class times.",
           "发送学期、选中资料的标题和节选，识别上课时间。",
         ),
-      )
+      ))
     )
       return;
     setBusy(true);
@@ -76,23 +80,29 @@ export function ScheduleBuilder({
       setBusy(false);
     }
   }
+  const layer = useLayerClose(close);
   async function save(classes: ProposedClass[]) {
     if (
       !classes.length &&
-      !window.confirm(
-        t(
+      !(await ask({
+        title: t("Remove schedule?", "移除课表？"),
+        action: t("Remove", "移除"),
+        destructive: true,
+        message: t(
           "Remove the reviewed schedule and use synced times?",
           "移除已确认的课表，恢复同步时间？",
         ),
-      )
+      }))
     )
       return;
     setBusy(true);
     setIssue("");
     try {
       await studyAI.saveSchedule(course.id, classes);
-      close();
-      refresh();
+      await layer.finish(() => {
+        close();
+        refresh();
+      });
     } catch (e) {
       setIssue((e as Error).message);
     } finally {
@@ -101,14 +111,20 @@ export function ScheduleBuilder({
   }
   return (
     <StudyDialog
+      ref={layer.ref}
+      busy={busy}
       title={
         t("Class schedule", "课程表") + " · " + (course.code || course.name)
       }
       onClose={close}
     >
-      {issue && <p role="alert">{issue}</p>}
+      {issue && (
+        <Feedback as="p" tone="error">
+          {issue}
+        </Feedback>
+      )}
       {busy ? (
-        <p role="status">{t("Preparing schedule…", "正在整理课表…")}</p>
+        <Feedback as="p">{t("Preparing schedule…", "正在整理课表…")}</Feedback>
       ) : draft ? (
         <>
           <div className="study-preview schedule-preview">
@@ -145,7 +161,7 @@ export function ScheduleBuilder({
           {edit ? (
             <SourcePicker course={course.id} selected={ids} change={setIds} />
           ) : (
-            <div className="study-choices">
+            <div className="study-choices row-list">
               {docs.map((item) => (
                 <label key={item.id} title={item.title}>
                   <input

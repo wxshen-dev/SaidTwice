@@ -1,3 +1,6 @@
+import { EmptyState, Feedback } from "../../shared/ui/design/Information";
+import { Tabs } from "../../shared/ui/design/Tabs";
+import { SearchField, Select } from "../../shared/ui/design/Fields";
 import { useMapText } from "../../shared/ui/MapLanguage";
 import { useLanguage } from "../../shared/ui/Language";
 import { useEffect, useMemo, useState } from "react";
@@ -295,25 +298,25 @@ export function ExamPlan({ course }: { course: Course | null }) {
       ) : (
         <>
           {error && (
-            <div className="error-banner" role="alert">
+            <Feedback tone="error" className="error-banner">
               {error}
               <button className="button compact" onClick={() => setError("")}>
                 {t("Dismiss", "关闭")}
               </button>
-            </div>
+            </Feedback>
           )}
           {notice && (
-            <div className="learning-notice" role="status">
+            <Feedback className="learning-notice">
               {notice}
-            </div>
+            </Feedback>
           )}
           {topics.some((item) => item.provenance === "reference_fixture") && (
-            <div className="exam-fixture-note" role="status">
+            <Feedback className="exam-fixture-note" tone="warning">
               {t(
                 "Imported map · Verify exam scope against course instructions.",
                 "导入地图 · 请按课程要求核对考试范围。",
               )}
-            </div>
+            </Feedback>
           )}
           {creating && (
             <ExamSettingsPanel
@@ -342,7 +345,7 @@ export function ExamPlan({ course }: { course: Course | null }) {
                       </span>
                     </div>
                     <div className="exam-controls">
-                      <select
+                      <Select
                         aria-label={t("Assessment", "考核")}
                         value={exam.id}
                         onChange={(event) =>
@@ -355,8 +358,8 @@ export function ExamPlan({ course }: { course: Course | null }) {
                             {item.title}
                           </option>
                         ))}
-                      </select>
-                      <input
+                      </Select>
+                      <SearchField
                         aria-label={t("Search exam topics", "搜索考点")}
                         placeholder={t("Find a concept…", "搜索概念…")}
                         value={search}
@@ -368,7 +371,7 @@ export function ExamPlan({ course }: { course: Course | null }) {
                         {t("Load more assessments", "加载更多考核")}
                       </button>
                     )}
-                    <div
+                    <Tabs
                       className="exam-tabs"
                       role="group"
                       aria-label={t("Filter concepts", "筛选概念")}
@@ -387,13 +390,13 @@ export function ExamPlan({ course }: { course: Course | null }) {
                         <button
                           key={value}
                           aria-pressed={filter === value}
-                          className={filter === value ? "active" : ""}
+
                           onClick={() => setFilter(value)}
                         >
                           {label}
                         </button>
                       ))}
-                    </div>
+                    </Tabs>
                     <div className="exam-table-wrap" key={exam.id + filter}>
                       {shown.length > 0 && (
                         <table>
@@ -482,7 +485,7 @@ export function ExamPlan({ course }: { course: Course | null }) {
                         </table>
                       )}
                       {!shown.length && (
-                        <div className="empty-state">
+                        <EmptyState as="div" variant="inline" className="empty-state">
                           {topicTotal ? (
                             t("No matching concepts", "没有匹配的概念")
                           ) : (
@@ -490,7 +493,7 @@ export function ExamPlan({ course }: { course: Course | null }) {
                               {t("Open Knowledge", "打开知识地图")}
                             </Link>
                           )}
-                        </div>
+                        </EmptyState>
                       )}
                     </div>
                     {topicTotal > topics.length && (
@@ -555,12 +558,12 @@ export function ExamPlan({ course }: { course: Course | null }) {
                     busy={busy}
                   />
                   {planStale && (
-                    <div className="learning-notice" role="status">
+                    <Feedback className="learning-notice">
                       {t(
                         "Topic decisions changed. Regenerate your plan.",
                         "考核重点已更改，请重新生成计划。",
                       )}
-                    </div>
+                    </Feedback>
                   )}
                   <ExamSettingsPanel
                     exam={exam}

@@ -1,4 +1,7 @@
-import {useMapText} from "../../shared/ui/MapLanguage";
+import { Pager } from "../../shared/ui/design/Reading";
+import { Feedback } from "../../shared/ui/design/Information";
+import { Input, Select } from "../../shared/ui/design/Fields";
+import { useMapText } from "../../shared/ui/MapLanguage";
 import { useLanguage } from "../../shared/ui/Language";
 import { useEffect, useState, type FormEvent } from "react";
 import {
@@ -20,7 +23,7 @@ export function GraphMetadataEditor({
   onSaved: () => void;
 }) {
   const { t } = useLanguage();
-  const {label}=useMapText();
+  const { label } = useMapText();
 
   const [groupId, setGroupId] = useState<number | null>(
     graph.groups[0]?.id ?? null,
@@ -159,7 +162,7 @@ export function GraphMetadataEditor({
             <>
               <label>
                 {t("Group", "分组")}
-                <select
+                <Select
                   value={groupId ?? ""}
                   onChange={(event) => setGroupId(Number(event.target.value))}
                 >
@@ -168,11 +171,11 @@ export function GraphMetadataEditor({
                       {label(group.title)}
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
               <label>
                 {t("Title", "标题")}
-                <input
+                <Input
                   required
                   maxLength={240}
                   value={groupTitle}
@@ -181,7 +184,7 @@ export function GraphMetadataEditor({
               </label>
               <label>
                 {t("Subtitle", "副标题")}
-                <input
+                <Input
                   maxLength={240}
                   value={groupSubtitle}
                   onChange={(event) => setGroupSubtitle(event.target.value)}
@@ -189,7 +192,7 @@ export function GraphMetadataEditor({
               </label>
               <label>
                 {t("Position", "位置")}
-                <input
+                <Input
                   type="number"
                   min={0}
                   value={groupPosition}
@@ -198,7 +201,10 @@ export function GraphMetadataEditor({
                   }
                 />
               </label>
-              <button className="button primary" disabled={busy || !groupTitle.trim()}>
+              <button
+                className="button primary"
+                disabled={busy || !groupTitle.trim()}
+              >
                 {t("Save group", "保存分组")}
               </button>
             </>
@@ -212,7 +218,7 @@ export function GraphMetadataEditor({
             <>
               <label>
                 {t("Relation", "关系")}
-                <select
+                <Select
                   value={relationId ?? ""}
                   onChange={(event) =>
                     setRelationId(Number(event.target.value))
@@ -231,11 +237,11 @@ export function GraphMetadataEditor({
                       }
                     </option>
                   ))}
-                </select>
+                </Select>
               </label>
               <label>
                 {t("Type", "类型")}
-                <select
+                <Select
                   value={relationType}
                   onChange={(event) => setRelationType(event.target.value)}
                 >
@@ -251,11 +257,11 @@ export function GraphMetadataEditor({
                   <option value="applies_to">
                     {t("Applies to", "适用于")}
                   </option>
-                </select>
+                </Select>
               </label>
               <label>
                 {t("Label", "说明")}
-                <input
+                <Input
                   maxLength={160}
                   value={relationLabel}
                   onChange={(event) => setRelationLabel(event.target.value)}
@@ -275,7 +281,7 @@ export function GraphMetadataEditor({
             <p>{t("Select a related concept first.", "请先选择相关概念。")}</p>
           ) : (
             <>
-              <select
+              <Select
                 aria-label={t("Evidence to attach", "待关联的证据")}
                 value={evidenceId}
                 onChange={(event) => setEvidenceId(event.target.value)}
@@ -290,7 +296,7 @@ export function GraphMetadataEditor({
                       {item.claim_kind} · {item.claim_text.slice(0, 90)}
                     </option>
                   ))}
-              </select>
+              </Select>
               <button
                 className="button compact"
                 onClick={() => void attachEvidence()}
@@ -299,29 +305,13 @@ export function GraphMetadataEditor({
                 {t("Attach evidence", "关联证据")}
               </button>
               {evidenceTotal > 100 && (
-                <div className="lens-pagination">
-                  <button
-                    className="button compact"
-                    disabled={!evidenceOffset}
-                    onClick={() =>
-                      setEvidenceOffset(Math.max(0, evidenceOffset - 100))
-                    }
-                  >
-                    {t("Previous", "上一页")}
-                  </button>
-                  <span>
-                    {evidenceOffset + 1}–
-                    {Math.min(evidenceOffset + 100, evidenceTotal)} of{" "}
-                    {evidenceTotal}
-                  </span>
-                  <button
-                    className="button compact"
-                    disabled={evidenceOffset + 100 >= evidenceTotal}
-                    onClick={() => setEvidenceOffset(evidenceOffset + 100)}
-                  >
-                    {t("Next", "下一页")}
-                  </button>
-                </div>
+                <Pager
+                  className="lens-pagination"
+                  offset={evidenceOffset}
+                  limit={100}
+                  total={evidenceTotal}
+                  onMove={setEvidenceOffset}
+                />
               )}
               {attached.map((item) => (
                 <div className="graph-edit-relation" key={item.id}>
@@ -345,15 +335,11 @@ export function GraphMetadataEditor({
         </div>
       </div>
       {error && (
-        <div className="form-error" role="alert">
+        <Feedback tone="error" className="form-error">
           {error}
-        </div>
+        </Feedback>
       )}
-      {notice && (
-        <div className="notice" role="status">
-          {notice}
-        </div>
-      )}
+      {notice && <Feedback className="notice">{notice}</Feedback>}
     </>
   );
 }

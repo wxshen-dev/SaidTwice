@@ -1,3 +1,6 @@
+import { dismiss } from "../../shared/ui/dismiss";
+import { Feedback } from "../../shared/ui/design/Information";
+import { Select, TextArea } from "../../shared/ui/design/Fields";
 import { useState } from "react";
 import { createPortal } from "react-dom";
 import { StudyText, useLanguage } from "../../shared/ui/Language";
@@ -18,7 +21,11 @@ export function SourceNotes({
 }: Sheet & { course: number; sources: Citation[] }) {
   const { t } = useLanguage();
   return createPortal(
-    <StudyDialog title={t("Original evidence", "原始依据")} onClose={close}>
+    <StudyDialog
+      kind="sheet"
+      title={t("Original evidence", "原始依据")}
+      onClose={close}
+    >
       <ExcerptList course={course} sources={sources} />
     </StudyDialog>,
     document.body,
@@ -123,11 +130,12 @@ export function PersonalReview({
   const [note, edit] = useState(detail.note);
   const [busy, wait] = useState(false);
   const [error, fail] = useState(false);
-  async function save() {
+  async function save(layer: HTMLDialogElement | null) {
     fail(false);
     wait(true);
     try {
-      saved(await insights.save(course, id, { decision, note }));
+      const review = await insights.save(course, id, { decision, note });
+      await dismiss(layer, () => saved(review));
     } catch {
       fail(true);
       wait(false);
@@ -135,32 +143,32 @@ export function PersonalReview({
   }
   return createPortal(
     <StudyDialog
+      kind="sheet"
       title={t("Review interpretation", "补充或纠正")}
-      onClose={() => {
-        if (!busy) close();
-      }}
+      busy={busy}
+      onClose={close}
     >
       <form
         className="insight-form"
         onSubmit={(e) => {
           e.preventDefault();
-          void save();
+          void save(e.currentTarget.closest("dialog"));
         }}
       >
         <label>
           {t("My view", "我的判断")}
-          <select
+          <Select
             value={decision}
             onChange={(e) => choose(e.target.value as Review["decision"])}
           >
             <option value="open">{t("Still checking", "待核对")}</option>
             <option value="useful">{t("Useful", "有帮助")}</option>
             <option value="disputed">{t("I disagree", "有异议")}</option>
-          </select>
+          </Select>
         </label>
         <label>
           {t("My note", "我的补充")}
-          <textarea
+          <TextArea
             value={note}
             maxLength={1500}
             rows={5}
@@ -174,7 +182,9 @@ export function PersonalReview({
           )}
         </small>
         {error && (
-          <p role="alert">{t("Not saved. Try again.", "未保存，请重试。")}</p>
+          <Feedback as="p" tone="error">
+            {t("Not saved. Try again.", "未保存，请重试。")}
+          </Feedback>
         )}
         <button className="button primary" disabled={busy}>
           {busy ? t("Saving…", "保存中…") : t("Save review", "保存")}
@@ -191,7 +201,11 @@ export function Changes({
 }: Sheet & { previous: Analysis; current: Analysis }) {
   const { t } = useLanguage();
   return createPortal(
-    <StudyDialog title={t("What changed", "查看变化")} onClose={close}>
+    <StudyDialog
+      kind="sheet"
+      title={t("What changed", "查看变化")}
+      onClose={close}
+    >
       <div className="insight-sources">
         {[previous, current].map((version, i) => (
           <section key={i}>

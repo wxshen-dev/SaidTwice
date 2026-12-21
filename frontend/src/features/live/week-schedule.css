@@ -2,8 +2,8 @@
 .live-preparation {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 14px;
-  --pad: 18px;
+  gap: var(--space-3-5);
+  --pad: var(--space-4-5);
   --class-height: 54px;
 }
 .week-schedule.panel {
@@ -19,19 +19,19 @@
 .setup-title {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2-5);
 }
 .schedule-tools,
 .week-empty {
   justify-content: space-between;
-  padding: 13px var(--pad);
-  gap: 18px;
+  padding: var(--space-3-5) var(--pad);
+  gap: var(--space-4-5);
 }
 .week-controls {
-  font-size: 13px;
+  font-size: var(--type-control);
 }
 .week-controls > div {
-  gap: 6px;
+  gap: var(--space-1-5);
 }
 .week-controls strong {
   white-space: nowrap;
@@ -47,10 +47,6 @@
 }
 .class-row {
   height: var(--class-height);
-  border-top: 1px solid var(--border);
-}
-.class-row[data-picked="true"] {
-  background: var(--note);
 }
 .class-row .class-pick {
   flex: 1;
@@ -59,32 +55,32 @@
   display: grid;
   grid-template-columns: 78px 100px 144px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px;
+  gap: var(--space-3);
   padding: 0 var(--pad);
   background: transparent;
-  outline-offset: -3px;
+  outline-offset: var(--focus-inset-deep);
   border: none;
   border-radius: 0;
   color: var(--ink);
   text-align: left;
-  font-size: 14px;
-  font-weight: 400;
+  font-size: var(--type-body);
+  font-weight: var(--weight-body);
 }
 .class-row .class-pick:hover {
-  background: var(--hover);
+  background: var(--row-hover);
 }
 .class-week {
-  font-weight: 700;
+  font-weight: var(--weight-heading);
   color: var(--action);
 }
 .class-date,
 .class-time,
 .class-week {
   white-space: nowrap;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: var(--number-style);
 }
 .class-time {
-  font-size: 13px;
+  font-size: var(--type-control);
   color: var(--muted);
 }
 .class-topic {
@@ -93,23 +89,23 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   overflow-wrap: anywhere;
-  line-height: 1.4;
-  font-weight: 600;
+  line-height: var(--leading-label);
+  font-weight: var(--weight-emphasis);
 }
 .class-now {
   color: var(--action);
-  font-size: 12px;
+  font-size: var(--type-caption);
 }
 .week-empty {
-  border-top: 1px solid var(--border);
-  font-size: 14px;
+  border-top: var(--surface-divider);
+  font-size: var(--type-body);
   color: var(--muted);
 }
 .live-preparation .session-setup.panel {
-  padding: 14px var(--pad);
+  padding: var(--space-3-5) var(--pad);
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 12px 24px;
+  gap: var(--space-3) var(--space-6);
 }
 .setup-title,
 .live-preparation .session-ready,
@@ -117,15 +113,15 @@
   grid-column: 1/-1;
 }
 .setup-title {
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 12px;
-  gap: 22px;
+  border-bottom: var(--surface-divider);
+  padding-bottom: var(--space-3);
+  gap: var(--space-5-5);
 }
 /* Align the selected topic to the same column as the timetable below. */
 .setup-title .schedule-line {
   flex: 0 0 336px;
-  gap: 8px;
-  font-variant-numeric: tabular-nums;
+  gap: var(--space-2);
+  font-variant-numeric: var(--number-style);
 }
 .setup-title .schedule-line:has(small) {
   flex-basis: auto;
@@ -134,10 +130,10 @@
   flex: 1;
   min-width: 0;
   min-height: 34px;
-  font-size: 15px;
+  font-size: var(--type-emphasis);
 }
 .setup-title .full-name strong {
-  font-weight: 650;
+  font-weight: var(--weight-strong);
 }
 .class-row {
   transition: background-color var(--motion-feedback) var(--motion-ease);
@@ -168,21 +164,18 @@
   border: none;
 }
 .live-preparation .session-setup .context-line .button {
-  margin-left: 4px;
+  margin-left: var(--space-1);
 }
 .live-preparation .session-setup .live-controls {
-  gap: 12px;
+  gap: var(--space-3);
   justify-content: flex-end;
 }
 .live-preparation .session-setup .live-controls label {
   flex: 0 1 auto;
-  gap: 8px;
-}
-.live-preparation .session-setup .live-controls select {
-  min-width: 0;
+  gap: var(--space-2);
 }
 .live-preparation .session-setup .session-ready {
-  padding-top: 12px;
+  padding-top: var(--space-3);
 }
 @media (min-width: 1281px) {
   .class-list {
@@ -192,7 +185,7 @@
       756px
     );
   }
-  .live-preparation .session-setup .live-controls label:only-child select {
+  .live-preparation .session-setup .live-controls label:only-child .field-select {
     width: 146px;
   }
   .live-preparation .session-setup .session-ready .primary {
@@ -201,13 +194,13 @@
 }
 @media (max-width: 1280px) {
   .live-preparation {
-    --pad: 14px;
+    --pad: var(--space-3-5);
     --class-height: 60px;
   }
   .class-row .class-pick {
     grid-template-columns: 68px 90px 132px minmax(0, 1fr) auto;
-    gap: 8px;
-    font-size: 13px;
+    gap: var(--space-2);
+    font-size: var(--type-control);
   }
   .live-preparation
     .session-setup:has(.live-controls label + label)
@@ -217,7 +210,7 @@
   }
   .setup-title {
     flex-wrap: wrap;
-    gap: 10px;
+    gap: var(--space-2-5);
   }
   .setup-title .schedule-line {
     flex-basis: 304px;
@@ -226,7 +219,7 @@
     flex-basis: 280px;
   }
   .schedule-tools {
-    gap: 12px;
+    gap: var(--space-3);
     flex-wrap: wrap;
   }
 }
@@ -238,7 +231,7 @@
     grid-template-columns: 70px 100px auto 1fr;
     grid-template-rows: auto auto;
     align-content: center;
-    gap: 4px;
+    gap: var(--space-1);
   }
   .class-topic {
     grid-row: 2;
@@ -262,13 +255,13 @@
 }
 @media (max-width: 620px) {
   .live-preparation {
-    --pad: 10px;
-    gap: 10px;
+    --pad: var(--space-2-5);
+    gap: var(--space-2-5);
     --class-height: 82px;
   }
   .schedule-tools,
   .week-controls {
-    gap: 8px;
+    gap: var(--space-2);
     justify-content: space-between;
   }
   .week-controls:has(button + button) {
@@ -288,14 +281,14 @@
   }
   .class-row .class-pick {
     grid-template-columns: auto 1fr auto;
-    gap: 4px 7px;
-    font-size: 12px;
+    gap: var(--space-1) var(--space-2);
+    font-size: var(--type-caption);
   }
   .class-topic {
-    font-size: 13px;
+    font-size: var(--type-control);
   }
   .class-time {
-    font-size: 11px;
+    font-size: var(--type-micro);
   }
   .class-row:has(.class-now) .class-topic {
     grid-column: 1/3;
@@ -303,7 +296,7 @@
   .class-now {
     grid-row: 2;
     grid-column: 3;
-    font-size: 11px;
+    font-size: var(--type-micro);
   }
   .class-list {
     max-height: calc(var(--class-height) * 3);
@@ -317,26 +310,26 @@
   .setup-title .schedule-line,
   .setup-title .schedule-line:has(small) {
     flex: 1 1 100%;
-    font-size: 12px;
+    font-size: var(--type-caption);
   }
   .live-preparation .session-setup.panel {
-    gap: 10px;
+    gap: var(--space-2-5);
   }
   .live-preparation .session-setup .live-controls {
-    gap: 8px;
+    gap: var(--space-2);
   }
 }
 .week-schedule .study-dialog > header {
   flex-wrap: nowrap;
   align-items: flex-start;
-  padding: 0 0 4px;
+  padding: 0 0 var(--space-1);
 }
 .schedule-preview article {
   overflow-wrap: anywhere;
-  padding: 8px 0;
+  padding: var(--space-2) 0;
 }
 .schedule-preview p {
-  margin: 4px 0;
+  margin: var(--space-1) 0;
   color: var(--muted);
 }
 
@@ -347,7 +340,7 @@
 }
 
 .content .live-preparation .session-setup.panel {
-  background: var(--grain), linear-gradient(110deg, var(--note), var(--paper));
+  background: var(--class-preparation);
 }
 .setup-title .class-subject strong {font: var(--type-section)}
 .week-schedule .schedule-tools {background-color: var(--paper-shade)}
@@ -357,12 +350,9 @@
   font: var(--type-label);
   text-align: center;
 }
-.class-row[data-picked="true"] .class-week::before {
-  content: "";
-  position: absolute;
-  inset: -4px -10px;
-  background: var(--loop) center/100% 100% no-repeat;
-  pointer-events: none;
+.class-row[data-picked="true"] {
+  --date-inset: calc(-1 * var(--space-1)) calc(-1 * var(--space-2-5));
+  background: var(--class-selected);
 }
 .class-row .class-topic {
   width: fit-content;
@@ -371,14 +361,14 @@
   isolation: isolate;
 }
 @media (max-width: 620px) {
-  .class-row[data-picked="true"] .class-week::before {inset: -3px -5px}
+  .class-row[data-picked="true"] {--date-inset: -3px -5px}
 }
 .class-row[data-picked="true"] .class-topic::before {
   content: "";
   position: absolute;
   inset: 35% 0 0;
   clip-path: var(--swipe);
-  background: var(--highlight-active);
+  background: var(--scene-mark);
   pointer-events: none;
   z-index: -1;
   transform-origin: left;

@@ -1,3 +1,14 @@
+import { listTitles } from "../../shared/ui/FullName";
+import { usePageTurn } from "../../shared/ui/usePageTurn";
+import { Pager } from "../../shared/ui/design/Reading";
+import {
+  Badge,
+  EmptyState,
+  Feedback,
+} from "../../shared/ui/design/Information";
+import { materialTone } from "./materialTone";
+import { Tabs } from "../../shared/ui/design/Tabs";
+import { SearchField, Select } from "../../shared/ui/design/Fields";
 import { useMaterialLabel } from "./materialLanguage";
 import { useLanguage } from "../../shared/ui/Language";
 import {
@@ -23,7 +34,6 @@ import {
   ChevronRight,
   File,
   Folder,
-  Search,
   X,
   ArrowDownAZ,
   LockKeyhole,
@@ -70,43 +80,6 @@ type Props = {
 
 function hasSubgroups(group: LibraryPage["groups"][number]) {
   return group.children.length > 1;
-}
-
-function Pager({
-  offset,
-  limit,
-  total,
-  onMove,
-}: {
-  offset: number;
-  limit: number;
-  total: number;
-  onMove: (offset: number) => void;
-}) {
-  const { t } = useLanguage();
-
-  if (total <= limit) return null;
-  return (
-    <div className="library-pages">
-      <button
-        className="button compact"
-        disabled={!offset}
-        onClick={() => onMove(Math.max(0, offset - limit))}
-      >
-        {t("Previous", "上一页")}
-      </button>
-      <span>
-        {offset + 1}–{Math.min(offset + limit, total)} of {total}
-      </span>
-      <button
-        className="button compact"
-        disabled={offset + limit >= total}
-        onClick={() => onMove(offset + limit)}
-      >
-        {t("Next", "下一页")}
-      </button>
-    </div>
-  );
 }
 
 export function SourceInventory({
@@ -164,8 +137,30 @@ export function SourceInventory({
         page.groups.filter((g) => g.count).length > 1 ||
         page.groups.some(hasSubgroups))
     : query.view !== "all" && !sameOnlineGroup && (page?.group_count ?? 0) > 1;
+  const titles = listTitles(page?.items ?? []);
   const fileSet = page?.items.map(sourceKey).join("-");
+  const pageTurn = usePageTurn(page?.offset);
+  const groupTurn = usePageTurn(query.group_offset);
   const directory = grouped && (!query.group || (categories && showParents));
+  // Scroll just enough to keep the growing group in view. Do not move the
+  // whole document or scroll a long group past its own trigger.
+  useLayoutEffect(() => {
+    const nav = folders.current;
+    if (!categories || !expandedKey || !nav || !grouped) return;
+    const region = nav.querySelector<HTMLElement>(".slide-region:not([inert])");
+    if (!region) return;
+    const observer = new ResizeObserver(() => {
+      if (!region.isConnected) return;
+      const bounds = nav.getBoundingClientRect();
+      const box = region.parentElement!.getBoundingClientRect();
+      const room = box.top - bounds.top;
+      if (room > 0 && box.bottom > bounds.bottom) {
+        nav.scrollTop += Math.min(room, box.bottom - bounds.bottom);
+      }
+    });
+    observer.observe(region);
+    return () => observer.disconnect();
+  }, [categories, expandedKey, grouped, showParents, wide]);
   useEffect(() => {
     if (!categories || !grouped) {
       setOpenPurpose(null);
@@ -246,7 +241,7 @@ export function SourceInventory({
           !filtering
         }
       >
-        <div
+        <Tabs
           className="library-tabs"
           role="group"
           aria-label={t("Organize sources", "资料视图")}
@@ -277,11 +272,10 @@ export function SourceInventory({
               </button>
             ),
           )}
-        </div>
+        </Tabs>
         <div className="library-tools">
           <div className="library-search">
-            <Search size={16} aria-hidden />
-            <input
+            <SearchField
               aria-label={t("Find material or module", "搜索资料或模块")}
               placeholder={t("Search", "搜索")}
               title={
@@ -299,7 +293,7 @@ export function SourceInventory({
                 aria-label={t("Clear search", "清除搜索")}
                 onClick={() => setInput("")}
               >
-                <X size={15} />
+                <X className="icon-inline" />
               </button>
             )}
           </div>
@@ -310,7 +304,7 @@ export function SourceInventory({
               aria-label={t("Clear active filters", "清除当前筛选")}
               onClick={() => onQuery(clearFacets)}
             >
-              <X size={15} />
+              <X className="icon-inline" />
             </button>
           )}
           {page && canFilter(page, query) && (
@@ -320,7 +314,8 @@ export function SourceInventory({
               aria-pressed={facetCount > 0}
               aria-haspopup="dialog"
             >
-              <SlidersHorizontal size={15} /> {t("Filters", "筛选")}
+              <SlidersHorizontal className="icon-inline" />{" "}
+              {t("Filters", "筛选")}
               {facetCount > 0 ? " (" + facetCount + ")" : ""}
             </button>
           )}
@@ -330,8 +325,8 @@ export function SourceInventory({
             data-custom={query.sort !== (work || week ? "due" : "course")}
             title={t("Sort sources", "资料排序")}
           >
-            <ArrowDownAZ size={16} aria-hidden />
-            <select
+            <ArrowDownAZ className="icon-tool" aria-hidden />
+            <Select
               aria-label={t("Sort sources", "资料排序")}
               value={query.sort}
               onChange={(e) =>
@@ -347,7 +342,7 @@ export function SourceInventory({
               <option value="course">{t("Course order", "课程顺序")}</option>
               <option value="title">{t("Title A–Z", "按标题排序")}</option>
               <option value="recent">{t("Recently added", "最近添加")}</option>
-            </select>
+            </Select>
           </label>
         </div>
       </div>
@@ -362,9 +357,9 @@ export function SourceInventory({
             {categories && <CategoryMenu open={onManage} />}
           </div>
           <div
-            className="folder-scroll motion-fade"
+            className={"folder-scroll " + groupTurn}
             ref={folders}
-            key={query.view}
+            key={query.view + query.group_offset}
           >
             {page?.groups.map((group, i) => {
               const isModule = group.key.startsWith("module-");
@@ -390,48 +385,36 @@ export function SourceInventory({
                       </div>
                     )}
                   <button
-                    className="directory-link"
+                    className="directory-link list-row"
                     title={isModule ? group.title : label(group.title)}
                     aria-current={
                       current && (wide || !categories) ? "true" : undefined
                     }
                     aria-expanded={expandable ? expanded : undefined}
                     aria-controls={
-                      expanded ? "purpose-" + group.key : undefined
+                      expandable ? "purpose-" + group.key : undefined
                     }
                     disabled={!group.count}
                     data-key={group.key}
-                    onClick={(event) => {
+                    onClick={() => {
                       if (categories) {
                         setOpenPurpose(expanded ? "" : group.key);
-                        if (expandable) {
-                          const branch = event.currentTarget.parentElement!;
-                          requestAnimationFrame(() => {
-                            const nav = folders.current;
-                            if (!nav) return;
-                            const box = branch.getBoundingClientRect();
-                            const bounds = nav.getBoundingClientRect();
-                            nav.scrollTop += Math.min(
-                              box.top - bounds.top,
-                              Math.max(0, box.bottom - bounds.bottom),
-                            );
-                          });
-                          if (!wide) return;
-                        }
+                        if (expandable && !wide) return;
                       }
                       chooseGroup(group.key);
                     }}
                   >
-                    <Icon size={18} aria-hidden />
+                    <Icon className="icon-tool" aria-hidden />
                     <strong className="indicator-label">
                       {isModule ? group.title : label(group.title)}
                     </strong>
 
-                    <span>{group.count}</span>
-                    <ChevronRight size={16} aria-hidden />
+                    <span className="paper-count">{group.count}</span>
+                    <ChevronRight className="icon-tool" aria-hidden />
                   </button>
-                  {expanded && (
+                  {expandable && (
                     <PurposeDetails
+                      expanded={expanded}
                       group={group}
                       detail={current ? page.detail : 0}
                       showAll={!wide}
@@ -443,6 +426,7 @@ export function SourceInventory({
             })}
           </div>
           <Pager
+            className="library-pages"
             total={page.group_count}
             offset={query.group_offset}
             limit={100}
@@ -485,7 +469,7 @@ export function SourceInventory({
                   onQuery({ group_offset: query.group_offset });
                 }}
               >
-                <ArrowLeft size={15} />
+                <ArrowLeft className="icon-inline" />
                 {work
                   ? t("All statuses", "全部状态")
                   : categories
@@ -508,13 +492,16 @@ export function SourceInventory({
         )}
         <div ref={list} className="library-scroll" aria-busy={loading}>
           {loading && (
-            <div className="library-loading" role="status">
+            <Feedback tone="loading" className="library-loading">
               {t("Loading materials…", "加载资料中…")}
-            </div>
+            </Feedback>
           )}
           {!loading && page && !page.matched && (
-            <div className="library-empty">
-              <Folder size={25} />
+            <EmptyState
+              as="div"
+              variant={filtering ? "search" : "page"}
+              className="library-empty"
+            >
               <strong>
                 {filtering
                   ? t("No matches", "没有匹配项")
@@ -544,11 +531,11 @@ export function SourceInventory({
                   )}
                 </p>
               ) : null}
-            </div>
+            </EmptyState>
           )}
 
-          <div className="library-group motion-slide" key={fileSet}>
-            {page?.items.map((item) => {
+          <div className={"library-group " + pageTurn} key={fileSet}>
+            {page?.items.map((item, index) => {
               const action = week ? weeklyAction(item) : null;
               const ItemIcon =
                 action?.icon ?? categoryIcons[item.category] ?? File;
@@ -570,13 +557,18 @@ export function SourceInventory({
                 <button
                   key={sourceKey(item)}
                   title={item.title}
-                  className={"inventory-row" + (chosen ? " selected" : "")}
+                  className={
+                    "inventory-row list-row row-marked" +
+                    (chosen ? " selected" : "")
+                  }
                   aria-pressed={!!chosen}
                   onClick={() => onSelect(item)}
                 >
-                  <ItemIcon size={16} aria-hidden />
+                  <ItemIcon className="icon-tool" aria-hidden />
                   <span className="source-name">
-                    <strong>{item.title}</strong>
+                    <strong>
+                      <span className="row-title">{titles[index]}</span>
+                    </strong>
                     <small>
                       {item.pending_review && !action && (
                         <span className="pending-category">
@@ -638,14 +630,17 @@ export function SourceInventory({
                   ) : (
                     item.status !== "ready" &&
                     item.status !== "saved" && (
-                      <span className={"status-chip " + item.status}>
+                      <Badge
+                        tone={materialTone(item.status)}
+                        className={"status-chip " + item.status}
+                      >
                         {item.status === "needs_access" && (
-                          <LockKeyhole size={11} />
+                          <LockKeyhole className="icon-fine" />
                         )}
                         {item.status === "discovered" && item.html_url
                           ? t("Canvas only", "仅 Canvas")
                           : label(statuses[item.status])}
-                      </span>
+                      </Badge>
                     )
                   )}
                 </button>
@@ -655,6 +650,7 @@ export function SourceInventory({
         </div>
         {page && (
           <Pager
+            className="library-pages"
             total={count}
             limit={page.limit}
             offset={page.offset}

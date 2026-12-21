@@ -33,19 +33,22 @@
   justify-content: space-between;
 }
 .check-controls {
+  width: max-content;
+  max-width: 100%;
+  flex-shrink: 0;
   justify-content: flex-end;
 }
-:is(.check-desk, .check-sheet, .check-controls) :is(button:not(.button, .text-action), select) {
+:is(.check-desk, .check-sheet, .check-controls) button:not(.check-options > button, .button, .text-action, .row-list > button, .control-tabs > button) {
   font: inherit;
   font-size: var(--type-control);
   background: var(--paper);
-  border: 1px solid var(--field-border);
+  border: var(--stroke-fine) solid var(--field-border);
   color: var(--ink);
   border-radius: var(--corner-control);
   min-height: var(--control-height);
   padding: var(--space-2) var(--space-3);
 }
-:is(.check-desk, .check-sheet, .check-controls) button:not(.button, .text-action, :disabled):hover {
+:is(.check-desk, .check-sheet, .check-controls) button:not(.check-options > button, .button, .text-action, .row-list > button, .control-tabs > button, :disabled):hover {
   background-color: var(--hover);
 }
 .check-desk small {
@@ -56,7 +59,7 @@
 .check-sheet a {
   color: var(--action);
   font-size: var(--type-control);
-  font-weight: 700;
+  font-weight: var(--weight-heading);
   text-decoration: none;
 }
 .check-desk a:hover,
@@ -66,23 +69,23 @@
 .check-tag,
 .check-credit,
 .check-desk .check-right {
-  color: var(--core-ink);
+  color: var(--quiz-correct);
 }
 .check-desk .check-wrong {
-  color: var(--warning);
+  color: var(--quiz-incorrect);
 }
 .check-paper,
 .check-register,
 .check-note {
-  border: 1px solid var(--border);
+  border: var(--surface-divider);
   border-radius: var(--corner-page);
   padding: var(--space-5);
   box-shadow: var(--shadow-paper);
 }
 .check-paper {
-  background: var(--holes), var(--margin), var(--grain), var(--paper);
-  box-shadow: var(--shadow-sheet);
-  padding: var(--space-5) var(--space-6) var(--space-4) 46px;
+  background: var(--quiz-sheet);
+  box-shadow: var(--scene-stack);
+  padding: var(--space-5) var(--space-6) var(--space-4) var(--scene-gutter);
 }
 .check-paper h2 {
   font: var(--type-detail);
@@ -94,7 +97,7 @@
   font-size: var(--type-control);
 }
 .check-top {
-  border-bottom: 1px solid var(--border);
+  border-bottom: var(--surface-divider);
   padding-bottom: var(--space-4);
   margin-bottom: var(--space-4);
 }
@@ -110,10 +113,6 @@
 }
 .check-priorities button,
 .check-list button {
-  background: transparent;
-  border: none;
-  border-bottom: 1px dashed var(--field-border);
-  border-radius: 0;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--space-3);
@@ -124,22 +123,18 @@
   padding-inline: var(--space-1);
 }
 .check-register {
-  background: var(--ruling), var(--grain), var(--paper);
+  background: var(--surface-ruled);
   padding-block: var(--space-2) var(--space-4);
 }
 .check-list {
   max-height: clamp(255px, 34vh, 375px);
   overflow: auto;
-  scrollbar-width: thin;
+  scrollbar-width: var(--scroll-size);
 }
 .check-list button {
   grid-template-columns: minmax(0, 1fr) auto;
-  height: 63px;
+  height: var(--row-height);
   padding-inline: var(--space-2);
-}
-.check-list button[aria-current="true"] {
-  background: var(--highlight-active);
-  color: var(--core-ink);
 }
 .check-list small {
   display: block;
@@ -153,7 +148,7 @@
 .check-note {
   position: relative;
   margin-top: var(--space-6);
-  background: var(--grain), var(--note);
+  background: var(--surface-note);
   box-shadow: var(--shadow-note);
   border-radius: var(--corner-note);
 }
@@ -180,8 +175,8 @@
 .check-paper .check-prompt {
   font: var(--type-section);
   font-family: var(--font-ui);
-  font-weight: 700;
-  line-height: 1.45;
+  font-weight: var(--weight-heading);
+  line-height: var(--leading-label);
   white-space: pre-line;
   margin: var(--space-2) 0 var(--space-4);
 }
@@ -192,35 +187,16 @@
   align-items: center;
   gap: var(--space-3);
   font-size: var(--type-body);
-  min-height: 52px;
+  min-height: var(--quiz-option-height);
   background: transparent;
   line-height: var(--leading);
   overflow-wrap: anywhere;
   min-width: 0;
 }
-.check-options button b {
-  margin-left: auto;
-}
-.check-options button span:first-child {
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--field-border);
-  border-radius: 50%;
-  min-width: 30px;
-  height: 30px;
-  font: var(--type-label);
-}
 .check-options button:disabled,
 .check-matching button:disabled {
   opacity: 1;
   cursor: default;
-}
-.check-options .check-right {
-  font-weight: 700;
-  border-style: dashed;
-}
-.check-options .check-wrong {
-  border-color: var(--warning);
 }
 .check-matching {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr);
@@ -239,32 +215,17 @@
 }
 .check-matching button[aria-pressed="true"] {
   border-color: var(--action);
-  background: var(--selected);
+  background: var(--quiz-choice);
 }
 .check-meter {
   gap: var(--space-2);
-}
-.check-meter i {
-  width: 13px;
-  height: 10px;
-  border: 1px solid var(--field-border);
-  border-radius: var(--corner-note);
-  transform: rotate(-8deg);
-}
-.check-meter i[data-step="done"] {
-  background: var(--core-ink);
-  border-color: var(--core-ink);
-}
-.check-meter i[data-step="current"] {
-  background: var(--highlight-active);
-  border-color: var(--action);
 }
 .check-tools {
   margin-block: var(--space-2);
 }
 .check-feedback,
 .check-paper:has(.check-prompt) footer {
-  border-top: 1px dashed var(--field-border);
+  border-top: var(--stroke-fine) dashed var(--field-border);
   padding-top: var(--space-3);
   margin-top: var(--space-3);
 }
@@ -272,35 +233,24 @@
   white-space: pre-line;
 }
 .check-sheet {
-  width: min(580px, 94vw);
   padding: 0;
-  max-height: 88dvh;
   line-height: var(--leading);
   font-size: var(--type-body);
-}
-.check-sheet header {
-  padding: var(--space-3) var(--space-5);
-  border-bottom: 1px solid var(--border);
 }
 .check-sheet header h2 {
   margin: 0;
 }
 .check-sheet section {
-  max-height: calc(88dvh - 80px);
-  overflow: auto;
   padding: var(--space-4) var(--space-5);
 }
 .check-sheet article {
   margin-bottom: var(--space-4);
-  border-bottom: 1px dashed var(--field-border);
+  border-bottom: var(--stroke-fine) dashed var(--field-border);
   padding-bottom: var(--space-3);
 }
-.check-sheet input {
+.check-sheet .field-search {
   width: 100%;
   margin-bottom: var(--space-4);
-  min-height: var(--control-height);
-  padding-inline: var(--space-2);
-  font: inherit;
 }
 @media (max-width: 1080px) {
   .check-desk {
@@ -330,10 +280,7 @@
   .check-desk {
     grid-template-columns: minmax(0, 1fr);
   }
-  .check-meter i {
-    width: 8px;
-    height: 8px;
-  }
+  .check-meter .ink-meter { width:var(--meter-compact-width); }
   .check-meter {
     gap: var(--space-1);
   }
@@ -342,9 +289,6 @@
   }
   .check-matching button {
     font-size: var(--type-control);
-  }
-  .check-controls select {
-    padding-inline: var(--space-2);
   }
   .content[data-page="practice"] .page-heading {
     flex-wrap: wrap;
@@ -363,7 +307,7 @@
   text-align: center;
 }
 .check-bank-table :is(th, td) {
-  border-top: 1px dashed var(--field-border);
+  border-top: var(--stroke-fine) dashed var(--field-border);
   padding: var(--space-2) var(--space-1);
 }
 .check-bank-table th:first-child {

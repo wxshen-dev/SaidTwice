@@ -34,8 +34,9 @@ export function useCaptions(segments: TranscriptSegment[], session?: number) {
   useEffect(() => () => translator?.destroy(), [translator]);
   async function toggle() {
     if (translator) {
+      // Keep this session’s translated lines available for the closing slide.
+      // The session effect above clears them when the transcript changes.
       setTranslator(null);
-      setTranslations({});
       return;
     }
     const current = run.current;

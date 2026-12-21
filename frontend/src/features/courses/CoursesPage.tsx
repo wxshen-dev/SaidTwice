@@ -1,3 +1,7 @@
+import { PaperPopover } from "../../shared/ui/design/PaperPopover";
+import { EmptyState, Feedback } from "../../shared/ui/design/Information";
+import { SearchField } from "../../shared/ui/design/Fields";
+import { FieldEdge } from "../../shared/ui/design/FieldEdge";
 import { usePicker } from "../../shared/ui/usePicker";
 import {
   useLayoutEffect,
@@ -12,11 +16,9 @@ import {
   CalendarDays,
   CalendarRange,
   Check,
-  ChevronDown,
   Info,
   Plus,
   RefreshCw,
-  Search,
   UserRound,
 } from "lucide-react";
 import type { CourseFolder } from "../../shared/api";
@@ -53,32 +55,29 @@ function TermPicker({
   return (
     <>
       <button
-        className="button large term-button"
+        className="field-trigger term-button"
         {...picker.trigger}
         title={label(value)}
         aria-label={t("Term", "学期") + " · " + label(value)}
       >
-        <CalendarRange size={17} />
+        <CalendarRange className="icon-tool" />
         <span>{display(value)}</span>
-        <ChevronDown size={15} />
+        <FieldEdge shape="select" />
       </button>
-      <div {...picker.panel} aria-label={t("Term", "学期")}>
+      <PaperPopover className="row-list" {...picker.panel} aria-label={t("Term", "学期")}>
         {[...terms, null].map((term) => (
           <button
             key={term === null ? "all" : "term-" + term}
             aria-pressed={term === value}
             title={label(term)}
             aria-label={label(term)}
-            onClick={() => {
-              choose(term);
-              picker.close();
-            }}
+            onClick={() => picker.close(() => choose(term))}
           >
             <span>{display(term)}</span>
-            {term === value && <Check size={17} />}
+            {term === value && <Check className="icon-tool" />}
           </button>
         ))}
-      </div>
+      </PaperPopover>
     </>
   );
 }
@@ -126,6 +125,11 @@ function FolderCard({
         </span>
         <span className="file-edge" aria-hidden />
         <span className="file-page">
+          <span
+            className="scene-art"
+            data-art={folder.art}
+            aria-hidden
+          />
           <strong
             className="file-title"
             lang={/[\u3000-\u9fff]/.test(title) ? "zh-CN" : "en"}
@@ -133,7 +137,7 @@ function FolderCard({
             {title}
           </strong>
           <span className="file-meta">
-            <UserRound aria-hidden size={17} />
+            <UserRound aria-hidden className="icon-tool" />
             <span>
               {course.instructor ||
                 (course.instructor_source?.kind === "conflict"
@@ -142,15 +146,15 @@ function FolderCard({
             </span>
           </span>
           <span className="file-meta">
-            <CalendarDays aria-hidden size={17} />
+            <CalendarDays aria-hidden className="icon-tool" />
             <span>{meeting(course, locale, t)}</span>
           </span>
           <span className="file-links">
             <span>
-              <RefreshCw size={14} />
+              <RefreshCw className="icon-inline" />
               {syncText(course, t, locale)}
             </span>
-            <ArrowRight className="file-arrow" size={20} />
+            <ArrowRight className="file-arrow icon-prominent" />
           </span>
         </span>
       </button>
@@ -166,7 +170,7 @@ function FolderCard({
         title={t("Course details", "课程信息")}
         onClick={details}
       >
-        <Info size={17} />
+        <Info className="icon-tool" />
       </button>
     </section>
   );
@@ -241,9 +245,7 @@ export function Courses({
           <div className="shelf-actions">
             {(folders.length > 6 || search) && (
               <label className="shelf-search">
-                <Search aria-hidden size={16} />
-                <input
-                  type="search"
+                <SearchField
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   aria-label={t("Search courses", "搜索课程")}
@@ -259,28 +261,28 @@ export function Courses({
               onClick={() => setModal("add")}
               disabled={!courses}
             >
-              <Plus size={17} />
+              <Plus className="icon-tool" />
               {t("Add course", "添加课程")}
             </button>
           </div>
         }
       />
       {failed ? null : !courses ? (
-        <p role="status">{t("Loading courses…", "正在加载课程…")}</p>
+        <Feedback as="p" tone="loading">{t("Loading courses…", "正在加载课程…")}</Feedback>
       ) : !courses.length ? (
-        <p className="shelf-empty">
+        <EmptyState as="p" variant="inline" className="shelf-empty">
           {t(
             "No courses yet. Add a course to get started.",
             "还没有课程，请先添加课程。",
           )}
-        </p>
+        </EmptyState>
       ) : !visible.length ? (
-        <p className="shelf-empty" role="status">
+        <EmptyState as="p" variant="inline" className="shelf-empty" role="status">
           {t("No matching courses.", "没有匹配的课程。")}{" "}
           <button className="text-action" onClick={reset}>
             {t("Show all courses", "显示全部课程")}
           </button>
-        </p>
+        </EmptyState>
       ) : (
         <div className="course-grid" key={term}>
           {visible.map((folder) => (

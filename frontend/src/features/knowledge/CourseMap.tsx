@@ -1,3 +1,6 @@
+import { SlidePane } from "../../shared/ui/design/SlidePane";
+import { Feedback } from "../../shared/ui/design/Information";
+import { Select } from "../../shared/ui/design/Fields";
 import { WeekNav, type WeekControls } from "./WeekScope";
 import { weekFrame, wireNotes } from "./weekFrame";
 import {
@@ -12,7 +15,7 @@ import {
 } from "lucide-react";
 import { reviewDepth } from "./ReviewPanel";
 import { useDepthLabels } from "./StudyGuide";
-import { useMemo, type CSSProperties } from "react";
+import { useMemo, type CSSProperties, type FocusEvent, type RefObject } from "react";
 import {
   Maximize,
   Minimize,
@@ -59,7 +62,7 @@ function ReviewMark({ depth }: { depth: ReturnType<typeof reviewDepth> }) {
           r="5.25"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2.75"
+          strokeWidth="var(--map-ring-pen)"
         />
       ) : (
         <circle cx="7" cy="7" r="3" />
@@ -105,7 +108,7 @@ function terrain(regions: ReturnType<typeof atlasLayout>["regions"]) {
             fill="none"
             stroke="currentColor"
             strokeOpacity={i % 4 === 0 ? ".17" : ".09"}
-            strokeWidth=".8"
+            strokeWidth="var(--map-detail-pen)"
             vectorEffect="non-scaling-stroke"
             transform={
               "translate(" +
@@ -126,9 +129,31 @@ function terrain(regions: ReturnType<typeof atlasLayout>["regions"]) {
 const symbols = [Compass, Network, BookOpen, Shapes, Scale, Target, Layers];
 function LaneIcon({ index }: { index: number }) {
   const Icon = symbols[index % symbols.length];
-  return <Icon size={18} />;
+  return <Icon className="icon-tool" />;
 }
+// Native focus scrolling can stop with a single visible pixel. Move only
+// the owning scroller, using the transformed bounds at the current zoom.
+function revealFocus({ currentTarget: view, target }: FocusEvent<HTMLDivElement>) {
+  // Do not pan away from a pressed pointer or scroll towards a top-layer menu.
+  if (view === target || view.matches(":active") || target.closest("[popover]")) return;
+  const box = view.getBoundingClientRect();
+  const item = target.getBoundingClientRect();
+  const style = getComputedStyle(target);
+  const ring = target.matches(":focus-visible")
+    ? Math.max(0, parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset))
+    : 0;
+  function shift(start: number, size: number, limit: number) {
+    if (size + 2 * ring > limit) return start + (size - limit) / 2;
+    if (start < ring) return start - ring;
+    return Math.max(0, start + size + ring - limit);
+  }
+  const left = shift(item.left - box.left - view.clientLeft, item.width, view.clientWidth);
+  const top = shift(item.top - box.top - view.clientTop, item.height, view.clientHeight);
+  if (left || top) view.scrollBy({ left, top, behavior: "instant" });
+}
+
 export function CourseMap({
+  restoringCamera,
   week,
   routes,
   trace,
@@ -151,6 +176,7 @@ export function CourseMap({
   filter,
   onReview,
 }: {
+  restoringCamera: RefObject<boolean>;
   week?: WeekControls;
   screen: boolean;
   toggleScreen: () => void;
@@ -313,7 +339,7 @@ export function CourseMap({
   const shownIds = new Set(shown.map((e) => e.edge.id));
   const screenButton = (
     <button
-      className="screen-toggle"
+      className="button map-tool quiet icon-only screen-toggle"
       aria-label={
         screen ? t("Exit full screen", "退出全屏") : t("Full screen", "全屏")
       }
@@ -322,7 +348,11 @@ export function CourseMap({
       }
       onClick={expand}
     >
-      {screen ? <Minimize size={17} /> : <Maximize size={17} />}
+      {screen ? (
+        <Minimize className="icon-tool" />
+      ) : (
+        <Maximize className="icon-tool" />
+      )}
     </button>
   );
   let animated = 0;
@@ -333,7 +363,6 @@ export function CourseMap({
         (week ? " by-week" : "") +
         (root ? " is-reading" : "") +
         (gestures.adjusted ? " adjusted" : "") +
-        (frame?.left ? " left-pane" : "") +
         (counts.length || reviews.length ? " has-evidence" : "") +
         (zoom < 0.57 ? " distant" : "") +
         (paused ? " paused" : "") +
@@ -341,12 +370,13 @@ export function CourseMap({
       }
     >
       {(week || counts.length > 0 || reviews.length > 0) && (
-        <div className="atlas-key">
+        <div className="atlas-key" onFocus={revealFocus}>
           {week && <WeekNav value={week} />}
           {!showDepth &&
             counts.map(({ k, n }) => (
               <button
                 key={k}
+                className="filter-tag"
                 aria-pressed={filter === k}
                 onClick={() => {
                   traceRoute(null);
@@ -367,7 +397,7 @@ export function CourseMap({
               {showDepth && <ReviewMark depth={mode} />}
               {depthLabels[mode]}{" "}
               {order.filter((p) => reviewDepth(p.node) === mode).length}
-              <ChevronRight size={14} aria-hidden="true" />
+              <ChevronRight className="icon-inline" aria-hidden="true" />
             </button>
           ))}
           {!week &&
@@ -389,6 +419,9 @@ export function CourseMap({
           className="graph-viewport course-atlas"
           ref={viewport}
           {...gestures.handlers}
+          onFocus={(event) => {
+            if (!restoringCamera.current) revealFocus(event);
+          }}
         >
           <div className="atlas-space" style={space}>
             <div
@@ -443,7 +476,7 @@ export function CourseMap({
                         d="M1 1 L5 4 L1 7"
                         fill="none"
                         stroke="context-stroke"
-                        strokeWidth="1.4"
+                        strokeWidth="var(--map-arrow-pen)"
                       />
                     </marker>
                   </defs>
@@ -487,8 +520,8 @@ export function CourseMap({
                             d={d}
                             style={{
                               animationDelay: tracing
-                                ? path.indexOf(a.node.id) * 0.45 + "s"
-                                : -(edge.id % 11) * 0.55 + "s",
+                                ? `calc(${path.indexOf(a.node.id)} * var(--motion-map-step))`
+                                : `calc(${-(edge.id % 11)} * var(--motion-map-stagger))`,
                             }}
                           />
                         )}
@@ -653,15 +686,21 @@ export function CourseMap({
             </div>
           </div>
         </div>
-        {week?.panel}
+        <SlidePane
+          className="week-sheet"
+          label={t("Concept details", "概念详情")}
+          side={frame?.left ? "left" : "right"}
+        >
+          {week?.panel}
+        </SlidePane>
       </div>
       <div className="atlas-footer">
-        <span role="status">
+        <Feedback as="span">
           {filtering ? matchIds.size + " / " : ""}
           {layout.stations.length}{" "}
           {t(layout.stations.length === 1 ? "concept" : "concepts", "个概念")} ·{" "}
           {edges.length} {t(edges.length === 1 ? "link" : "links", "条联系")}
-        </span>
+        </Feedback>
         {week && (
           <div className="week-legend">
             {root ? (
@@ -684,8 +723,8 @@ export function CourseMap({
         )}
         {!week && routes.length > 0 && (
           <div className="atlas-questions">
-            <Route size={16} aria-hidden />
-            <select
+            <Route className="icon-tool" aria-hidden />
+            <Select
               aria-label={t("Review question", "复习问题")}
               value={trace?.id ?? ""}
               title={
@@ -705,9 +744,12 @@ export function CourseMap({
                   {label(r.title, true).length > 78 ? "…" : ""}
                 </option>
               ))}
-            </select>
+            </Select>
             {trace && (
-              <button onClick={() => studyRoute(trace.id)}>
+              <button
+                className="button map-tool quiet"
+                onClick={() => studyRoute(trace.id)}
+              >
                 {t("Follow route", "沿路线复习")} →
               </button>
             )}
@@ -715,40 +757,51 @@ export function CourseMap({
         )}
         <div className="zoom-tools">
           <button
+            className="button map-tool quiet icon-only"
             aria-label={
               light ? t("Dark map", "深色地图") : t("Light map", "浅色地图")
             }
             disabled={!!root}
             onClick={() => setLight(!light)}
           >
-            {light ? <Moon size={16} /> : <Sun size={16} />}
+            {light ? (
+              <Moon className="icon-tool" />
+            ) : (
+              <Sun className="icon-tool" />
+            )}
           </button>
           <button
-            className="toggle-flow"
+            className="button map-tool quiet icon-only toggle-flow"
             aria-label={
               paused ? t("Play flow", "播放流动") : t("Pause flow", "暂停流动")
             }
             onClick={() => setPaused(!paused)}
           >
-            {paused ? <Play size={15} /> : <Pause size={15} />}
+            {paused ? (
+              <Play className="icon-inline" />
+            ) : (
+              <Pause className="icon-inline" />
+            )}
           </button>
           <button
+            className="button map-tool quiet icon-only"
             onClick={() => gestures.zoomBy(1 / 1.3)}
             disabled={gestures.zoom <= gestures.minZoom}
             aria-label={t("Zoom out", "缩小")}
           >
-            <Minus size={15} />
+            <Minus className="icon-inline" />
           </button>
           <output>{Math.round(gestures.zoom * 100)}%</output>
           <button
+            className="button map-tool quiet icon-only"
             onClick={() => gestures.zoomBy(1.3)}
             disabled={gestures.zoom >= 5}
             aria-label={t("Zoom in", "放大")}
           >
-            <Plus size={15} />
+            <Plus className="icon-inline" />
           </button>
-          <button onClick={gestures.fit}>
-            <Scan size={15} />
+          <button className="button map-tool quiet" onClick={gestures.fit}>
+            <Scan className="icon-inline" />
             {t("Fit", "全图")}
           </button>
           {!week && screenButton}

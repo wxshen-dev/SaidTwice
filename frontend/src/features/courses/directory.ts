@@ -52,7 +52,8 @@ export function catalog(courses: CourseFolder[], selected: number | null) {
       ]
         .join(" ")
         .toLocaleLowerCase();
-      return { course, label, title, search, term, color: courseColor(index) };
+      const art = ["library", "book", "campus"][index % 3];
+      return { course, label, title, search, term, color: courseColor(index), art };
     })
     .sort((a, b) => order.compare(a.label, b.label));
   const terms = Array.from(groups.keys()).sort(

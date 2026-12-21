@@ -1,3 +1,4 @@
+import { Feedback } from "../../shared/ui/design/Information";
 import { useLanguage } from "../../shared/ui/Language";
 import { useEffect, useState } from "react";
 import {
@@ -41,7 +42,7 @@ function Item({ item, course }: { item: ReferenceItem; course: number }) {
       : [];
   return (
     <div className="ref-item">
-      <Icon size={18} aria-hidden />
+      <Icon className="icon-tool" aria-hidden />
       <div>
         <div className="ref-row">
           <strong>{item.title}</strong>
@@ -52,7 +53,7 @@ function Item({ item, course }: { item: ReferenceItem; course: number }) {
               target="_blank"
               rel="noreferrer"
             >
-              {t("Open source", "打开来源")} <ExternalLink size={13} />
+              {t("Open source", "打开来源")} <ExternalLink className="icon-fine" />
             </a>
           ) : (
             <OpenLocalOriginal
@@ -143,7 +144,7 @@ export function References({
   const total = pack ? pack.items.length + pack.links.length : 0;
   return (
     <section
-      className="reference-pane"
+      className="reference-pane motion-forward"
       aria-label={t("Assignment references", "作业参考资料")}
     >
       <div className="ref-row ref-top">
@@ -170,7 +171,7 @@ export function References({
                 "作业要求、已有评分标准和本地文件",
               )}
             >
-              <Download size={14} />
+              <Download className="icon-inline" />
               {downloading
                 ? t("Preparing…", "准备中…")
                 : pack
@@ -181,19 +182,19 @@ export function References({
         )}
       </div>
       <div className="ref-list" tabIndex={0}>
-        {error && <p role="alert">{error}</p>}
+        {error && <Feedback as="p" tone="error">{error}</Feedback>}
         {mode === "loading" && (
-          <p role="status">
+          <Feedback as="p">
             {t("Checking saved references…", "检查已保存的参考资料…")}
-          </p>
+          </Feedback>
         )}
         {mode === "running" && (
-          <p role="status">
+          <Feedback as="p">
             {t(
               "Finding course references with Codex…",
               "Codex 正在查找课程参考资料…",
             )}
-          </p>
+          </Feedback>
         )}
         {mode === "consent" && restricted && (
           <p>
@@ -226,7 +227,7 @@ export function References({
             )}
             <div className="ref-buttons">
               <button className="button primary" onClick={find}>
-                <Sparkles size={15} />
+                <Sparkles className="icon-inline" />
                 {t("Find with Codex", "用 Codex 查找")}
               </button>
               {pack && (
@@ -243,14 +244,14 @@ export function References({
         {mode === "ready" && pack && (
           <>
             {pack.outdated && (
-              <p role="status">
+              <Feedback as="p">
                 {t("Some sources changed.", "部分资料已更新。")}
                 {enabled &&
                   t(
                     "Refresh to check for replacements.",
                     "请刷新以核对替代资料。",
                   )}
-              </p>
+              </Feedback>
             )}
             {pack.limited && (
               <p>
@@ -276,10 +277,10 @@ export function References({
                   target="_blank"
                   rel="noreferrer"
                 >
-                  <Link2 size={18} />
+                  <Link2 className="icon-tool" />
                   <div>
                     <strong>
-                      {new URL(href).hostname} <ExternalLink size={13} />
+                      {new URL(href).hostname} <ExternalLink className="icon-fine" />
                     </strong>
                     <p>
                       {t("Linked in instructions ·", "要求中关联 ·")}{" "}
@@ -295,7 +296,7 @@ export function References({
             })}
             {pack.unmatched_titles.map((name) => (
               <div key={name} className="ref-item">
-                <FileText size={18} aria-hidden />
+                <FileText className="icon-tool" aria-hidden />
                 <div>
                   <strong>{name}</strong>
                   <p>

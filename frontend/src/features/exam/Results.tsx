@@ -1,3 +1,5 @@
+import { Badge, Feedback } from "../../shared/ui/design/Information";
+import { Tabs } from "../../shared/ui/design/Tabs";
 import { useState } from "react";
 import { ArrowRight, CheckCircle, ChevronRight, RotateCcw } from "lucide-react";
 import type {
@@ -67,7 +69,7 @@ export function Results({
               t("No responses", "本次没有作答")
             ) : first.focus ? (
               <>
-                <span className="marker">{t("Start here", "优先复习")}</span>{" "}
+                <Badge className="marker" tone="attention">{t("Start here", "优先复习")}</Badge>{" "}
                 {copy(first.focus)}
               </>
             ) : (
@@ -93,7 +95,7 @@ export function Results({
               {t("Review question ", "查看第 ")}
               {first.i + 1}
               {t("", " 题")}
-              <ArrowRight size={16} />
+              <ArrowRight className="icon-tool" />
             </button>
           )}
         </div>
@@ -108,7 +110,7 @@ export function Results({
         {rows.map(({ q, i, focus, got }) => (
           <button
             key={i}
-            className="plain score-row"
+            className="plain score-row list-row"
             data-row={i}
             onClick={() => open(i)}
           >
@@ -121,7 +123,7 @@ export function Results({
                 t(focus.en, focus.zh)
               ) : (
                 <>
-                  <CheckCircle size={15} />
+                  <CheckCircle className="icon-inline" />
                   {t("Full credit", "满分")}
                 </>
               )}
@@ -129,7 +131,7 @@ export function Results({
             <b>
               {got} / {max(q)}
             </b>
-            <ChevronRight size={16} />
+            <ChevronRight className="icon-tool" />
           </button>
         ))}
       </div>
@@ -157,7 +159,7 @@ export function Results({
           {t("Practice scores only.", "分数仅供练习。")}
         </p>
         <button className="button" onClick={generate}>
-          <RotateCcw size={16} />
+          <RotateCcw className="icon-tool" />
           {t("New mock", "再生成一套")}
         </button>
       </div>
@@ -223,7 +225,7 @@ export function Records({ desk, api, open, retest, onlyGaps = false }: Lists) {
   const current = mode === "history" ? history : gaps;
   return (
     <section className="records">
-      <div className="row record-tools">
+      <Tabs className="row record-tools">
         {(
           [
             ["history", t("Papers", "模拟记录")],
@@ -234,15 +236,15 @@ export function Records({ desk, api, open, retest, onlyGaps = false }: Lists) {
           <button
             key={key}
             disabled={busy}
-            className={"plain " + (key === mode ? "marker" : "")}
+
             aria-pressed={key === mode}
             onClick={() => void load(key)}
           >
             {name}
           </button>
         ))}
-      </div>
-      {issue && <p role="alert">{issue}</p>}
+      </Tabs>
+      {issue && <Feedback as="p" tone="error">{issue}</Feedback>}
       {mode !== "history" && (
         <p className="sub">
           {t(
@@ -251,7 +253,7 @@ export function Records({ desk, api, open, retest, onlyGaps = false }: Lists) {
           )}
         </p>
       )}
-      <div className="history-scroll">
+      <div className="history-scroll row-list">
         {mode === "history"
           ? history.items.map((s) => (
               <button
@@ -278,7 +280,7 @@ export function Records({ desk, api, open, retest, onlyGaps = false }: Lists) {
                   )}
                 </span>
                 <strong>{label(s, t)}</strong>
-                <ChevronRight size={16} />
+                <ChevronRight className="icon-tool" />
               </button>
             ))
           : gaps.items.map((g) => (
@@ -303,7 +305,7 @@ export function Records({ desk, api, open, retest, onlyGaps = false }: Lists) {
                     onClick={() => retest(g)}
                   >
                     {t("AI retest", "AI 复测")}
-                    <ChevronRight size={15} />
+                    <ChevronRight className="icon-inline" />
                   </button>
                 )}
               </div>

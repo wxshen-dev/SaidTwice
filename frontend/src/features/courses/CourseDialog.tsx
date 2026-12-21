@@ -1,4 +1,8 @@
-import { useState, type FormEvent } from "react";
+import { FullName } from "../../shared/ui/FullName";
+import { useLayerClose } from "../../shared/ui/dismiss";
+import { Feedback } from "../../shared/ui/design/Information";
+import { Input } from "../../shared/ui/design/Fields";
+import { useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router";
 import {
   ArrowRight,
@@ -31,22 +35,28 @@ function CourseForm({
   open,
   refresh,
   back,
-}: Omit<Props, "close"> & { back: () => void }) {
+  busy,
+  setBusy,
+}: Omit<Props, "close"> & {
+  back: () => void;
+  busy: boolean;
+  setBusy: (busy: boolean) => void;
+}) {
   const { t } = useLanguage();
   const [name, setName] = useState("");
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (busy) return;
     const form = e.currentTarget;
     const data = new FormData(form);
     const field = (key: string) => String(data.get(key) || "").trim() || null;
     const term = field("term"),
       instructor = field("instructor");
-    setBusy(true);
     setError("");
     try {
       if (!course) {
+        setBusy(true);
         const created = await api.createCourse({
           name: name.trim(),
           code: field("code"),
@@ -64,6 +74,7 @@ function CourseForm({
         back();
         return;
       }
+      setBusy(true);
       await api.correctCourse(course.id, changes);
       refresh(changes.term);
     } catch {
@@ -74,12 +85,14 @@ function CourseForm({
     }
   }
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={submit} aria-busy={busy}>
       {!course && (
         <>
           <label>
             {t("Course name", "课程名称")}
-            <input
+            <Input
+              autoFocus
+              readOnly={busy}
               required
               maxLength={200}
               value={name}
@@ -88,13 +101,15 @@ function CourseForm({
           </label>
           <label>
             {t("Course code", "课程编号")}
-            <input name="code" maxLength={40} />
+            <Input readOnly={busy} name="code" maxLength={40} />
           </label>
         </>
       )}
       <label>
         {t("Term", "学期")}
-        <input
+        <Input
+          autoFocus={!!course}
+          readOnly={busy}
           name="term"
           defaultValue={course?.term ?? ""}
           list="shelf-terms"
@@ -108,7 +123,8 @@ function CourseForm({
       </datalist>
       <label>
         {t("Instructor", "授课教师")}
-        <input
+        <Input
+          readOnly={busy}
           name="instructor"
           defaultValue={course?.instructor ?? ""}
           maxLength={160}
@@ -120,7 +136,11 @@ function CourseForm({
           "学期或教师留空时，将自动从本地课程资料中提取。",
         )}
       </p>
-      {error && <p role="alert">{error}</p>}
+      {error && (
+        <Feedback as="p" tone="error">
+          {error}
+        </Feedback>
+      )}
       <footer>
         <button className="button" type="button" disabled={busy} onClick={back}>
           {t("Back", "返回")}
@@ -183,7 +203,7 @@ function CourseDetails({
               "p. " + source.locator_index,
               "第 " + source.locator_index + " 页",
             )}
-        <ChevronRight size={14} />
+        <ChevronRight className="icon-inline" />
       </button>
     );
   };
@@ -205,7 +225,7 @@ function CourseDetails({
         {c.slots.length > 0 ? (
           <button className="text-action" onClick={showDates}>
             {t("View class dates", "查看上课日期")}
-            <ChevronRight size={14} />
+            <ChevronRight className="icon-inline" />
           </button>
         ) : (
           c.weekly.map((w, index) => (
@@ -247,12 +267,28 @@ function CourseDetails({
   );
 }
 
-export function CourseDialog({ course, terms, open, refresh, close }: Props) {
+export function CourseDialog({
+  course,
+  terms,
+  open: openCourse,
+  refresh,
+  close,
+}: Props) {
+  const layer = useLayerClose(close);
+  const open: Props["open"] = (course, source) => {
+    void layer.finish(() => openCourse(course, source));
+  };
   const { t } = useLanguage(),
     locale = t("en-US", "zh-CN");
   const navigate = useNavigate();
   const [step, setStep] = useState<"overview" | "dates" | "form">("overview");
+  const [busy, setBusy] = useState(false);
+  const edit = useRef<HTMLButtonElement>(null);
   const back = () => setStep("overview");
+  useLayoutEffect(() => {
+    if (step === "overview" && !layer.ref.current?.contains(document.activeElement))
+      edit.current?.focus({ preventScroll: true });
+  }, [step, layer.ref]);
   const titles = {
     overview: course
       ? t("Course details", "课程信息")
@@ -269,32 +305,36 @@ export function CourseDialog({ course, terms, open, refresh, close }: Props) {
     reviewed: t("Reviewed", "已核对"),
   };
   return (
-    <StudyDialog key={step} title={titles[step]} onClose={close}>
+    <StudyDialog ref={layer.ref} title={titles[step]} busy={busy} onClose={close}>
       {course && (
         <>
           <small>{course.code}</small>
-          <h3>{course.name}</h3>
+          <FullName as="h3" compact name={course.name} />
         </>
       )}
       {step === "form" ? (
         <CourseForm
+          busy={busy}
+          setBusy={setBusy}
           course={course}
           terms={terms}
           open={open}
-          refresh={refresh}
+          refresh={(term) => void layer.finish(() => refresh(term))}
           back={back}
         />
       ) : !course ? (
-        <div className="shelf-choices">
-          <button onClick={() => navigate("/settings#canvas")}>
+        <div className="shelf-choices row-list">
+          <button
+            onClick={() => layer.finish(() => navigate("/settings#canvas"))}
+          >
             <CloudDownload />
             {t("Import from Canvas", "从 Canvas 导入")}
-            <ChevronRight size={18} />
+            <ChevronRight className="icon-tool" />
           </button>
-          <button onClick={() => setStep("form")}>
+          <button ref={edit} onClick={() => setStep("form")}>
             <NotebookPen />
             {t("Create manually", "手动创建课程")}
-            <ChevronRight size={18} />
+            <ChevronRight className="icon-tool" />
           </button>
         </div>
       ) : step === "dates" ? (
@@ -343,12 +383,12 @@ export function CourseDialog({ course, terms, open, refresh, close }: Props) {
             showDates={() => setStep("dates")}
           />
           <footer>
-            <button className="button" onClick={() => setStep("form")}>
+            <button ref={edit} className="button" onClick={() => setStep("form")}>
               {t("Edit", "更正信息")}
             </button>
             <button className="button primary" onClick={() => open(course)}>
               {t("Open materials", "进入课程资料")}
-              <ArrowRight size={16} />
+              <ArrowRight className="icon-tool" />
             </button>
           </footer>
         </>

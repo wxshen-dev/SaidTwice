@@ -2,60 +2,42 @@
   display: contents;
 }
 .weekly-stage .knowledge-toolbar {
-  gap: 9px;
+  gap: var(--space-2-5);
 }
 .weekly-stage .graph-tools {
   margin-left: auto;
   min-width: 0;
 }
 .week-questions {
+  --field-height: var(--field-compact-height);
+  --field-font: var(--field-compact-font);
+  --field-space: var(--space-2);
   position: relative;
   flex: none;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
   z-index: 8;
 }
 .week-language {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 36px;
-  padding: 6px 12px;
-  color: var(--ink-light);
-  background: var(--action);
-  border: none;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 600;
-}
-.week-language {
-  background: var(--paper);
-  color: var(--ink);
-  border: 1px solid var(--border);
-  font-weight: 400;
-  margin-bottom: 4px;
+  margin-bottom: var(--space-1);
 }
 .question-options {
-  position: absolute;
-  top: calc(100% + 5px);
-  right: 0;
+  position: fixed;
+  margin: 0;
+  inset: auto;
+  top: calc(anchor(bottom, 12dvh) + var(--space-1));
+  right: clamp(var(--space-3), anchor(right, var(--space-3)), 100% - min(320px, 82vw) - var(--space-3));
   width: min(320px, 82vw);
   overflow: auto;
-  max-height: min(380px, 55vh);
-  background: var(--paper);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 4px;
-  box-shadow: var(--shadow-menu);
+  max-height: min(380px, var(--menu-height));
+  padding: var(--menu-pad);
 }
 .question-options button {
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-2-5);
   text-align: left;
-  background: none;
-  border: 0;
-  font-size: 14px;
+  font-size: var(--type-body);
   min-height: 46px;
 }
 .question-options button span {
@@ -65,12 +47,8 @@
   overflow: hidden;
   overflow-wrap: anywhere;
 }
-.question-options button:hover,
-.question-options button[aria-pressed="true"] {
-  background: var(--hover);
-}
 .weekly-stage.map-screen .knowledge-toolbar {
-  padding: 12px 20px 8px;
+  padding: var(--space-3) var(--space-5) var(--space-2);
   background: var(--paper);
 }
 .weekly-stage.map-screen .graph-tabs {
@@ -79,26 +57,26 @@
 .week-brand {
   display: flex;
   align-items: center;
-  gap: 16px;
-  margin-bottom: 4px;
+  gap: var(--space-4);
+  margin-bottom: var(--space-1);
   min-width: 0;
-  font-size: 15px;
+  font-size: var(--type-emphasis);
 }
 .week-brand strong {
-  font-size: 17px;
+  font-size: var(--type-subheading);
   color: var(--action);
 }
 .week-brand span {
-  border-inline: 1px solid var(--border);
-  padding-inline: 16px;
-  font-size: 13px;
+  border-inline: var(--surface-divider);
+  padding-inline: var(--space-4);
+  font-size: var(--type-control);
   max-width: 22vw;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 .graph-main .by-week .atlas-key {
-  padding: 9px 14px;
+  padding: var(--space-2-5) var(--space-3-5);
   min-height: 52px;
   flex: none;
   background: var(--paper);
@@ -108,7 +86,7 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  gap: 4px;
+  gap: var(--space-1);
 }
 .week-nav {
   flex: 1;
@@ -116,24 +94,18 @@
 .week-nav > div {
   position: relative;
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: var(--scroll-size);
 }
-.graph-main .week-nav button {
+.graph-main .week-nav.control-tabs button {
   min-width: 75px;
   flex: none;
-}
-.graph-main .week-nav button[aria-pressed="true"] {
-  background: var(--action);
-  color: var(--ink-light);
-  box-shadow: none;
-  font-weight: 600;
 }
 .by-week .map-bed {
   position: relative;
   display: flex;
   min-height: 0;
   flex: 1;
-  overflow: hidden;
+  overflow: clip;
   isolation: isolate;
 }
 .by-week .map-bed .graph-viewport {
@@ -152,18 +124,18 @@
   overflow: visible;
 }
 .by-week.daylight .atlas-world button.atlas-heading {
-  padding: 0 3px;
+  padding: 0 var(--space-1);
   border: none;
   height: 50px;
 }
 .by-week.daylight .atlas-world button.atlas-heading:has(.lane-question) {
   height: 102px;
   grid-template-rows: 46px 50px;
-  gap: 6px;
+  gap: var(--space-1-5);
 }
 .by-week .atlas-heading .lane-question {
   -webkit-line-clamp: 3;
-  line-height: 1.25;
+  line-height: var(--type-heading-leading);
 }
 .by-week .atlas-heading svg {
   flex: none;
@@ -186,14 +158,14 @@
 .week-note {
   position: absolute;
   transform: translate(-50%, -50%);
-  padding: 3px 7px;
-  font-size: 12px;
-  font-weight: 600;
+  padding: var(--space-1) var(--space-2);
+  font-size: var(--type-caption);
+  font-weight: var(--weight-emphasis);
   color: var(--action);
-  border: 1px solid var(--border);
+  border: var(--surface-divider);
   background: var(--paper);
   box-shadow: var(--shadow-note);
-  border-radius: 4px;
+  border-radius: var(--corner-row);
   max-width: 186px;
   white-space: nowrap;
   overflow: hidden;
@@ -204,21 +176,26 @@
 .week-legend > span {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
   white-space: nowrap;
   overflow: hidden;
 }
+.by-week .atlas-footer > span {
+  flex: none;
+  white-space: nowrap;
+}
 .week-legend {
-  gap: 18px;
-  padding-left: 3px;
+  min-width: 0;
+  gap: var(--space-4-5);
+  padding-left: var(--space-1);
 }
 .week-legend > span {
   display: block;
   text-overflow: ellipsis;
-  padding: 2px;
+  padding: var(--space-half);
 }
 .week-legend .review-mark {
-  margin-right: 7px;
+  margin-right: var(--space-2);
 }
 .by-week .atlas-footer {
   background: var(--paper);
@@ -237,13 +214,13 @@
   min-height: 0;
   width: clamp(310px, 30%, 402px);
   z-index: 3;
-  border: 1px solid var(--border);
+  border: var(--surface-divider);
   box-shadow: var(--shadow-sheet);
   background: var(--paper);
-  border-radius: 11px;
+  border-radius: var(--corner-bound);
   overflow: hidden;
 }
-.left-pane .week-sheet {
+.week-sheet[data-slide-pane="left"] {
   right: auto;
   left: 15px;
 }
@@ -252,9 +229,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--border);
-  padding: 9px 12px;
-  gap: 8px;
+  border-bottom: var(--surface-divider);
+  padding: var(--space-2-5) var(--space-3);
+  gap: var(--space-2);
 }
 .week-sheet > header {
   min-height: 54px;
@@ -269,15 +246,15 @@
   ) {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: var(--space-2-5);
   background: none;
   border: 0;
   min-height: 32px;
-  padding: 5px 8px;
+  padding: var(--space-1-5) var(--space-2);
   text-align: left;
   color: var(--action);
-  font-weight: 500;
-  font-size: 13px;
+  font-weight: var(--weight-medium);
+  font-size: var(--type-control);
 }
 .graph-main
   .week-sheet
@@ -287,56 +264,44 @@
 .week-reading {
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 18px 21px 22px;
-  scrollbar-width: thin;
+  padding: var(--space-4-5) var(--space-5-5) var(--space-5-5);
+  scrollbar-width: var(--scroll-size);
   scrollbar-gutter: stable;
-  font-size: 14px;
-  line-height: 1.55;
+  font-size: var(--type-body);
+  line-height: var(--leading);
   overflow-wrap: anywhere;
 }
 
 .week-reading h3 {
-  font-size: 14px;
-  margin: 3px 0 9px;
+  font-size: var(--type-body);
+  margin: var(--space-1) 0 var(--space-2-5);
 }
 .week-reading p {
-  margin: 9px 0 14px;
-  line-height: 1.55;
+  margin: var(--space-2-5) 0 var(--space-3-5);
+  line-height: var(--leading);
 }
 .week-reading .study-explanation:not(:empty),
 .lesson-links,
 .week-steps {
-  border-top: 1px solid var(--border);
-  margin-top: 14px;
-  padding-top: 14px;
+  border-top: var(--surface-divider);
+  margin-top: var(--space-3-5);
+  padding-top: var(--space-3-5);
 }
 .week-reading .part-tabs {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1-5);
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: var(--scroll-size);
 }
 .graph-main .part-tabs button {
-  min-height: 32px;
-  min-width: 0;
-  max-width: min(200px, 100%);
-  flex: none;
-  font-weight: 500;
-  font-size: 13px;
-  white-space: nowrap;
-  text-overflow: ellipsis;
+  max-width: 100%;
   overflow: hidden;
-  padding: 5px 8px;
-  border-radius: 4px;
-}
-.graph-main .part-tabs button[aria-pressed="true"] {
-  border-color: var(--success);
 }
 .graph-main .week-reading .lesson-links button {
   width: 100%;
-  font-size: 14px;
+  font-size: var(--type-body);
   min-height: 36px;
 }
 .lesson-links span {
@@ -349,13 +314,13 @@
 .lesson-links small {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: var(--type-caption);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .week-reading .week-steps {
-  margin: 0 0 14px;
+  margin: 0 0 var(--space-3-5);
   border: none;
   padding: 0;
 }
@@ -363,7 +328,7 @@
   .weekly-stage .knowledge-toolbar .graph-tabs button {
     min-width: 80px;
   }
-  .weekly-stage .knowledge-toolbar .graph-tools input {
+  .weekly-stage .knowledge-toolbar .graph-tools .field-search {
     width: 160px;
   }
   .week-brand b {
@@ -398,25 +363,25 @@
     max-width: 52%;
   }
   .weekly-stage.map-screen .knowledge-toolbar {
-    padding-inline: 10px;
+    padding-inline: var(--space-2-5);
   }
 }
 @container (max-width:700px) {
-  .by-week .week-sheet,
-  .by-week.left-pane .week-sheet {
+  .by-week .week-sheet[data-slide-pane] {
+    --pane-closed: 0 var(--motion-pane-offset);
     inset: 41% 6px 6px;
     width: auto;
   }
   .by-week .week-sheet > header {
-    padding-block: 5px;
+    padding-block: var(--space-1-5);
     min-height: 43px;
   }
   .week-reading {
-    padding: 12px 15px;
+    padding: var(--space-3) var(--space-4);
   }
   .graph-main .by-week .atlas-key {
     flex-wrap: wrap;
-    padding: 6px 8px;
+    padding: var(--space-1-5) var(--space-2);
   }
   .week-nav {
     flex: 1 0 100%;
@@ -436,18 +401,19 @@
 .by-week.is-reading .atlas-world .atlas-heading:not(.quiet-lane) {
   opacity: 1;
 }
-.week-reading .study-explanation .part-tabs button {
-  font-weight: 500;
-}
 .week-reading .relation-copy {
   display: block;
   color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
+  font-size: var(--type-control);
+  line-height: var(--leading-copy);
 }
 .week-reading .week-return {
   max-width: 100%;
-  overflow-wrap: anywhere;
+}
+.week-reading .week-return span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .week-reading .week-return svg {
   flex: none;
@@ -468,16 +434,11 @@
 }
 
 .graph-main .by-week .atlas-key .screen-toggle {
-  flex: none;
-  justify-content: center;
-  width: 34px;
-  padding: 0;
-  border: 1px solid var(--ocean-line);
-  margin-left: 4px;
+  margin-left: var(--space-1);
 }
 .by-week .week-nav > div {
   scrollbar-width: none;
-  gap: 2px;
+  gap: var(--space-half);
   scroll-snap-type: x proximity;
 }
 .by-week .week-nav > div button {
@@ -485,7 +446,7 @@
 }
 .graph-main .by-week .week-nav button.week-date {
   min-width: 56px;
-  padding-inline: 4px;
+  padding-inline: var(--space-1);
 }
 .graph-main .by-week .week-nav button.week-arrow {
   min-width: var(--button-height);

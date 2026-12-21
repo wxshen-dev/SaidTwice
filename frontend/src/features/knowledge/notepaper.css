@@ -1,10 +1,7 @@
 /* Paper mode shares the same geometry, hit targets and camera as the atlas. */
 .daylight .study-lane {
   border-radius: var(--corner-page);
-  background: linear-gradient(
-    color-mix(in srgb, var(--wash) 34%, transparent),
-    color-mix(in srgb, var(--wash) 12%, transparent)
-  );
+  background: var(--map-lane-face);
 }
 .daylight .study-lane::before,
 .daylight .study-lane::after {
@@ -15,7 +12,7 @@
 .daylight .study-lane::before {
   inset: 0 0 auto;
   height: 54px;
-  background: var(--grain), color-mix(in srgb, var(--wash) 58%, transparent);
+  background: var(--map-lane-label);
   clip-path: var(--torn-edge);
 }
 .daylight .study-lane::after {
@@ -23,7 +20,7 @@
   left: 36%;
   width: 28%;
   height: 11px;
-  background: var(--tape);
+  background: var(--map-tape);
   clip-path: var(--torn-edge);
   transform: rotate(-3deg);
 }
@@ -44,14 +41,14 @@
 }
 .daylight .atlas-world .atlas-heading em {
   font: var(--type-lane);
-  letter-spacing: -0.025em;
+  letter-spacing: var(--tracking-lane);
 }
 .daylight .atlas-heading b {
   flex: none;
-  font: 400 16px/21px var(--font-hand);
+  font: var(--map-count-type);
   width: 21px;
-  border: 1px solid;
-  border-radius: 48% 52% 55% 45%;
+  border: var(--stroke-fine) solid;
+  border-radius: var(--map-count-curve);
   transform: rotate(4deg);
   margin-left: auto;
 }
@@ -64,7 +61,7 @@
 }
 .daylight .atlas-world .note-translation {
   color: var(--muted);
-  font: 400 var(--type-caption)/17px var(--font-cn);
+  font: var(--map-translation);
   letter-spacing: normal;
 }
 .daylight .atlas-world em .note-translation {
@@ -107,14 +104,27 @@
   transform: translate(-50%, -50%);
   justify-content: flex-start;
   height: 60px;
-  gap: 7px;
-  padding: 8px 10px;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2-5);
   overflow: visible;
-  background: var(--grain), var(--map-note);
+  background: var(--map-card);
   color: var(--tone);
-  border: 1px solid var(--map-note-edge);
+  border: var(--stroke-fine) solid var(--map-note-edge);
   border-radius: var(--corner-note);
   box-shadow: var(--shadow-note);
+}
+.daylight .atlas-world .graph-node::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: calc(-1 * var(--space-1)) 40% auto;
+  height: var(--space-2);
+  background: var(--map-tape);
+  clip-path: var(--torn-edge);
+  rotate: -3deg;
+}
+.daylight .atlas-world .graph-node:nth-child(even)::before {
+  rotate: 2deg;
 }
 .daylight .atlas-world .graph-node::after {
   content: "";
@@ -124,7 +134,7 @@
   width: 12px;
   height: 12px;
   background: var(--fold);
-  border-radius: 6px 0 6px 0;
+  border-radius: var(--map-fold-radius);
   transform-origin: bottom right;
 }
 .graph-main
@@ -132,15 +142,11 @@
   .atlas-world
   button.graph-node:is(:hover, :focus-visible, .connected) {
   border-color: var(--tone);
-  box-shadow:
-    0 0 0 0.5px var(--tone),
-    var(--shadow-lift);
+  box-shadow: var(--map-card-hover);
 }
 .graph-main .daylight .atlas-world button.graph-node:is(.reading, .selected) {
   border-color: var(--action);
-  box-shadow:
-    0 0 0 1px var(--action),
-    var(--shadow-lift);
+  box-shadow: var(--map-card-selected);
 }
 .daylight .atlas-world button.graph-node .column-caption {
   position: relative;
@@ -155,24 +161,24 @@
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
-/* Selection is the only full-card emphasis. The open neighbor keeps an outline. */
-.graph-main .daylight .atlas-world button.graph-node.selected,
+/* Only the focus anchor gets dark paper. Returning leaves the title ring. */
+.graph-main .daylight.is-reading .atlas-world button.graph-node.selected,
 .daylight.concept-focus button.focus-anchor {
-  background: var(--grain), var(--map-focus-paper);
+  background: var(--map-card-focus);
   color: var(--map-focus-ink);
   border-color: var(--map-focus-paper);
 }
-.daylight .atlas-world button.graph-node.selected {
+.daylight.is-reading .atlas-world button.graph-node.selected {
   --ring-ink: var(--map-focus-ring);
   --marker-fill: none;
 }
-.daylight .atlas-world button.graph-node.selected .column-caption,
-.daylight .atlas-world button.graph-node.selected .note-translation,
-.daylight .atlas-world button.graph-node.selected .review-mark[data-depth="brief"],
+.daylight.is-reading .atlas-world button.graph-node.selected .column-caption,
+.daylight.is-reading .atlas-world button.graph-node.selected .note-translation,
+.daylight.is-reading .atlas-world button.graph-node.selected .review-mark[data-depth="brief"],
 .daylight.concept-focus .focus-layout button.focus-anchor svg {
   color: var(--map-focus-ink);
 }
-.daylight .atlas-world button.graph-node.selected strong {
+.daylight.is-reading .atlas-world button.graph-node.selected strong {
   color: var(--marker, var(--map-focus-ink));
 }
 .daylight .selection-ring {
@@ -185,19 +191,11 @@
   fill: none;
   stroke: var(--ring-ink);
   stroke-linecap: round;
-  stroke-width: 1.6px;
-}
-.graph-main .daylight .week-nav button[aria-pressed="true"] {
-  background: var(--highlight-active);
-  color: var(--action-hover);
-  clip-path: var(--swipe);
-}
-.graph-main .daylight .week-nav button:focus-visible {
-  clip-path: none;
+  stroke-width: var(--map-ring-width);
 }
 .by-week.daylight .atlas-footer,
 .graph-main .by-week.daylight .atlas-key {
-  background: var(--grain), var(--paper);
+  background: var(--surface-paper);
 }
 .by-week.daylight .atlas-footer {
   position: relative;
@@ -211,28 +209,29 @@
     right: 3%;
     width: 112px;
     height: 12px;
-    background: url("../../shared/ui/design/art/pens.svg") center / contain
+    background: var(--art-pens) center / contain
       no-repeat;
   }
 }
 .weekly-stage .week-sheet {
-  background: var(--grain), var(--paper);
+  background: var(--surface-paper);
   border-radius: var(--corner-page);
-  box-shadow: var(--shadow-sheet);
+  box-shadow: var(--scene-stack);
 }
 .week-sheet > header {
   background: var(--paper-shade);
 }
 .week-sheet .week-reading,
 .review-scroll {
-  padding-inline: 28px 16px;
-  background: var(--holes), var(--margin), var(--ruling);
+  padding-inline: var(--space-7) var(--space-4);
+  background: var(--map-reading);
   background-attachment: local;
 }
 .week-reading h2 {
   position: relative;
   width: fit-content;
-  margin-bottom: 18px;
+  max-width: 100%;
+  margin-bottom: var(--space-4-5);
   color: var(--action-hover);
   font: var(--type-detail);
 }
@@ -240,8 +239,8 @@
   right: 0;
   background: var(--marker, var(--line-pencil));
 }
-.week-reading h2 .study-translation {
-  font: 500 16px/22px var(--font-cn);
+.week-reading h2 .full-name strong {
+  font: inherit;
 }
 .week-reading h3,
 .review-scroll h3 {
@@ -257,7 +256,7 @@
   vertical-align: -0.43em;
   width: 1.65em;
   height: 1.65em;
-  margin-right: 3px;
+  margin-right: var(--space-1);
   background: var(--pin) center / contain no-repeat;
   filter: var(--shadow-pin);
 }
@@ -265,32 +264,14 @@
   margin: 0;
   font-size: var(--type-caption);
 }
-.graph-main .week-reading .part-tabs button[aria-pressed="true"],
-.guided-lesson .option-list button[aria-pressed="true"] {
-  background: var(--selected);
-  border-color: var(--line-pencil);
-  color: var(--ink);
-}
 .week-note {
-  background: var(--grain), var(--note);
+  background: var(--surface-note);
   box-shadow: var(--shadow-note);
   border-radius: var(--corner-note);
 }
 
-.guided-lesson .option-list b {
-  position: relative;
-}
-.guided-lesson .option-list button[aria-pressed="true"] b::before {
-  content: "";
-  position: absolute;
-  inset: -4px -6px;
-  background: var(--loop) center / 100% 100% no-repeat;
-  pointer-events: none;
-  transform-origin: left;
-}
-
 .daylight.concept-focus .focus-links button {
-  background: var(--grain), var(--map-note);
+  background: var(--map-card);
   border-color: var(--map-note-edge);
   color: var(--ink);
 }
@@ -302,9 +283,7 @@
 .daylight.concept-focus
   :is(.focus-links button, button.focus-anchor)[aria-pressed="true"] {
   border-color: var(--action);
-  box-shadow:
-    0 0 0 1px var(--action),
-    var(--shadow-lift);
+  box-shadow: var(--map-card-selected);
 }
 .daylight.concept-focus :is(.focus-links button, button.focus-anchor) strong {
   font: var(--type-label);

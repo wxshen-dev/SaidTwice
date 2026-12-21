@@ -1,3 +1,5 @@
+import { EmptyState, Feedback } from "../../shared/ui/design/Information";
+import { Select, TextArea } from "../../shared/ui/design/Fields";
 import {useMapText} from "../../shared/ui/MapLanguage";
 import { StudyExplanation } from "../../shared/ui/StudyExplanation";
 import { useLanguage } from "../../shared/ui/Language";
@@ -105,37 +107,41 @@ export function RecallPage({ course }: { course: Course | null }) {
       <Heading
         course={course}
         title={t("Active recall", "主动回忆")}
-        action={<Link className="button" to="/knowledge">Knowledge</Link>}
+        action={
+          <Link className="button" to="/knowledge">
+            {t("Knowledge", "知识地图")}
+          </Link>
+        }
       />
       {!course ? (
         <CourseNeeded />
       ) : (
         <>
           {error && (
-            <div className="error-banner" role="alert">
+            <Feedback tone="error" className="error-banner">
               {error}
-            </div>
+            </Feedback>
           )}
           {notice && (
-            <div className="learning-notice" role="status">
+            <Feedback className="learning-notice">
               {notice}
-            </div>
+            </Feedback>
           )}
           {!detail && !concepts.length && !conceptId ? (
             !error && (
-              <section className="panel learning-empty">
+              <EmptyState className="panel learning-empty">
                 <h2>{t("No concepts to review yet", "暂无可复习的概念")}</h2>
                 <Link className="button" to="/knowledge">
                   {t("Open Knowledge", "打开知识地图")}
                 </Link>
-              </section>
+              </EmptyState>
             )
           ) : (
             <div className="study-layout">
               <div>
                 <section className="panel study-card study-rich-card">
                   <div className="study-title-row">
-                    <select
+                    <Select
                       aria-label={t("Choose concept", "选择概念")}
                       id="study-concept"
                       value={conceptId || ""}
@@ -156,7 +162,7 @@ export function RecallPage({ course }: { course: Course | null }) {
                       ) : (
                         <option value="">{t("No concepts", "暂无概念")}</option>
                       )}
-                    </select>
+                    </Select>
                     {detail && (
                       <span key={detail.id} className="motion-rise">
                         {detail.evidence_level}
@@ -202,9 +208,9 @@ export function RecallPage({ course }: { course: Course | null }) {
                       </div>
                     </>
                   ) : (
-                    <p role="status">
+                    <Feedback as="p" tone="loading">
                       {t("Loading concept…", "正在加载概念…")}
-                    </p>
+                    </Feedback>
                   )}
                 </section>
               </div>
@@ -217,7 +223,7 @@ export function RecallPage({ course }: { course: Course | null }) {
                     <h3>{t("In your own words", "用自己的话说")}</h3>
                     <label>
                       {t("Explain it in your own words", "用自己的话解释")}
-                      <textarea
+                      <TextArea
                         required
                         rows={5}
                         maxLength={10000}
@@ -228,7 +234,7 @@ export function RecallPage({ course }: { course: Course | null }) {
                     <div className="recall-controls">
                       <label>
                         {t("Your confidence", "你的把握程度")}
-                        <select
+                        <Select
                           value={rating}
                           onChange={(event) =>
                             setRating(
@@ -245,7 +251,7 @@ export function RecallPage({ course }: { course: Course | null }) {
                           <option value="confident">
                             {t("Confident", "有把握")}
                           </option>
-                        </select>
+                        </Select>
                       </label>
                       <div className="study-recall-actions">
                         <button

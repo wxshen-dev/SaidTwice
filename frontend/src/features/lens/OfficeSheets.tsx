@@ -1,3 +1,11 @@
+import { useSlideContent } from "../../shared/ui/design/useSlideContent";
+import { FullName, listTitles } from "../../shared/ui/FullName";
+import { usePageTurn } from "../../shared/ui/usePageTurn";
+import { Pager } from "../../shared/ui/design/Reading";
+import { useLayerClose } from "../../shared/ui/dismiss";
+import { Feedback } from "../../shared/ui/design/Information";
+import { PaperLayer } from "../../shared/ui/design/PaperLayer";
+import { SearchField } from "../../shared/ui/design/Fields";
 import {
   useEffect,
   useLayoutEffect,
@@ -39,13 +47,14 @@ export function OfficeSheet({
   busy,
 }: Props) {
   const { t } = useLanguage();
-  const dialog = useRef<HTMLDialogElement>(null);
-  const content = useRef<HTMLDivElement>(null);
-  const [source, setSource] = useState<Passage | null>(
+  const { ref: dialog, close: closeSheet, finish } = useLayerClose(close);
+  const original = useRef<HTMLDivElement>(null);
+  const [selected, setSource] = useState<Passage | null>(
     sheet.kind === "source" ? sheet.source : null,
   );
+  const source = useSlideContent(original, selected, "translate");
   const [reset, confirm] = useState(false);
-  const back = useRef<{ el: HTMLElement; top: number } | null>(null);
+  const back = useRef<HTMLElement | null>(null);
   const title = source
     ? t("Source text", "原始资料")
     : sheet.kind === "history"
@@ -54,40 +63,27 @@ export function OfficeSheet({
         ? t("Find a passage", "查课程资料")
         : t("This turn", "本轮详情");
   useLayoutEffect(() => {
-    const d = dialog.current!;
-    const trigger = document.activeElement as HTMLElement;
-    d.showModal();
-    return () => {
-      d.close();
-      trigger?.focus({ preventScroll: true });
-    };
-  }, []);
-  useLayoutEffect(() => {
     if (source) {
-      content.current!.scrollTop = 0;
+      original.current!.scrollTop = 0;
       dialog.current
         ?.querySelector<HTMLButtonElement>("button")
         ?.focus({ preventScroll: true });
     } else if (back.current) {
-      content.current!.scrollTop = back.current.top;
-      back.current.el.focus({ preventScroll: true });
+      back.current.focus({ preventScroll: true });
     }
   }, [source]);
   function leave() {
     if (source && sheet.kind !== "source") setSource(null);
-    else close();
+    else closeSheet();
   }
   function open(s: Passage) {
-    back.current = {
-      el: document.activeElement as HTMLElement,
-      top: content.current!.scrollTop,
-    };
+    back.current = document.activeElement as HTMLElement;
     setSource(s);
   }
-  function item(p: Passage, note?: ReactNode) {
+  function item(p: Passage, title: string, note?: ReactNode) {
     return (
-      <button className="oh-result" key={p.id} onClick={() => open(p)}>
-        <strong>{p.name}</strong>
+      <button className="oh-result list-row" key={p.id} onClick={() => open(p)}>
+        <strong title={p.title}>{title}</strong>
         <span>
           {anchor(p, t)} {note}
         </span>
@@ -96,29 +92,36 @@ export function OfficeSheet({
     );
   }
   const turn = sheet.kind === "detail" ? sheet.turn : null;
+  const titles = listTitles(turn?.sources ?? []);
   return (
-    <dialog
+    <PaperLayer
+      kind="sheet"
       ref={dialog}
       className="oh-sheet"
       aria-labelledby="oh-sheet-title"
-      onCancel={(e) => {
-        e.preventDefault();
-        leave();
-      }}
+      onDismiss={leave}
     >
       <header>
         {source && sheet.kind !== "source" && (
-          <button className="button icon-only quiet" onClick={leave} aria-label={t("Back", "返回")}>
-            <ArrowLeft size={18} />
+          <button
+            className="button icon-only quiet"
+            onClick={leave}
+            aria-label={t("Back", "返回")}
+          >
+            <ArrowLeft className="icon-tool" />
           </button>
         )}
         <h2 id="oh-sheet-title">{title}</h2>
-        <button className="button icon-only quiet" aria-label={t("Close", "关闭")} onClick={close}>
-          <X size={18} />
+        <button
+          className="button icon-only quiet"
+          aria-label={t("Close", "关闭")}
+          onClick={closeSheet}
+        >
+          <X className="icon-tool" />
         </button>
       </header>
-      <div className="oh-scroll" ref={content} tabIndex={0}>
-        <div hidden={!!source}>
+      <div className="oh-pages">
+        <div className="oh-scroll" inert={!!source} tabIndex={0}>
           {sheet.kind === "find" && <Find course={course} item={item} />}
           {turn && (
             <>
@@ -140,7 +143,11 @@ export function OfficeSheet({
                     turn.id ===
                       threads[0].rows.filter((r) => r.answer).at(-1)?.id && (
                       <p>
-                        <button className="button" disabled={busy} onClick={() => correct(turn)}>
+                        <button
+                          className="button"
+                          disabled={busy}
+                          onClick={() => finish(() => correct(turn))}
+                        >
                           {t("Clarify where I’m stuck", "纠正我卡住的地方")}
                         </button>
                       </p>
@@ -178,9 +185,10 @@ export function OfficeSheet({
                 </>
               )}
               <h3>{t("Retrieved passages", "本轮检索资料")}</h3>
-              {turn.sources.map((p) =>
+              {turn.sources.map((p, i) =>
                 item(
                   p,
+                  titles[i],
                   <>
                     {" "}
                     ·{" "}
@@ -207,8 +215,8 @@ export function OfficeSheet({
                 .map((th, i) => (
                   <button
                     key={th.id}
-                    className="oh-result"
-                    onClick={() => select(th.id)}
+                    className="oh-result list-row"
+                    onClick={() => finish(() => select(th.id))}
                     disabled={busy}
                   >
                     <strong>
@@ -229,7 +237,11 @@ export function OfficeSheet({
                     "Clear chats and notes for this course in this tab?",
                     "清除此标签页内本课的对话与学习记录？",
                   )}{" "}
-                  <button className="button danger" disabled={busy} onClick={clear}>
+                  <button
+                    className="button danger"
+                    disabled={busy}
+                    onClick={() => finish(clear)}
+                  >
                     {t("Clear", "确认清除")}
                   </button>{" "}
                   <button className="button" onClick={() => confirm(false)}>
@@ -237,7 +249,11 @@ export function OfficeSheet({
                   </button>
                 </p>
               ) : (
-                <button className="button" onClick={() => confirm(true)} disabled={busy}>
+                <button
+                  className="button"
+                  onClick={() => confirm(true)}
+                  disabled={busy}
+                >
                   {t("Clear course chats", "清除本课对话")}
                 </button>
               )}
@@ -245,8 +261,19 @@ export function OfficeSheet({
           )}
         </div>
         {source && (
-          <div className="oh-original">
-            <h3>{source.title}</h3>
+          <div
+            ref={original}
+            className="oh-scroll oh-original"
+            data-slide-pane={sheet.kind === "source" ? undefined : "right"}
+            inert={!selected}
+            tabIndex={0}
+          >
+            <FullName
+              as="h3"
+              compact
+              name={source.title}
+              display={source.name || source.title}
+            />
             <p>
               {anchor(source, t)}{" "}
               {source.ocr &&
@@ -265,7 +292,7 @@ export function OfficeSheet({
               <button
                 className="button primary"
                 disabled={busy}
-                onClick={() => pin(source)}
+                onClick={() => finish(() => pin(source))}
               >
                 {t("Ask about this passage", "针对这段提问")}
               </button>
@@ -290,7 +317,7 @@ export function OfficeSheet({
           </div>
         )}
       </div>
-    </dialog>
+    </PaperLayer>
   );
 }
 
@@ -299,9 +326,10 @@ function Find({
   item,
 }: {
   course: number;
-  item: (s: Passage) => ReactNode;
+  item: (s: Passage, title: string) => ReactNode;
 }) {
   const { t } = useLanguage();
+  const search = useRef<HTMLInputElement>(null);
   const [query, set] = useState(""),
     [offset, page] = useState(0),
     [retry, refresh] = useState(0);
@@ -309,6 +337,8 @@ function Find({
     null,
   );
   const [error, fail] = useState(false);
+  const titles = listTitles(results?.items ?? []);
+  const pageTurn = usePageTurn(offset);
   useEffect(() => {
     const controller = new AbortController();
     show(null);
@@ -332,8 +362,8 @@ function Find({
   }, [course, query, offset, retry]);
   return (
     <>
-      <input
-        type="search"
+      <SearchField
+        ref={search}
         maxLength={180}
         value={query}
         placeholder={t("Search title or original text", "搜索标题或原文")}
@@ -343,42 +373,34 @@ function Find({
           page(0);
         }}
       />
-      <div className="oh-buttons">
-        <button
-          className="button"
-          disabled={!offset || !results}
-          onClick={() => page(offset - 12)}
-        >
-          {t("Previous", "上一页")}
-        </button>
-        <span>
-          {results?.total
-            ? offset +
-              1 +
-              "–" +
-              (offset + results.items.length) +
-              " / " +
-              results.total
-            : "—"}
-        </span>
-        <button
-          className="button"
-          disabled={!results || offset + 12 >= results.total}
-          onClick={() => page(offset + 12)}
-        >
-          {t("Next", "下一页")}
-        </button>
-      </div>
+      <Pager
+        persistent
+        offset={offset}
+        limit={12}
+        total={results?.total ?? 0}
+        disabled={!results}
+        onMove={page}
+      />
       {error ? (
-        <button className="button" onClick={() => refresh(retry + 1)}>
-          {t("Search failed. Retry", "搜索失败，重试")}
-        </button>
+        <Feedback tone="error">
+          <button
+            className="button"
+            onClick={() => {
+              search.current?.focus();
+              refresh(retry + 1);
+            }}
+          >
+            {t("Search failed. Retry", "搜索失败，重试")}
+          </button>
+        </Feedback>
       ) : !results ? (
-        <p role="status">{t("Searching…", "搜索中…")}</p>
+        <Feedback as="p">{t("Searching…", "搜索中…")}</Feedback>
       ) : !results.total ? (
         <p>{t("No matching excerpts.", "没有匹配的课程节选。")}</p>
       ) : (
-        results.items.map((s) => item(s))
+        <div key={offset} className={pageTurn}>
+          {results.items.map((s, i) => item(s, titles[i]))}
+        </div>
       )}
     </>
   );

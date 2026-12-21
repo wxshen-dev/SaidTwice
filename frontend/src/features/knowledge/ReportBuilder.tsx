@@ -1,3 +1,8 @@
+import { useLayerClose } from "../../shared/ui/dismiss";
+import { usePageTurn } from "../../shared/ui/usePageTurn";
+import { Pager } from "../../shared/ui/design/Reading";
+import { Feedback } from "../../shared/ui/design/Information";
+import { SearchField, Select } from "../../shared/ui/design/Fields";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { StudyDialog, useConfirmSend } from "../../shared/ui/StudyInputs";
@@ -42,6 +47,7 @@ export function ReportBuilder({
   const [error, fail] = useState(false),
     [busy, wait] = useState(false),
     [message, tell] = useState("");
+  const pageTurn = usePageTurn(page);
   useEffect(() => {
     const ctl = new AbortController();
     setRows(undefined);
@@ -57,21 +63,23 @@ export function ReportBuilder({
     return () => ctl.abort();
   }, [course, page, revision]);
   const count = Object.keys(selected).length;
+  const layer = useLayerClose(close);
   async function generate() {
     if (
-      !confirm(
+      !(await confirm(
         "codex_cli",
         t(
-          `Analyze ${count} sources once. Send up to 130,000 characters of excerpts, map labels, titles, source types and criteria. For classes with map evidence, text flagged as missing context stays local. No files, past reports or chats. Saves a new overview.`,
+          `Analyze ${count} ${count === 1 ? "source" : "sources"} once. Send up to 130,000 characters of excerpts, map labels, titles, source types and criteria. For classes with map evidence, text flagged as missing context stays local. No files, past reports or chats. Saves a new overview.`,
           `一次分析 ${count} 份资料。发送最多 13 万字符的节选、地图标记、标题、来源类型和评分标准。复用课堂证据时，标为上下文不明的原文仅留在本地。不发送文件、旧报告或聊天。成功后保存新总览。`,
         ),
-      )
+      ))
     )
       return;
     wait(true);
     tell("");
     try {
-      done(await professor.analyze(course, selected));
+      const overview = await professor.analyze(course, selected);
+      await layer.finish(() => done(overview));
     } catch (e) {
       tell(e instanceof Error ? e.message : String(e));
       wait(false);
@@ -80,9 +88,9 @@ export function ReportBuilder({
   return createPortal(
     <StudyDialog
       title={t("Analyze course materials", "分析课程资料")}
-      onClose={() => {
-        if (!busy) close();
-      }}
+      ref={layer.ref}
+      busy={busy}
+      onClose={close}
     >
       <div className="report-picker">
         <p>
@@ -92,9 +100,8 @@ export function ReportBuilder({
           )}
         </p>
         <div className="report-switch">
-          <input
+          <SearchField
             disabled={busy}
-            type="search"
             placeholder={t("Search this page", "搜索本页资料")}
             value={search}
             onChange={(e) => query(e.target.value)}
@@ -102,23 +109,25 @@ export function ReportBuilder({
           <span>{count} / 50</span>
         </div>
         {error ? (
-          <p role="alert">
+          <Feedback as="p" tone="error">
             {t("Cannot open materials.", "资料读取失败。")}{" "}
             <button className="button" onClick={() => retry(revision + 1)}>
               {t("Retry", "重试")}
             </button>
-          </p>
+          </Feedback>
         ) : !rows ? (
-          <p role="status">{t("Loading…", "正在读取…")}</p>
+          <Feedback as="p" tone="loading">
+            {t("Loading…", "正在读取…")}
+          </Feedback>
         ) : (
           <>
-            <div className="study-choices">
+            <div key={page} className={"study-choices row-list " + pageTurn}>
               {rows.items
                 .filter((m) =>
                   m.title.toLowerCase().includes(search.toLowerCase()),
                 )
                 .map((m) => (
-                  <div className="report-pick" key={m.id}>
+                  <div className="report-pick list-row" key={m.id}>
                     <button
                       title={m.title}
                       onFocus={() => show(m.title)}
@@ -126,7 +135,7 @@ export function ReportBuilder({
                     >
                       {m.title}
                     </button>
-                    <select
+                    <Select
                       value={selected[m.id] ?? ""}
                       aria-label={m.title}
                       onFocus={() => show(m.title)}
@@ -147,7 +156,7 @@ export function ReportBuilder({
                             : label}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 ))}
               {!rows.items.length && (
@@ -157,24 +166,14 @@ export function ReportBuilder({
             <p className="source-name" aria-live="polite">
               {full}
             </p>
-            {(page > 0 || rows.more) && (
-              <div className="study-row">
-                <button
-                  className="button"
-                  disabled={!page || busy}
-                  onClick={() => turn(page - 100)}
-                >
-                  {t("Previous", "上一页")}
-                </button>
-                <button
-                  className="button"
-                  disabled={!rows.more || busy}
-                  onClick={() => turn(page + 100)}
-                >
-                  {t("Next", "下一页")}
-                </button>
-              </div>
-            )}
+            <Pager
+              offset={page}
+              limit={100}
+              more={rows.more}
+              length={rows.items.length}
+              disabled={busy}
+              onMove={turn}
+            />
           </>
         )}
         <small>
@@ -183,15 +182,19 @@ export function ReportBuilder({
             "Codex CLI 调用 OpenAI 一次 · 使用 ChatGPT 额度",
           )}
         </small>
-        {message && <p role="alert">{message}</p>}
+        {message && (
+          <Feedback as="p" tone="error">
+            {message}
+          </Feedback>
+        )}
         <footer className="study-row">
           {busy && (
-            <span role="status">
+            <Feedback as="span">
               {t(
                 "Comparing sources. Keep this window open.",
                 "正在对照资料，请保持窗口打开。",
               )}
-            </span>
+            </Feedback>
           )}
           <button
             className="button primary"

@@ -1,7 +1,10 @@
+import { LayerLink } from "../../shared/ui/design/LayerLink";
+import { useLayerClose } from "../../shared/ui/dismiss";
+import { Feedback } from "../../shared/ui/design/Information";
 import { Network } from "lucide-react";
 import { Depth, GuideLesson } from "./StudyGuide";
 import { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router";
+import { useLocation } from "react-router";
 import { StudyText, useLanguage } from "../../shared/ui/Language";
 import {
   CliSelect,
@@ -50,13 +53,13 @@ export function MapBuilder({
   }
   async function run() {
     if (
-      !confirmSend(
+      !(await confirmSend(
         provider,
         t(
           `One request for the map, topic notes and classroom evidence. Send saved transcripts in full, other excerpts and Canvas criteria from ${ids.length} sources. Evidence becomes available to Professor Insights after you accept the preview. The overview stays unchanged.`,
           `一次生成地图、主题笔记和课堂证据。发送所选 ${ids.length} 份资料中的已保存课堂转写全文、其他节选和 Canvas 评分标准。确认加入地图后，教授分析可复用课堂证据，当前总览保持不变。`,
         ),
-      )
+      ))
     )
       return;
     setBusy(true);
@@ -70,16 +73,19 @@ export function MapBuilder({
       setBusy(false);
     }
   }
+  const layer = useLayerClose(() => setOpen(false));
   async function apply() {
     if (!review.token) return;
     setBusy(true);
     setError("");
     try {
       const r = await studyAI.apply(course, review.token);
-      setOpen(false);
-      setReview({});
-      setIds([]);
-      refresh(r.added);
+      await layer.finish(() => {
+        setOpen(false);
+        setReview({});
+        setIds([]);
+        refresh(r.added);
+      });
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -104,9 +110,9 @@ export function MapBuilder({
       {open && (
         <StudyDialog
           title={t("Course map", "课程地图")}
-          onClose={() => {
-            if (!busy) setOpen(false);
-          }}
+          ref={layer.ref}
+          busy={busy}
+          onClose={() => setOpen(false)}
         >
           {selecting ? (
             <>
@@ -144,7 +150,10 @@ export function MapBuilder({
               <footer className="study-row">
                 <CliSelect value={provider} onChange={setProvider} />
                 {draft && (
-                  <button className="button" onClick={() => setSelecting(false)}>
+                  <button
+                    className="button"
+                    onClick={() => setSelecting(false)}
+                  >
                     {t("Back to preview", "返回预览")}
                   </button>
                 )}
@@ -188,7 +197,10 @@ export function MapBuilder({
                             <StudyText en={topic.title} zh={topic.title_zh} />
                           </strong>
                           {cue && (
-                            <button className="button" onClick={() => setShowSource(true)}>
+                            <button
+                              className="button"
+                              onClick={() => setShowSource(true)}
+                            >
                               {t("Sources", "原文")}
                             </button>
                           )}
@@ -250,7 +262,10 @@ export function MapBuilder({
                                 <StudyText en={n.meaning} zh={n.meaning_zh} />
                               )}
                             </p>
-                            <button className="button" onClick={() => setReading(n.id)}>
+                            <button
+                              className="button"
+                              onClick={() => setReading(n.id)}
+                            >
                               {t("Review concept", "复习概念")}
                             </button>
                           </article>
@@ -330,7 +345,11 @@ export function MapBuilder({
                   <button className="button" onClick={() => setSelecting(true)}>
                     {t("Choose sources", "重新选资料")}
                   </button>
-                  <button className="button primary" disabled={busy} onClick={apply}>
+                  <button
+                    className="button primary"
+                    disabled={busy}
+                    onClick={apply}
+                  >
                     {t("Add to Knowledge", "加入知识地图")}
                   </button>
                 </footer>
@@ -338,9 +357,15 @@ export function MapBuilder({
             )
           )}
           {busy && (
-            <p role="status">{t("Preparing your map…", "正在准备地图…")}</p>
+            <Feedback as="p">
+              {t("Preparing your map…", "正在准备地图…")}
+            </Feedback>
           )}
-          {error && <p role="alert">{error}</p>}
+          {error && (
+            <Feedback as="p" tone="error">
+              {error}
+            </Feedback>
+          )}
         </StudyDialog>
       )}
     </>
@@ -375,15 +400,19 @@ export function ExtraSources({
     <>
       {items.map((x) => (
         <p key={x.id}>
-          <Link
+          <LayerLink
             to={`/materials?material=${x.material_id}&passage=${x.id}&locator=${x.locator_index}`}
           >
             {x.title} ·{" "}
             <Locator kind={x.locator_kind} index={x.locator_index} />
-          </Link>
+          </LayerLink>
         </p>
       ))}
-      {error && <small role="alert">{error}</small>}
+      {error && (
+        <Feedback as="small" tone="error">
+          {error}
+        </Feedback>
+      )}
     </>
   );
 }

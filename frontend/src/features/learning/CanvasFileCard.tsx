@@ -1,3 +1,4 @@
+import { Feedback } from "../../shared/ui/design/Information";
 import { useLanguage } from "../../shared/ui/Language";
 import { useState } from "react";
 import { Download, FileText } from "lucide-react";
@@ -29,7 +30,7 @@ export function CanvasFileCard({ file, courseId, materialId, onSaved }: Props) {
   }
   return (
     <div className="attachment-row">
-      <FileText size={23} aria-hidden />
+      <FileText className="icon-title" aria-hidden />
       <div>
         <strong>{file.name}</strong>
         <small>
@@ -49,11 +50,15 @@ export function CanvasFileCard({ file, courseId, materialId, onSaved }: Props) {
         <small>{t("Sync to restore", "同步以恢复")}</small>
       ) : (
         <button className="button" disabled={busy} onClick={save}>
-          <Download size={14} />
+          <Download className="icon-inline" />
           {busy ? t("Saving…", "保存中…") : t("Save PDF", "保存 PDF")}
         </button>
       )}
-      {error && !file.material_id && <p role="alert">{error}</p>}
+      {error && !file.material_id && (
+        <Feedback as="p" tone="error">
+          {error}
+        </Feedback>
+      )}
     </div>
   );
 }

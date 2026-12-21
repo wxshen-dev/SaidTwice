@@ -22,7 +22,7 @@
   align-items: center;
   gap: var(--space-1) var(--space-3);
   padding: var(--space-2) 0;
-  border-top: 1px solid var(--border);
+  border-top: var(--surface-divider);
 }
 .record-option {
   grid-column: 1 / -1;
@@ -39,18 +39,12 @@
   font-size: var(--type-control);
   min-height: var(--control-height);
 }
-.record-option input[type="checkbox"] {
-  margin: 0;
-  width: auto;
-  min-height: 0;
-}
 .auto-course small {
   color: var(--muted);
   font-size: var(--type-caption);
 }
-.auto-course :is(select, .full-name) {
+.auto-course :is(.field-select, .full-name) {
   margin: 0;
-  min-height: var(--control-height);
 }
 .auto-course .full-name button[popovertarget] {
   padding: 0;

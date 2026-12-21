@@ -1,3 +1,5 @@
+import { Feedback } from "../../shared/ui/design/Information";
+import { useConfirmation } from "../../shared/ui/design/Confirmation";
 import { useCanvasRevision } from "../../shared/ui/CanvasActivity";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { FullName } from "../../shared/ui/FullName";
@@ -64,7 +66,7 @@ export function ClassroomSchedule({
     };
   }, [course, revision, canvasRevision]);
   if (course && !slots)
-    return <p role="status">{t("Checking class times…", "正在核对课表…")}</p>;
+    return <Feedback as="p">{t("Checking class times…", "正在核对课表…")}</Feedback>;
   return (
     <>
       {children({
@@ -105,6 +107,7 @@ export function ClassSetup({
   open: () => void;
 }) {
   const { t } = useLanguage();
+  const ask = useConfirmation();
   const [now, setNow] = useState(Date.now);
   const [data, setData] = useState<ClassContext>();
   const [issue, setIssue] = useState("");
@@ -169,16 +172,19 @@ export function ClassSetup({
     (slot
       ? t("Class ", "课堂 ") + slot.number
       : t("Course overview", "课程概览"));
-  function replaceContext(action: () => void) {
+  async function replaceContext(action: () => void) {
     if (
       !same &&
       brief &&
-      !window.confirm(
-        t(
+      !(await ask({
+        title: t("Replace class background?", "替换课堂背景？"),
+        action: t("Replace", "替换"),
+        destructive: true,
+        message: t(
           "Replace your edited background with the new class materials?",
           "确定用新课堂资料替换已编辑的背景吗？",
         ),
-      )
+      }))
     )
       return;
     action();
@@ -188,7 +194,7 @@ export function ClassSetup({
       <section className="session-setup panel">
         <div className="setup-title">
           <div className="schedule-line">
-            <CalendarDays size={17} />
+            <CalendarDays className="icon-tool" />
             <strong>
               {slot
                 ? t("Week " + weekNumber, "第 " + weekNumber + " 周")
@@ -207,14 +213,14 @@ export function ClassSetup({
           </div>
         </div>
         <div className="context-line">
-          <Files size={16} />
+          <Files className="icon-tool" />
           <strong>{t("Class background", "课堂背景")}</strong>
           <button disabled={loading} className="button" onClick={open}>
-            <Plus size={14} />
+            <Plus className="icon-inline" />
             {t("Review or add", "查看或补充")}
           </button>
           {issue ? (
-            <span role="alert">
+            <Feedback as="span" tone="error">
               <button
                 className="text-action context-retry"
                 title={issue}
@@ -227,9 +233,9 @@ export function ClassSetup({
               >
                 {t("Load failed · Retry", "加载失败 · 重试")}
               </button>
-            </span>
+            </Feedback>
           ) : (
-            <span role="status">
+            <Feedback as="span" tone={loading ? "loading" : "neutral"}>
               {loading
                 ? t("Loading…", "载入中…")
                 : brief
@@ -246,10 +252,10 @@ export function ClassSetup({
                       )
                     : t("Customized", "已补充")
                   : t("No excerpts", "暂无节选")}
-            </span>
+            </Feedback>
           )}
         </div>
-        {error && <p role="alert">{error}</p>}
+        {error && <Feedback as="p" tone="error">{error}</Feedback>}
         {children}
       </section>
       <WeekSchedule

@@ -1,7 +1,10 @@
+import { dismiss } from "../../shared/ui/dismiss";
+import { LayerLink } from "../../shared/ui/design/LayerLink";
+import { EmptyState, Feedback } from "../../shared/ui/design/Information";
+import { SearchField, Select } from "../../shared/ui/design/Fields";
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight, NotebookTabs, Network, Quote } from "lucide-react";
-import { Link } from "react-router";
 import type { Course } from "../../shared/api";
 import {
   student,
@@ -39,7 +42,7 @@ export function StudentModel({ course, open, show, ...map }: Props) {
       </button>
       {open &&
         createPortal(
-          <StudyDialog title={title} onClose={() => show(false)}>
+          <StudyDialog kind="sheet" title={title} onClose={() => show(false)}>
             <Notebook course={course} {...map} />
           </StudyDialog>,
           document.body,
@@ -71,12 +74,12 @@ function useLocalRead<T>(
     return () => c.abort();
   }, [load, enabled, data, failed]);
   const pending = failed ? (
-    <p role="alert">
+    <Feedback as="p" tone="error">
       {t("Could not read local records.", "无法读取本地记录。")}{" "}
       <button className="button" onClick={() => fail(false)}>{t("Retry", "重试")}</button>
-    </p>
+    </Feedback>
   ) : (
-    <p role="status">{t("Loading…", "加载中…")}</p>
+    <Feedback as="p" tone="loading">{t("Loading…", "加载中…")}</Feedback>
   );
   return { data, save, pending };
 }
@@ -120,7 +123,7 @@ function Notebook({ course, ...map }: MapActions & { course: Course }) {
           }}
         />
       ) : (
-        <section className="insight-empty">
+        <EmptyState variant="inline" className="insight-empty">
           <h3>{t("No submitted work yet", "还没有可分析的作答")}</h3>
           <p>
             {t(
@@ -128,10 +131,10 @@ function Notebook({ course, ...map }: MapActions & { course: Course }) {
               "完成一次课后自查、模拟考试，或同步已批改的作业和考试。没有作答的能力会保留为待验证。",
             )}
           </p>
-          <Link className="button" to="/practice">
+          <LayerLink className="button" to="/practice">
             {t("Open Practice", "去练习")}
-          </Link>
-        </section>
+          </LayerLink>
+        </EmptyState>
       )}
     </div>
   );
@@ -180,7 +183,7 @@ function Report({
     <>
       <div className="insight-layout student-layout">
         <nav aria-label={t("Feedback and skills", "批注与能力")}>
-          <div className="insight-index">
+          <div className="insight-index row-list">
             {findings.map((s, i) => (
               <button
                 key={i}
@@ -192,7 +195,7 @@ function Report({
               </button>
             ))}
           </div>
-          <select
+          <Select
             className="insight-mobile"
             aria-label={t("Feedback or skill", "选择批注或能力")}
             value={index}
@@ -204,7 +207,7 @@ function Report({
                 {question(s)}
               </option>
             ))}
-          </select>
+          </Select>
         </nav>
         <article className="insight-page" key={index}>
           <div
@@ -243,7 +246,7 @@ function Report({
             <StudyText {...active.observation} />
           </p>
           <div className="student-depth">
-            <ArrowRight size={16} />
+            <ArrowRight className="icon-tool" />
             <strong>{t("Try next", "下一步")}</strong>
           </div>
           <p>
@@ -251,21 +254,21 @@ function Report({
           </p>
           <div className="study-row">
             <button className="button" onClick={() => show(true)}>
-              <Quote size={15} />
+              <Quote className="icon-inline" />
               {active.status
                 ? t("Evidence", "查看依据") + " · " + active.refs.length
                 : t("Original feedback", "查看原批注")}
             </button>
             {!!concept && (
-              <button className="button" onClick={() => onConcept(active.concept)}>
-                <Network size={15} />
+              <button className="button" onClick={(e) => dismiss(e.currentTarget.closest("dialog"), () => onConcept(active.concept))}>
+                <Network className="icon-inline" />
                 {t("Find on map", "在地图查看")}
               </button>
             )}
           </div>
         </article>
       </div>
-      <p role="status">
+      <Feedback as="p">
         {new Date(review.created_at).toLocaleDateString(
           language === "zh" ? "zh-CN" : "en-US",
         )}{" "}
@@ -279,9 +282,9 @@ function Report({
               "Estimated from the selected work. Course grades are unchanged.",
               "仅根据所选作答估计掌握深度，不影响原成绩。",
             )}
-      </p>
+      </Feedback>
       {showEvidence && (
-        <StudyDialog
+        <StudyDialog kind="sheet"
           title={t("Evidence from this review", "本次分析依据")}
           onClose={() => show(false)}
         >
@@ -373,8 +376,7 @@ function Picker({
             )}
           </p>
           <div className="student-find">
-            <input
-              type="search"
+            <SearchField
               value={filter}
               onChange={(e) => search(e.target.value)}
               aria-label={t("Find work", "搜索作答")}
@@ -384,7 +386,7 @@ function Picker({
           </div>
           <div className="student-scroll">
             {list.map((x) => (
-              <div key={x.key} className="student-choice">
+              <div key={x.key} className="student-choice list-row">
                 <input
                   id={"sel-" + x.key}
                   type="checkbox"
@@ -482,17 +484,17 @@ function Picker({
             : t("Preview locally", "本地预览")}
         </button>
         {busy && (
-          <span role="status">
+          <Feedback as="span">
             {preview
               ? t("Analyzing…", "分析中…")
               : t("Preparing…", "正在整理…")}
-          </span>
+          </Feedback>
         )}
         {!data.enabled && (
           <span>{t("Study AI is off.", "学习 AI 已关闭。")}</span>
         )}
       </footer>
-      {error && <p role="alert">{error}</p>}
+      {error && <Feedback as="p" tone="error">{error}</Feedback>}
     </div>
   );
 }
@@ -503,11 +505,11 @@ function Payload({ preview }: { preview: Preview }) {
   const label = t("Inspect exact data", "核对完整发送内容");
   return (
     <>
-      <button className="student-raw" onClick={() => show(true)}>
+      <button className="text-action student-raw" onClick={() => show(true)}>
         {label}
       </button>
       {open && (
-        <StudyDialog title={label} onClose={() => show(false)}>
+        <StudyDialog kind="sheet" title={label} onClose={() => show(false)}>
           <div className="student-scroll student-evidence" tabIndex={0}>
             <pre>{JSON.stringify(preview.packet, null, 2)}</pre>
           </div>

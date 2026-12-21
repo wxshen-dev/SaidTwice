@@ -1,5 +1,6 @@
+import { LayerLink } from "../../shared/ui/design/LayerLink";
+import { dismiss } from "../../shared/ui/dismiss";
 import { BookOpen, ChevronRight } from "lucide-react";
-import { Link } from "react-router";
 import { useState } from "react";
 import type { Concept, GraphNode } from "../../shared/api";
 import { StudyDialog } from "../../shared/ui/StudyInputs";
@@ -33,7 +34,7 @@ function Quote({ node }: { node: GraphNode }) {
         {s.timestamp ? " · " + s.timestamp : ""}
       </small>
       <p>{s.quote}</p>
-      <Link
+      <LayerLink
         to={
           "/materials?material=" +
           s.material_id +
@@ -44,7 +45,7 @@ function Quote({ node }: { node: GraphNode }) {
         }
       >
         {s.source_title} ↗
-      </Link>
+      </LayerLink>
     </section>
   );
 }
@@ -66,7 +67,7 @@ export function Originals({
         className="button compact original-trigger"
         onClick={() => setOpen(true)}
       >
-        <BookOpen size={15} />
+        <BookOpen className="icon-inline" />
         {t("Sources", "原文")}
       </button>
       {open && (
@@ -80,7 +81,7 @@ export function Originals({
               <strong>{detail.source_title}</strong>
             )}
             <div className="review-actions">
-              <Link
+              <LayerLink
                 to={`/materials?material=${detail.material_id}&passage=${detail.source_passage_id}&locator=${detail.locator_index}`}
               >
                 <Locator
@@ -88,7 +89,7 @@ export function Originals({
                   index={detail.locator_index}
                 />{" "}
                 · {t("View in context", "查看上下文")} ↗
-              </Link>
+              </LayerLink>
               <a
                 href={`/api/courses/${course}/materials/${detail.material_id}/original`}
                 target="_blank"
@@ -151,12 +152,18 @@ export function PriorityReview({
                   <p className="review-prompt">{prose(n.signal.title)}</p>
                 )}
               <div className="review-actions">
-                <button className="button primary" onClick={() => open(n)}>
-                  {t("Review concept", "复习概念")} <ChevronRight size={14} />
+                <button
+                  className="button primary"
+                  onClick={(e) =>
+                    dismiss(e.currentTarget.closest("dialog"), () => open(n))
+                  }
+                >
+                  {t("Review concept", "复习概念")}{" "}
+                  <ChevronRight className="icon-inline" />
                 </button>
                 {n.signal && (
                   <button className="button" onClick={() => setSource(n)}>
-                    <BookOpen size={15} />
+                    <BookOpen className="icon-inline" />
                     {t("Sources", "原文")}
                   </button>
                 )}

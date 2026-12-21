@@ -1,3 +1,7 @@
+import { usePageTurn } from "../../shared/ui/usePageTurn";
+import { Pager } from "../../shared/ui/design/Reading";
+import { Feedback } from "../../shared/ui/design/Information";
+import { Input, Select } from "../../shared/ui/design/Fields";
 import { useLanguage } from "../../shared/ui/Language";
 import { useEffect, useState } from "react";
 import { ArrowRight, Undo2 } from "lucide-react";
@@ -60,25 +64,25 @@ export function AnalyzeCategories({
         )}
       </p>
       {!catalog.providers.length ? (
-        <p className="organize-note">
+        <Feedback as="p" className="organize-note">
           {t(
             "AI suggestions require cloud inference and a supported CLI.",
             "AI 分类需要启用云端推理并安装支持的 CLI。",
           )}
-        </p>
+        </Feedback>
       ) : !catalog.unlocked ? (
-        <p className="organize-note">
+        <Feedback as="p" className="organize-note">
           {t(
             "There are no unlocked materials to sort.",
             "没有可分类的未锁定资料。",
           )}
-        </p>
+        </Feedback>
       ) : (
         <fieldset disabled={busy}>
           <div className="organize-grid">
             <label>
               {t("Review scope", "复核范围")}
-              <select
+              <Select
                 value={all ? "all" : "changes"}
                 onChange={(e) => {
                   setAll(e.target.value === "all");
@@ -93,11 +97,11 @@ export function AnalyzeCategories({
                   {t("Revisit all unlocked (", "全部未锁定项（")}
                   {catalog.unlocked})
                 </option>
-              </select>
+              </Select>
             </label>
             <label>
               {t("Provider", "服务商")}
-              <select
+              <Select
                 value={provider}
                 onChange={(e) => {
                   setProvider(e.target.value as RunCategories["provider"]);
@@ -109,12 +113,12 @@ export function AnalyzeCategories({
                     {providers[p]}
                   </option>
                 ))}
-              </select>
+              </Select>
             </label>
           </div>
           <label>
             {t("Model ID (optional)", "模型编号（可选）")}
-            <input
+            <Input
               value={model}
               onChange={(e) => {
                 setModel(e.target.value);
@@ -146,12 +150,12 @@ export function AnalyzeCategories({
             </button>
           </div>
           {count > 500 && (
-            <p role="alert">
+            <Feedback as="p" tone="error">
               {t(
                 "A review can include up to 500 materials. Choose a smaller scope.",
                 "最多支持 500 份资料，请缩小范围。",
               )}
-            </p>
+            </Feedback>
           )}
         </fieldset>
       )}
@@ -177,6 +181,7 @@ export function CategoryReview({
   const { t } = useLanguage();
 
   const [offset, setOffset] = useState(0);
+  const pageTurn = usePageTurn(offset);
   const [page, setPage] = useState<Page | null>(null);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState<number[]>([]);
@@ -197,8 +202,18 @@ export function CategoryReview({
       });
     return () => ctl.abort();
   }, [courseId, pending, offset, revision]);
-  if (error) return <p role="alert">{error}</p>;
-  if (!page) return <p role="status">{t("Loading review…", "加载建议中…")}</p>;
+  if (error)
+    return (
+      <Feedback as="p" tone="error">
+        {error}
+      </Feedback>
+    );
+  if (!page)
+    return (
+      <Feedback as="p" tone="loading">
+        {t("Loading review…", "加载建议中…")}
+      </Feedback>
+    );
   if (!page.total)
     return (
       <p>
@@ -238,15 +253,15 @@ export function CategoryReview({
             disabled={!selected.length || busy}
             onClick={() => decide(selected, pending ? "accept" : "undo")}
           >
-            {!pending && <Undo2 size={14} />}
+            {!pending && <Undo2 className="icon-inline" />}
             {pending ? t("Apply", "应用") : t("Undo", "撤销")} (
             {selected.length})
           </button>
         </div>
       )}
-      <div className="review-list">
+      <div key={offset} className={"review-list " + pageTurn}>
         {page.items.map((row) => (
-          <label className="review-entry" key={row.id}>
+          <label className="review-entry list-row" key={row.id}>
             {(pending || row.can_undo) && (
               <input
                 type="checkbox"
@@ -268,7 +283,7 @@ export function CategoryReview({
                   {(row.before || row.before_family) && (
                     <>
                       {row.before ?? families[row.before_family!]}{" "}
-                      <ArrowRight size={13} />
+                      <ArrowRight className="icon-fine" />
                     </>
                   )}
                   <b>
@@ -299,25 +314,13 @@ export function CategoryReview({
         ))}
       </div>
       {page.total > pageSize && (
-        <div className="library-pages">
-          <button
-            className="button compact"
-            disabled={!offset}
-            onClick={() => setOffset(offset - pageSize)}
-          >
-            {t("Previous", "上一页")}
-          </button>
-          <span>
-            {offset + 1}–{offset + page.items.length} of {page.total}
-          </span>
-          <button
-            className="button compact"
-            disabled={offset + pageSize >= page.total}
-            onClick={() => setOffset(offset + pageSize)}
-          >
-            {t("Next", "下一页")}
-          </button>
-        </div>
+        <Pager
+          className="library-pages"
+          offset={offset}
+          total={page.total}
+          limit={pageSize}
+          onMove={setOffset}
+        />
       )}
     </div>
   );

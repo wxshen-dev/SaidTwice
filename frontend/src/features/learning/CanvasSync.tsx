@@ -1,3 +1,4 @@
+import { PaperPopover } from "../../shared/ui/design/PaperPopover";
 import { ChevronDown, RefreshCw } from "lucide-react";
 import { useLanguage } from "../../shared/ui/Language";
 
@@ -19,7 +20,7 @@ export function SyncButton({
         disabled={disabled}
         onClick={() => start("daily")}
       >
-        <RefreshCw size={14} />
+        <RefreshCw className="icon-inline" />
         {t("Sync Canvas", "同步 Canvas")}
       </button>
       <button
@@ -29,11 +30,12 @@ export function SyncButton({
         title={options}
         popoverTarget="canvas-sync-options"
       >
-        <ChevronDown size={16} />
+        <ChevronDown className="icon-tool" />
       </button>
-      <div
+      <PaperPopover
         id="canvas-sync-options"
-        popover="auto"
+
+        data-paper-menu
         role="group"
         aria-label={options}
       >
@@ -51,7 +53,7 @@ export function SyncButton({
             "重新检查权限，下载可读取的受支持文件并逐一校验。",
           )}
         </small>
-      </div>
+      </PaperPopover>
     </div>
   );
 }
